@@ -670,15 +670,15 @@ metric = "team-or-self"   # self | team | agent-share | team-or-self
 
 These rules are requirements. Claude Code must add a test for each one where testable (Phase 16 security review checks them all).
 
-1.  No network access at all unless the AI layer is enabled. A test runs the full CLI with networking stubbed to fail and asserts no request is made.
+1.  No network access at all unless the AI layer is enabled, or the user runs an explicit publishing command (naur check-pr --post, or the GitHub Action posting its comment and badge). A test runs every other command with networking stubbed to fail and asserts no request is made.
 
 2.  With AI enabled, code is sent only when send_code = true, and the first time per repository the CLI asks for explicit confirmation.
 
-3.  API keys come from environment variables (ANTHROPIC_API_KEY, OPENAI_API_KEY, NAUR_AI_KEY) or the OS keychain, never from committed files.
+3.  API keys come from environment variables only (ANTHROPIC_API_KEY, OPENAI_API_KEY, NAUR_AI_KEY), never from committed files. There is no OS keychain support in v1, because it would need a native module.
 
 4.  Agent logs are opened read-only. naur never writes, moves or deletes them.
 
-5.  The user’s working tree is never modified, except for files naur owns under .naur/ and .gitignore during init (with confirmation).
+5.  The user’s working tree is never modified, except for files naur owns under .naur/, and .gitignore and AGENTS.md during init (each with confirmation). No other path may be written.
 
 6.  Test commands run only from config or auto-detection, never from strings found in agent logs or repository content.
 
@@ -775,7 +775,7 @@ Colours: \< 40% red, 40–59% orange, 60–79% yellowgreen, ≥ 80% brightgreen.
 
 ## 15.5 Shareable card
 
-- SVG at 1200×630 (the social preview size), optional PNG through @resvg/resvg-js.
+- SVG at 1200×630 (the social preview size), optional PNG through @resvg/resvg-js. resvg is the only native dependency allowed (an optional dependency, loaded lazily by --png). If it is not installed, naur card --png explains how to add it, and SVG still works.
 
 - Shows repository name, coverage, change this week, streak, agent share and the naur logo. Never shows code or file names unless --show-hotspot is passed.
 
@@ -955,15 +955,20 @@ packages/cli           commands and ink UI
 integrations/*         claude-code-plugin, github-action, vscode
 
 ## Non-negotiable rules
-1. Never modify the user's working tree. Mutants run only in temporary
-   git worktrees under the OS temp dir, always cleaned up.
+1. Never modify the user's working tree. naur writes only .naur/**, plus
+   .gitignore and AGENTS.md during init after the user confirms. Mutants run
+   only in temporary git worktrees under the OS temp dir, always cleaned up.
 2. Never write mutated source text to disk outside that temp worktree,
    and never keep it after verification.
 3. Objective drills are scored without AI. AI is optional and off by default.
-4. No network requests unless [ai].enabled is true. No telemetry, ever.
+4. No network requests unless [ai].enabled is true, or the user runs an
+   explicit publishing command (check-pr --post, the GitHub Action).
+   No telemetry, ever.
 5. Personal learning data lives in the OS data dir, never in the repo.
 6. Agent logs are read-only.
-7. No native dependencies. Use WASM (web-tree-sitter, sql.js).
+7. No native dependencies. Use WASM (web-tree-sitter, sql.js). One exception:
+   @resvg/resvg-js as an optional dependency, loaded only by card --png;
+   SVG must always work without it. API keys come from env vars only.
 8. Every file read from disk is validated with zod and carries schemaVersion.
 9. Deterministic output: same inputs give byte-identical --json output.
 10. Cross-platform: POSIX paths internally; test on Windows paths.
@@ -1523,7 +1528,7 @@ if one cannot be met, stop and explain why.
 
 **Tasks**
 
-- Provider interface and four providers using plain fetch; keys from env or OS keychain.
+- Provider interface and four providers using plain fetch; keys from environment variables only.
 
 - send_code gate with one-time confirmation per repository; local request audit log; naur doctor --ai.
 
@@ -1531,7 +1536,7 @@ if one cannot be met, stop and explain why.
 
 **Acceptance criteria**
 
-- With AI disabled, a test proves no network call happens across every command.
+- With AI disabled, a test proves no network call happens across every command except the explicit publishing commands (check-pr --post).
 
 - Explain reviews are stored with subjective: true and never rated Easy.
 
@@ -1553,7 +1558,7 @@ Goal: Optional AI with strict guardrails.
    feat(phase-10): ai layer and explain drill
 
 Acceptance criteria:
-- With AI disabled, a test proves no network call happens across every command.
+- With AI disabled, a test proves no network call happens across every command except the explicit publishing commands (check-pr --post).
 - Explain reviews are stored with subjective: true and never rated Easy.
 
 Do not start the next phase. Do not skip or weaken any criterion;

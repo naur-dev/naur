@@ -25,15 +25,20 @@ packages/cli           commands and ink UI
 integrations/*         claude-code-plugin, github-action, vscode
 
 ## Non-negotiable rules
-1. Never modify the user's working tree. Mutants run only in temporary
-   git worktrees under the OS temp dir, always cleaned up.
+1. Never modify the user's working tree. naur writes only .naur/**, plus
+   .gitignore and AGENTS.md during init after the user confirms. Mutants run
+   only in temporary git worktrees under the OS temp dir, always cleaned up.
 2. Never write mutated source text to disk outside that temp worktree,
    and never keep it after verification.
 3. Objective drills are scored without AI. AI is optional and off by default.
-4. No network requests unless [ai].enabled is true. No telemetry, ever.
+4. No network requests unless [ai].enabled is true, or the user runs an
+   explicit publishing command (check-pr --post, the GitHub Action).
+   No telemetry, ever.
 5. Personal learning data lives in the OS data dir, never in the repo.
 6. Agent logs are read-only.
-7. No native dependencies. Use WASM (web-tree-sitter, sql.js).
+7. No native dependencies. Use WASM (web-tree-sitter, sql.js). One exception:
+   @resvg/resvg-js as an optional dependency, loaded only by card --png;
+   SVG must always work without it. API keys come from env vars only.
 8. Every file read from disk is validated with zod and carries schemaVersion.
 9. Deterministic output: same inputs give byte-identical --json output.
 10. Cross-platform: POSIX paths internally; test on Windows paths.
