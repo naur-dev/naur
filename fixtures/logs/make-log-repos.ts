@@ -90,12 +90,15 @@ function copyTree(from: string, to: string): void {
 function replaceLine(root: string, file: string, line: number, from: string, to: string): void {
   const path = join(root, file);
   const lines = readFileSync(path, 'utf8').split('\n');
-  if (lines[line - 1] !== from) {
+  // A CRLF file keeps its "\r" at the end of the replaced line.
+  const current = lines[line - 1] ?? '';
+  const cr = current.endsWith('\r') ? '\r' : '';
+  if (current.slice(0, current.length - cr.length) !== from) {
     throw new FixtureError(
       `${file}:${line} is ${JSON.stringify(lines[line - 1])}, expected ${JSON.stringify(from)}`,
     );
   }
-  lines[line - 1] = to;
+  lines[line - 1] = to + cr;
   writeFileSync(path, lines.join('\n'));
 }
 
@@ -247,4 +250,172 @@ export function makeCodexRepo(work: string): LogRepo {
     ),
   );
   return { root, home, logs };
+}
+
+// ---------------------------------------------------------------------------------------------
+// Phase 5: Copilot CLI, OpenCode and Cursor. Each repository follows the same scenario:
+//   A. a person's base commit, a day before the session;
+//   B. the agent's changes committed without a trailer (only the log can attribute them),
+//      with one agent line a person changed before committing;
+//   C. a person's later commit that edits another agent line;
+//   then an uncommitted edit by a person of a third agent line.
+// ---------------------------------------------------------------------------------------------
+
+/** One line a person changes: file, 1-based line, old text, new text. */
+type LineEdit = [file: string, line: number, from: string, to: string];
+
+interface ToolScenario {
+  tool: 'copilot' | 'opencode' | 'cursor';
+  /** Latest event time of the captured session, in Unix seconds. */
+  last: number;
+  inAgentCommit: LineEdit;
+  laterCommit: LineEdit;
+  /** Text a person appends to a file in the later commit (a copy of a common agent line). */
+  laterAppend?: [file: string, text: string];
+  uncommitted: LineEdit;
+  /** Puts the captured store under `home` for a repository at `root`; returns the files. */
+  install: (home: string, root: string) => Promise<string[]>;
+}
+
+async function buildToolRepo(work: string, scenario: ToolScenario): Promise<LogRepo> {
+  const root = join(work, `${scenario.tool}-repo`);
+  const fixture = join(here, scenario.tool);
+  initRepo(root);
+  copyTree(join(fixture, 'repo', 'before'), root);
+  writeFileSync(join(root, 'package.json'), BASE_PACKAGE);
+  commit(root, 'Human base code', scenario.last - 86_400);
+
+  copyTree(join(fixture, 'repo', 'after'), root);
+  replaceLine(root, ...scenario.inAgentCommit);
+  commit(root, 'Add statistics, roundTo and slugify', scenario.last + 120);
+
+  replaceLine(root, ...scenario.laterCommit);
+  if (scenario.laterAppend)
+    appendFileSync(join(root, scenario.laterAppend[0]), scenario.laterAppend[1]);
+  commit(root, 'Adjust a helper', scenario.last + 720);
+
+  replaceLine(root, ...scenario.uncommitted);
+
+  const home = join(work, `${scenario.tool}-home`);
+  return { root, home, logs: await scenario.install(home, root) };
+}
+
+/** Replaces "__REPO__" in every text value of a SQLite fixture (JSON-escaped inside JSON). */
+async function installSqlite(source: string, target: string, root: string): Promise<string> {
+  const { openSqlite, queryRows } = await import('@naur/attribution');
+  const db = await openSqlite(source);
+  try {
+    const tables = queryRows(db, "select name from sqlite_master where type = 'table'").map((r) =>
+      String(r.name),
+    );
+    const escaped = JSON.stringify(root).slice(1, -1);
+    for (const table of tables) {
+      const columns = queryRows(db, `pragma table_info("${table}")`).map((c) => String(c.name));
+      for (const column of columns) {
+        // JSON text holds the path with escaped backslashes; plain text holds it as is.
+        db.run(
+          `update "${table}" set "${column}" = replace("${column}", '__REPO__', ` +
+            `case when json_valid("${column}") and substr("${column}", 1, 1) in ('{', '[') then ? else ? end) ` +
+            `where typeof("${column}") = 'text' and instr("${column}", '__REPO__') > 0`,
+          [escaped, root],
+        );
+      }
+    }
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, db.export());
+  } finally {
+    db.close();
+  }
+  return target;
+}
+
+export function makeCopilotRepo(work: string): Promise<LogRepo> {
+  const log = join(here, 'copilot', 'events.jsonl');
+  return buildToolRepo(work, {
+    tool: 'copilot',
+    last: logTimes(readFileSync(log, 'utf8')).last,
+    inAgentCommit: [
+      'src/stats.ts',
+      2,
+      '  if (values.length === 0) throw new RangeError("values cannot be empty");',
+      '  if (values.length === 0) throw new RangeError("mean of an empty list");',
+    ],
+    laterCommit: [
+      'src/math.ts',
+      10,
+      '  const factor = 10 ** digits;',
+      '  const factor = 10 ** Math.trunc(digits);',
+    ],
+    uncommitted: [
+      'src/text.ts',
+      12,
+      String.raw`    .replace(/[\s_-]+/g, "-")`,
+      String.raw`    .replace(/[\s_-]+/g, "_")`,
+    ],
+    install: async (home, root) => {
+      const sessionId = /"sessionId":"([^"]+)"/.exec(readFileSync(log, 'utf8'))?.[1] ?? 'session';
+      return [installLog(log, join(home, 'session-state', sessionId, 'events.jsonl'), root)];
+    },
+  });
+}
+
+export async function makeOpenCodeRepo(work: string): Promise<LogRepo> {
+  const db = join(here, 'opencode', 'opencode.db');
+  const { openSqlite, queryRows } = await import('@naur/attribution');
+  const store = await openSqlite(db);
+  const ends = queryRows(
+    store,
+    "select max(coalesce(json_extract(data, '$.state.time.end'), json_extract(data, '$.time.end'), 0)) as t from part",
+  );
+  store.close();
+  return buildToolRepo(work, {
+    tool: 'opencode',
+    last: Math.ceil(Number(ends[0]?.t ?? 0) / 1000),
+    inAgentCommit: [
+      'src/math.ts',
+      10,
+      '  const factor = Math.pow(10, digits);',
+      '  const factor = 10 ** digits;',
+    ],
+    laterCommit: ['src/stats.ts', 24, '    squared += diff * diff;', '    squared += diff ** 2;'],
+    uncommitted: ['src/text.ts', 13, '    .join("-");', '    .join("_");'],
+    install: async (home, root) => [
+      await installSqlite(db, join(home, 'opencode', 'opencode.db'), root),
+    ],
+  });
+}
+
+export async function makeCursorRepo(work: string): Promise<LogRepo> {
+  const db = join(here, 'cursor', 'ai-code-tracking.db');
+  const { openSqlite, queryRows } = await import('@naur/attribution');
+  const store = await openSqlite(db);
+  const latest = queryRows(store, 'select max(timestamp) as t from ai_code_hashes');
+  store.close();
+  return buildToolRepo(work, {
+    tool: 'cursor',
+    last: Math.ceil(Number(latest[0]?.t ?? 0) / 1000),
+    inAgentCommit: [
+      'src/stats.ts',
+      3,
+      '    throw new RangeError("Cannot compute mean of empty list");',
+      '    throw new RangeError("mean of an empty list");',
+    ],
+    laterCommit: [
+      'src/math.ts',
+      12,
+      '  const factor = 10 ** digits;',
+      '  const factor = 10 ** Math.trunc(digits);',
+    ],
+    // A person's later function reuses "let total = 0;", which the agent also wrote in this
+    // file: Cursor's hash cannot tell the two apart, so the copy must not be taken for the
+    // agent's (it has no matching neighbour).
+    laterAppend: [
+      'src/stats.ts',
+      '\nexport function count(values: number[]): number {\n  let total = 0;\n  return values.length + total;\n}\n',
+    ],
+    uncommitted: ['src/text.ts', 13, '    .join("-");', '    .join("_");'],
+    install: async (home, root) => [
+      await installSqlite(db, join(home, 'ai-tracking', 'ai-code-tracking.db'), root),
+    ],
+  });
 }

@@ -1,6 +1,7 @@
 // Collects agent write events for a repository (spec section 6.3, step 1), reduced to
 // fingerprints. Parsed logs are cached in .naur/cache/session-events.json, keyed by each log's
-// path, size and modification time, so unchanged logs are never parsed again. The cache holds
+// path and a stamp of its size and modification time (and its -wal file's, for SQLite stores
+// in WAL mode, where new rows land), so unchanged logs are never parsed again. The cache holds
 // only hashes, never code.
 import { mkdir, readFile, rename, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
@@ -8,13 +9,13 @@ import { type AgentAdapter, AgentIdSchema, type LogWarning } from '@naur/core';
 import { z } from 'zod';
 import type { CacheStore } from '../cache.ts';
 import { eventFingerprints, FINGERPRINT_ALGORITHM_VERSION } from './fingerprint.ts';
-import type { SessionEvent } from './match.ts';
+import { pathSuffixes, type SessionEvent } from './match.ts';
 import { relativeToRoot } from './paths.ts';
 
 /** Write events per repo-relative file. */
 export type SessionEventIndex = Map<string, SessionEvent[]>;
 
-export const SESSION_EVENTS_CACHE_SCHEMA_VERSION = 1;
+export const SESSION_EVENTS_CACHE_SCHEMA_VERSION = 2;
 export const SESSION_EVENTS_CACHE_FILE = '.naur/cache/session-events.json';
 
 const CachedEventSchema = z.strictObject({
@@ -31,7 +32,7 @@ const CacheSchema = z.strictObject({
   root: z.string(),
   logs: z.record(
     z.string(),
-    z.strictObject({ size: z.number(), mtimeMs: z.number(), events: z.array(CachedEventSchema) }),
+    z.strictObject({ stamp: z.string(), events: z.array(CachedEventSchema) }),
   ),
 });
 
@@ -81,6 +82,28 @@ function parseCacheText(text: string | undefined, root: string): Map<string, Cac
   return new Map();
 }
 
+/**
+ * A log's size and modification time, plus its SQLite -wal file's when there is one: new rows of
+ * a store in WAL mode change only the -wal file until SQLite checkpoints. Undefined if the log
+ * cannot be read.
+ */
+async function logStamp(log: string): Promise<string | undefined> {
+  let main: { size: number; mtimeMs: number };
+  try {
+    main = await stat(log);
+  } catch {
+    return undefined;
+  }
+  let wal = '';
+  try {
+    const info = await stat(`${log}-wal`);
+    wal = `:${info.size}:${info.mtimeMs}`;
+  } catch {
+    // no WAL file
+  }
+  return `${main.size}:${main.mtimeMs}${wal}`;
+}
+
 /** Write events of every agent log that belongs to the repository, by repo-relative file. */
 export async function collectSessionEvents(options: CollectOptions): Promise<SessionEventIndex> {
   const { repoRoot, adapters } = options;
@@ -103,20 +126,16 @@ export async function collectSessionEvents(options: CollectOptions): Promise<Ses
 
   for (const adapter of adapters) {
     for (const log of await adapter.locate(repoRoot)) {
-      let info: { size: number; mtimeMs: number };
-      try {
-        info = await stat(log);
-      } catch {
-        continue;
-      }
+      const stamp = await logStamp(log);
+      if (stamp === undefined) continue;
       const hit = cached.get(log);
-      if (hit && hit.size === info.size && hit.mtimeMs === info.mtimeMs) {
+      if (hit && hit.stamp === stamp) {
         current.set(log, hit);
         continue;
       }
       changed = true;
       const events: CachedLog['events'] = [];
-      for await (const event of adapter.parse(log, onWarning)) {
+      for await (const event of adapter.parse(log, onWarning, { repoRoot })) {
         const file = relativeToRoot(event.file, repoRoot);
         const time = Date.parse(event.timestamp);
         if (!file || Number.isNaN(time)) continue;
@@ -127,7 +146,7 @@ export async function collectSessionEvents(options: CollectOptions): Promise<Ses
           fingerprints: [...eventFingerprints(event)].sort(),
         });
       }
-      current.set(log, { size: info.size, mtimeMs: info.mtimeMs, events });
+      current.set(log, { stamp, events });
     }
   }
 
@@ -161,6 +180,9 @@ export async function collectSessionEvents(options: CollectOptions): Promise<Ses
         agent: event.agent,
         time: event.time,
         fingerprints: new Set(event.fingerprints),
+        ...(event.fingerprints.some((p) => p.startsWith('cursor-murmur3:'))
+          ? { hashedLines: true, hashPaths: pathSuffixes(event.file) }
+          : {}),
       });
       index.set(event.file, list);
     }

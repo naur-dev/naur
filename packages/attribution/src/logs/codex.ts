@@ -194,7 +194,9 @@ async function* parseCodexLog(
       if (!call.success) continue;
       const text = call.data.input ?? call.data.arguments ?? '';
       for (const patched of parseApplyPatch(text)) {
-        patchCalls.push(...eventsForChange(base, resolve(patched.moveTo ?? patched.path), patched));
+        patchCalls.push(
+          ...eventsForPatchFile(base, resolve(patched.moveTo ?? patched.path), patched),
+        );
       }
       continue;
     }
@@ -224,7 +226,7 @@ async function* parseCodexLog(
       } else if (detail.type === 'update') {
         const hunks = parseUnifiedDiff(detail.unified_diff);
         fileChanges.push(
-          ...eventsForChange(base, resolve(detail.move_path ?? path), { kind: 'update', hunks }),
+          ...eventsForPatchFile(base, resolve(detail.move_path ?? path), { kind: 'update', hunks }),
         );
       }
     }
@@ -233,7 +235,7 @@ async function* parseCodexLog(
 }
 
 /** Write events for one changed file: a whole new file, or one event per hunk. */
-function eventsForChange(
+export function eventsForPatchFile(
   base: Pick<WriteEvent, 'agent' | 'sessionId' | 'timestamp'>,
   file: string,
   change: Pick<PatchFile, 'kind' | 'hunks'>,
@@ -281,6 +283,7 @@ export function codexAdapter(options: CodexAdapterOptions = {}): AgentAdapter {
   const home = options.codexHome ?? process.env.CODEX_HOME ?? join(homedir(), '.codex');
   return {
     id: 'codex',
+    capability: 'lines',
     async locate(repoRoot) {
       const files = [
         ...(await rolloutFiles(join(home, 'sessions'))),

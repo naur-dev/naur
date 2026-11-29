@@ -246,6 +246,7 @@ export async function attributeFiles(options: AttributeOptions): Promise<Attribu
       const text = await readFile(join(git.root, file), 'utf8');
       const lines = splitTextLines(text);
       const matched = matchLines(lines, entry.origins, events, {
+        file,
         ...(options.toleranceMinutes === undefined
           ? {}
           : { toleranceMinutes: options.toleranceMinutes }),

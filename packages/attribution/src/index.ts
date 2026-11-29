@@ -94,6 +94,9 @@ export {
   type DiffHunk,
   parseUnifiedDiff,
 } from './logs/codex.ts';
+export { type CopilotCliAdapterOptions, copilotCliAdapter } from './logs/copilot-cli.ts';
+export { type CursorAdapterOptions, cursorAdapter } from './logs/cursor.ts';
+export { cursorLineHash, cursorMurmur3, cursorNormaliseLine } from './logs/cursor-hash.ts';
 export { addedLineIndexes, splitText } from './logs/diff.ts';
 export {
   type CollectOptions,
@@ -106,9 +109,18 @@ export {
 export { eventFingerprints, lineFingerprints, normaliseLine } from './logs/fingerprint.ts';
 export { type JsonlRecord, readJsonl } from './logs/jsonl.ts';
 export { type LineOrigin, type MatchOptions, matchLines, type SessionEvent } from './logs/match.ts';
+export { type OpenCodeAdapterOptions, opencodeAdapter } from './logs/opencode.ts';
 export {
   claudeProjectFolder,
   isRelatedPath,
   normaliseLogPath,
   relativeToRoot,
 } from './logs/paths.ts';
+export {
+  applyWal,
+  newSqliteDatabase,
+  openSqlite,
+  queryRows,
+  SqliteReadError,
+  tableNames,
+} from './logs/sqlite.ts';
