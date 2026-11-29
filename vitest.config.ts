@@ -1,3 +1,5 @@
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { defineConfig } from 'vitest/config';
 
 // Resolve workspace packages to their TypeScript sources (the "source" export condition),
@@ -8,6 +10,12 @@ export default defineConfig({
   resolve: { conditions },
   ssr: { resolve: { conditions } },
   test: {
+    // Tests run git; the developer's own git config (signing, ignore-revs, colours, hooks)
+    // must not change results. Repositories under test set what they need locally.
+    env: {
+      GIT_CONFIG_NOSYSTEM: '1',
+      GIT_CONFIG_GLOBAL: join(tmpdir(), 'naur-tests-no-global-gitconfig'),
+    },
     include: [
       'packages/*/src/**/*.test.ts',
       'integrations/*/src/**/*.test.ts',

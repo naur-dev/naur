@@ -1,12 +1,14 @@
 import { Command } from 'commander';
 import packageJson from '../package.json' with { type: 'json' };
+import { registerMarkCommands } from './commands/mark.ts';
 import { ExitCode } from './exit-codes.ts';
+import { type CliIo, processIo } from './io.ts';
 
 /** The CLI version, taken from package.json at build time. */
 export const version: string = packageJson.version;
 
 /** Builds the `naur` command tree. Commands are added phase by phase (spec section 14). */
-export function createProgram(): Command {
+export function createProgram(io: CliIo = processIo()): Command {
   const program = new Command('naur')
     .description('Code coverage for human understanding.')
     .version(version, '-V, --version', 'print the naur version')
@@ -26,6 +28,8 @@ export function createProgram(): Command {
     if (usageError) error.exitCode = ExitCode.InvalidConfiguration;
     throw error;
   });
+
+  registerMarkCommands(program, io);
 
   return program;
 }

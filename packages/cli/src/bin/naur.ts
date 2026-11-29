@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { CommanderError } from 'commander';
-import { ExitCode } from '../exit-codes.ts';
+import { exitCodeFor } from '../errors.ts';
 import { createProgram } from '../program.ts';
 
 try {
@@ -10,6 +10,6 @@ try {
     process.exitCode = error.exitCode;
   } else {
     console.error(error instanceof Error ? error.message : String(error));
-    process.exitCode = ExitCode.UnexpectedError;
+    process.exitCode = exitCodeFor(error);
   }
 }

@@ -24,6 +24,7 @@
   "devDependencies": {
     "@biomejs/biome": "2.6.9",
     "@changesets/cli": "3.1.0",
+    "@naur/attribution": "workspace:*",
     "@naur/core": "workspace:*",
     "@naur/lang-csharp": "workspace:*",
     "@naur/lang-go": "workspace:*",
