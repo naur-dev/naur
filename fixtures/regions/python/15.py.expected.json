@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "function",
+    "name": "process",
+    "qualifiedName": "process",
+    "startLine": 3,
+    "endLine": 8
+  },
+  {
+    "kind": "method",
+    "name": "method",
+    "qualifiedName": "Outer.Inner.method",
+    "startLine": 12,
+    "endLine": 14
+  },
+  {
+    "kind": "method",
+    "name": "area",
+    "qualifiedName": "Shape.area",
+    "startLine": 24,
+    "endLine": 26
+  },
+  {
+    "kind": "method",
+    "name": "debug",
+    "qualifiedName": "Shape.debug",
+    "startLine": 29,
+    "endLine": 31
+  }
+]

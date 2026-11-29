@@ -1,0 +1,23 @@
+[
+  {
+    "kind": "function",
+    "name": "fib",
+    "qualifiedName": "fib",
+    "startLine": 3,
+    "endLine": 7
+  },
+  {
+    "kind": "function",
+    "name": "chunks",
+    "qualifiedName": "chunks",
+    "startLine": 9,
+    "endLine": 14
+  },
+  {
+    "kind": "function",
+    "name": "main",
+    "qualifiedName": "main",
+    "startLine": 17,
+    "endLine": 19
+  }
+]

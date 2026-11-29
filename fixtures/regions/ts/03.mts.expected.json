@@ -1,0 +1,58 @@
+[
+  {
+    "kind": "function",
+    "name": "first",
+    "qualifiedName": "first",
+    "startLine": 10,
+    "endLine": 12
+  },
+  {
+    "kind": "function",
+    "name": "second",
+    "qualifiedName": "second",
+    "startLine": 13,
+    "endLine": 15
+  },
+  {
+    "kind": "constructor",
+    "name": "constructor",
+    "qualifiedName": "Cart.constructor",
+    "startLine": 18,
+    "endLine": 21
+  },
+  {
+    "kind": "method",
+    "name": "add",
+    "qualifiedName": "Cart.add",
+    "startLine": 23,
+    "endLine": 26
+  },
+  {
+    "kind": "method",
+    "name": "size",
+    "qualifiedName": "Cart.size",
+    "startLine": 28,
+    "endLine": 31
+  },
+  {
+    "kind": "method",
+    "name": "size",
+    "qualifiedName": "Cart.size",
+    "startLine": 33,
+    "endLine": 36
+  },
+  {
+    "kind": "method",
+    "name": "empty",
+    "qualifiedName": "Cart.empty",
+    "startLine": 38,
+    "endLine": 41
+  },
+  {
+    "kind": "method",
+    "name": "#secret",
+    "qualifiedName": "Cart.#secret",
+    "startLine": 43,
+    "endLine": 46
+  }
+]

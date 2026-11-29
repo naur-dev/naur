@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "function",
+    "name": "module.exports.parseRange",
+    "qualifiedName": "module.exports.parseRange",
+    "startLine": 3,
+    "endLine": 6
+  },
+  {
+    "kind": "function",
+    "name": "parseQuery",
+    "qualifiedName": "parseQuery",
+    "startLine": 8,
+    "endLine": 14
+  },
+  {
+    "kind": "method",
+    "name": "onResize",
+    "qualifiedName": "Panel.onResize",
+    "startLine": 17,
+    "endLine": 20
+  },
+  {
+    "kind": "function",
+    "name": "castHandler",
+    "qualifiedName": "castHandler",
+    "startLine": 25,
+    "endLine": 28
+  }
+]

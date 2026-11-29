@@ -1,0 +1,23 @@
+[
+  {
+    "kind": "function",
+    "name": "default",
+    "qualifiedName": "default",
+    "startLine": 3,
+    "endLine": 6
+  },
+  {
+    "kind": "constructor",
+    "name": "constructor",
+    "qualifiedName": "Timer.constructor",
+    "startLine": 9,
+    "endLine": 14
+  },
+  {
+    "kind": "function",
+    "name": "this.tick",
+    "qualifiedName": "Timer.constructor.this.tick",
+    "startLine": 10,
+    "endLine": 13
+  }
+]

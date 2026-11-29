@@ -1,0 +1,16 @@
+[
+  {
+    "kind": "function",
+    "name": "main",
+    "qualifiedName": "main",
+    "startLine": 4,
+    "endLine": 6
+  },
+  {
+    "kind": "function",
+    "name": "process",
+    "qualifiedName": "process",
+    "startLine": 18,
+    "endLine": 23
+  }
+]

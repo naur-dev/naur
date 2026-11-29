@@ -1,0 +1,23 @@
+[
+  {
+    "kind": "constructor",
+    "name": "constructor",
+    "qualifiedName": "UserService.constructor",
+    "startLine": 10,
+    "endLine": 12
+  },
+  {
+    "kind": "method",
+    "name": "findById",
+    "qualifiedName": "UserService.findById",
+    "startLine": 14,
+    "endLine": 18
+  },
+  {
+    "kind": "function",
+    "name": "loadConfig",
+    "qualifiedName": "loadConfig",
+    "startLine": 21,
+    "endLine": 24
+  }
+]

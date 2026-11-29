@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "function",
+    "name": "helper",
+    "qualifiedName": "helper",
+    "startLine": 4,
+    "endLine": 7
+  },
+  {
+    "kind": "method",
+    "name": "data",
+    "qualifiedName": "default.data",
+    "startLine": 14,
+    "endLine": 17
+  },
+  {
+    "kind": "method",
+    "name": "save",
+    "qualifiedName": "default.methods.save",
+    "startLine": 19,
+    "endLine": 22
+  },
+  {
+    "kind": "function",
+    "name": "default",
+    "qualifiedName": "default",
+    "startLine": 26,
+    "endLine": 29
+  }
+]

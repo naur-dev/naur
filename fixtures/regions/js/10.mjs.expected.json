@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "function",
+    "name": "loadConfig",
+    "qualifiedName": "loadConfig",
+    "startLine": 3,
+    "endLine": 6
+  },
+  {
+    "kind": "method",
+    "name": "list",
+    "qualifiedName": "Controller.list",
+    "startLine": 9,
+    "endLine": 13
+  },
+  {
+    "kind": "function",
+    "name": "outer",
+    "qualifiedName": "outer",
+    "startLine": 16,
+    "endLine": 22
+  },
+  {
+    "kind": "function",
+    "name": "inner",
+    "qualifiedName": "outer.inner",
+    "startLine": 17,
+    "endLine": 20
+  }
+]

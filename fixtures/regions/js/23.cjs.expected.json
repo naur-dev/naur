@@ -1,0 +1,65 @@
+[
+  {
+    "kind": "constructor",
+    "name": "constructor",
+    "qualifiedName": "Cart.constructor",
+    "startLine": 4,
+    "endLine": 7
+  },
+  {
+    "kind": "method",
+    "name": "add",
+    "qualifiedName": "Cart.add",
+    "startLine": 9,
+    "endLine": 12
+  },
+  {
+    "kind": "method",
+    "name": "size",
+    "qualifiedName": "Cart.size",
+    "startLine": 14,
+    "endLine": 17
+  },
+  {
+    "kind": "method",
+    "name": "size",
+    "qualifiedName": "Cart.size",
+    "startLine": 19,
+    "endLine": 22
+  },
+  {
+    "kind": "method",
+    "name": "empty",
+    "qualifiedName": "Cart.empty",
+    "startLine": 24,
+    "endLine": 27
+  },
+  {
+    "kind": "method",
+    "name": "#secret",
+    "qualifiedName": "Cart.#secret",
+    "startLine": 29,
+    "endLine": 32
+  },
+  {
+    "kind": "function",
+    "name": "outer",
+    "qualifiedName": "outer",
+    "startLine": 35,
+    "endLine": 41
+  },
+  {
+    "kind": "function",
+    "name": "inner",
+    "qualifiedName": "outer.inner",
+    "startLine": 36,
+    "endLine": 39
+  },
+  {
+    "kind": "method",
+    "name": "handleClick",
+    "qualifiedName": "Button.handleClick",
+    "startLine": 44,
+    "endLine": 47
+  }
+]

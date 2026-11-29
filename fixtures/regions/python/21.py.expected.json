@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "function",
+    "name": "fetch_all",
+    "qualifiedName": "fetch_all",
+    "startLine": 3,
+    "endLine": 7
+  },
+  {
+    "kind": "function",
+    "name": "fetch_one",
+    "qualifiedName": "fetch_all.fetch_one",
+    "startLine": 4,
+    "endLine": 6
+  },
+  {
+    "kind": "method",
+    "name": "distance",
+    "qualifiedName": "Point.distance",
+    "startLine": 14,
+    "endLine": 17
+  },
+  {
+    "kind": "function",
+    "name": "parse_range",
+    "qualifiedName": "parse_range",
+    "startLine": 19,
+    "endLine": 22
+  }
+]

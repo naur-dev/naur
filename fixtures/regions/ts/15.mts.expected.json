@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "function",
+    "name": "range",
+    "qualifiedName": "range",
+    "startLine": 3,
+    "endLine": 7
+  },
+  {
+    "kind": "function",
+    "name": "helper",
+    "qualifiedName": "Outer.Inner.helper",
+    "startLine": 10,
+    "endLine": 13
+  },
+  {
+    "kind": "constructor",
+    "name": "constructor",
+    "qualifiedName": "UserService.constructor",
+    "startLine": 17,
+    "endLine": 19
+  },
+  {
+    "kind": "method",
+    "name": "findById",
+    "qualifiedName": "UserService.findById",
+    "startLine": 21,
+    "endLine": 25
+  }
+]

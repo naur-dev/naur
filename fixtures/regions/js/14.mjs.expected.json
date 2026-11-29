@@ -1,0 +1,37 @@
+[
+  {
+    "kind": "function",
+    "name": "first",
+    "qualifiedName": "first",
+    "startLine": 3,
+    "endLine": 5
+  },
+  {
+    "kind": "function",
+    "name": "second",
+    "qualifiedName": "second",
+    "startLine": 6,
+    "endLine": 8
+  },
+  {
+    "kind": "method",
+    "name": "go",
+    "qualifiedName": "registry.Inner.go",
+    "startLine": 12,
+    "endLine": 15
+  },
+  {
+    "kind": "method",
+    "name": "data",
+    "qualifiedName": "default.data",
+    "startLine": 20,
+    "endLine": 23
+  },
+  {
+    "kind": "method",
+    "name": "save",
+    "qualifiedName": "default.methods.save",
+    "startLine": 25,
+    "endLine": 28
+  }
+]

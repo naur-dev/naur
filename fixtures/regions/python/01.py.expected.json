@@ -1,0 +1,58 @@
+[
+  {
+    "kind": "function",
+    "name": "compute_total",
+    "qualifiedName": "compute_total",
+    "startLine": 3,
+    "endLine": 7
+  },
+  {
+    "kind": "method",
+    "name": "render",
+    "qualifiedName": "Report.render",
+    "startLine": 10,
+    "endLine": 14
+  },
+  {
+    "kind": "function",
+    "name": "fmt",
+    "qualifiedName": "Report.render.fmt",
+    "startLine": 11,
+    "endLine": 13
+  },
+  {
+    "kind": "constructor",
+    "name": "__init__",
+    "qualifiedName": "Account.__init__",
+    "startLine": 17,
+    "endLine": 19
+  },
+  {
+    "kind": "method",
+    "name": "deposit",
+    "qualifiedName": "Account.deposit",
+    "startLine": 21,
+    "endLine": 24
+  },
+  {
+    "kind": "method",
+    "name": "total",
+    "qualifiedName": "Account.total",
+    "startLine": 26,
+    "endLine": 29
+  },
+  {
+    "kind": "method",
+    "name": "total",
+    "qualifiedName": "Account.total",
+    "startLine": 31,
+    "endLine": 34
+  },
+  {
+    "kind": "method",
+    "name": "validate",
+    "qualifiedName": "Account.validate",
+    "startLine": 36,
+    "endLine": 39
+  }
+]

@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "function",
+    "name": "slugify",
+    "qualifiedName": "slugify",
+    "startLine": 3,
+    "endLine": 7
+  },
+  {
+    "kind": "method",
+    "name": "onResize",
+    "qualifiedName": "Panel.onResize",
+    "startLine": 10,
+    "endLine": 13
+  },
+  {
+    "kind": "function",
+    "name": "parseQuery",
+    "qualifiedName": "parseQuery",
+    "startLine": 18,
+    "endLine": 24
+  },
+  {
+    "kind": "function",
+    "name": "castHandler",
+    "qualifiedName": "castHandler",
+    "startLine": 26,
+    "endLine": 29
+  }
+]

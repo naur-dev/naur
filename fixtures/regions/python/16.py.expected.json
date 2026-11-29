@@ -1,0 +1,16 @@
+[
+  {
+    "kind": "method",
+    "name": "area",
+    "qualifiedName": "Shape.area",
+    "startLine": 11,
+    "endLine": 13
+  },
+  {
+    "kind": "method",
+    "name": "debug",
+    "qualifiedName": "Shape.debug",
+    "startLine": 16,
+    "endLine": 18
+  }
+]

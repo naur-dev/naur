@@ -1,0 +1,23 @@
+[
+  {
+    "kind": "function",
+    "name": "grüße",
+    "qualifiedName": "grüße",
+    "startLine": 3,
+    "endLine": 6
+  },
+  {
+    "kind": "function",
+    "name": "slugify",
+    "qualifiedName": "slugify",
+    "startLine": 8,
+    "endLine": 12
+  },
+  {
+    "kind": "function",
+    "name": "computeTotal",
+    "qualifiedName": "computeTotal",
+    "startLine": 14,
+    "endLine": 18
+  }
+]

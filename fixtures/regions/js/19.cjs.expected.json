@@ -1,0 +1,23 @@
+[
+  {
+    "kind": "method",
+    "name": "go",
+    "qualifiedName": "registry.Inner.go",
+    "startLine": 5,
+    "endLine": 8
+  },
+  {
+    "kind": "method",
+    "name": "handleClick",
+    "qualifiedName": "Button.handleClick",
+    "startLine": 13,
+    "endLine": 16
+  },
+  {
+    "kind": "method",
+    "name": "list",
+    "qualifiedName": "Controller.list",
+    "startLine": 20,
+    "endLine": 24
+  }
+]

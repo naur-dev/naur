@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "function",
+    "name": "helper",
+    "qualifiedName": "helper",
+    "startLine": 20,
+    "endLine": 23
+  },
+  {
+    "kind": "function",
+    "name": "first",
+    "qualifiedName": "first",
+    "startLine": 29,
+    "endLine": 31
+  },
+  {
+    "kind": "function",
+    "name": "second",
+    "qualifiedName": "second",
+    "startLine": 32,
+    "endLine": 34
+  },
+  {
+    "kind": "function",
+    "name": "Badge",
+    "qualifiedName": "Badge",
+    "startLine": 36,
+    "endLine": 39
+  }
+]

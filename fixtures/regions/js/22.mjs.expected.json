@@ -1,0 +1,16 @@
+[
+  {
+    "kind": "function",
+    "name": "slugify",
+    "qualifiedName": "slugify",
+    "startLine": 3,
+    "endLine": 7
+  },
+  {
+    "kind": "function",
+    "name": "grüße",
+    "qualifiedName": "grüße",
+    "startLine": 25,
+    "endLine": 28
+  }
+]

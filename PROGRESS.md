@@ -2,6 +2,118 @@
 
 One entry per build phase (spec section 22, Appendix B). Newest first.
 
+## Phase 1: Language layer: TS, JS, Python (29 November 2026)
+
+### Built
+
+- **Core types** (`packages/core/src/types.ts`): every interface from spec section 5.3,
+  plus `DrillPrompt`, `Mutator` and `TestCommand`, which 5.3 uses but does not define.
+  naur extensions to `LanguagePlugin`: `grammarFor(file)` (TypeScript uses the TSX
+  grammar for `.tsx`) and `syntax` (the language's region rules).
+- **Grammar loader** with pinned versions and checksums. `pnpm grammars:update` runs
+  `scripts/update-grammars.ts`, which downloads the pinned npm grammar packages and copies
+  only their `.wasm` files into `packages/lang-*/grammar/`, along with a `manifest.json`
+  (zod-validated) holding SHA-256 checksums. Before anything is loaded, the bytes are
+  checked against the manifest; a mismatch throws `GrammarChecksumError`. The grammar
+  npm packages are never dependencies, because they contain native code.
+- **Generic region extractor** in core (`RegionExtractor`, `extractRegionsFromTree`). It
+  runs the plugin's `regionQuery` and asks the plugin's `syntax.classify` what each
+  captured node is. It computes qualified names from enclosing scopes, and the stable ID
+  `sha1(file NUL qualifiedName NUL ordinal)`, where the ordinal counts same-named regions
+  in order. It also computes `contentHash` and `loc`, and skips regions under
+  `min_region_loc` (3). Output is sorted, so it is deterministic.
+- **@naur/lang-js**: the JavaScript/TypeScript region rules, the queries, vitest/jest
+  detection and the test-file globs. **@naur/lang-ts**: the TypeScript and TSX grammars,
+  reusing the lang-js rules. **@naur/lang-python**: the Python rules, the queries, and
+  pytest detection from `pytest.ini`, `pyproject.toml` or `setup.cfg`.
+- **Golden fixtures**: `fixtures/make-fixtures.ts` builds 24 files per language
+  (`.ts .tsx .mts .cts`, `.js .mjs .cjs .jsx`, `.py`) from 50 snippets. Every expected
+  region is marked in the code with a `@region` / `@end` comment, so expected lines are
+  computed, not counted by hand. Trap snippets cover overloads, abstract methods,
+  interfaces, callbacks, IIFEs, lambdas and one-liners. One file in four uses CRLF.
+  `pnpm fixtures:update` rewrites them, and a test fails if the committed files are stale.
+- A `source` export condition maps `@naur/*` to `src/index.ts` for type checking,
+  vitest and `pnpm naur`; published packages still use `dist/`.
+
+### Region rules (decided with the owner before the build)
+
+| | Regions | Not regions |
+|---|---|---|
+| TS/JS | function and generator declarations; class and object-literal methods (`constructor` -> constructor); arrow/function expressions assigned to a variable, class field, object key, `x.y = …`, or `export default` | anonymous callbacks, IIFEs, overload signatures, abstract methods |
+| Python | `def` / `async def`; inside a class -> method; `__init__` -> constructor | lambdas |
+
+Nested functions are their own regions (`outer.inner`). Decorators belong to the span and
+the content hash, but **not** to `loc` or the 3-line minimum, so a decorated one-liner is
+not a region. Comments between decorators and a member are skipped. `satisfies`, `as`,
+`<T>x`, `x!` and parentheses are unwrapped when naming objects and functions.
+`export default { … }` objects are named `default`. Python stubs whose body is only `...`
+(`@overload`, Protocol members) are not regions. Python functions under `if` / `try` /
+`with` in a class body are methods.
+
+Also not regions under these rules (by design, for the owner to know):
+`obj['k'] = function () {…}`, `export = function () {…}`,
+`cond ? function () {…} : null` and `a || function () {…}`.
+`export const Foo = class Bar {…}` names its methods `Bar.run`.
+
+### Acceptance criteria
+
+| Criterion | Status |
+|---|---|
+| 100% of expected regions found and no false regions on all golden fixtures | **Passed:** `tests/golden-regions.test.ts`, 72 files (24 per language), exact match of kind, name, qualified name and lines. |
+| Region IDs stay the same when a function is moved within its file | **Passed:** move tests in `lang-ts.test.ts` and `lang-python.test.ts` (ID and content hash unchanged; also unchanged when only indentation or line endings change). |
+| Parsing a 50,000-line TypeScript repository takes under 5 s on CI | **Passed locally in 0.86 s** (Windows, Node 26). CI runs the same test on all 6 jobs. It times parsing and extraction; loading the grammar (once per process) is not included. |
+
+### Facts verified
+
+- The grammar versions pinned on 29 Nov 2026 (see Phase 0) load in web-tree-sitter
+  0.27.2. Their npm integrity hashes are in each `grammar/manifest.json`.
+- Parse-tree shapes were checked before writing the rules. In TypeScript, decorators are
+  siblings of the method in `class_body`, not children. Python wraps decorated functions
+  in `decorated_definition`.
+
+### Review (subagent) and fixes
+
+The review found no acceptance or rule failures, and these edge cases, all fixed with tests
+or new golden fixtures:
+- A lone CR shifted line maths, because tree-sitter counts only LF. `splitLines` now
+  splits on LF only and drops the CR of CRLF. A leading BOM is ignored.
+- Python `@overload` stubs were regions, which made the real function's ID depend on
+  how many stubs came before it.
+- Decorators counted towards the 3-line minimum.
+- `export default { … }` objects, class expressions used as object values or fields, and
+  `<T>x` type assertions were not named or unwrapped.
+- Python methods under `if` / `try` in a class body were classified as functions.
+- Plain `Error`s were replaced by `GrammarNotLoadedError` and `ParseFailedError`.
+- `pnpm grammars:update` now checks every pinned file before replacing the grammar folder.
+
+### Deferred
+
+- `literalAssertQueries` (Phase 8) and `mutators` (Phase 7) are empty lists.
+- zod schemas for the section 5.3 types (Region, Review, cards…) are added with the
+  stores that read them from disk: attribution cache (Phase 3) and card store (Phase 6).
+  No section 5.3 type is read from disk yet. The one file read in Phase 1, the grammar
+  manifest, is zod-validated.
+- pytest `--junitxml` and the other structured-output flags are added in Phase 7, when
+  test results are parsed. `TestCommand` gets the report path then.
+- Excluding generated and vendored files (section 7.1) belongs to scanning, which is
+  built in Phase 3 (file listing) and Phase 6 (`naur status`).
+- "Changed code" handling (partial forgetting when `contentHash` changes, section 7.1)
+  needs cards, so it is built in Phase 9. `contentHash` is ready for it.
+
+### Risks and things to watch
+
+- Same-named functions inside different *anonymous* callbacks (for example two
+  `function helper` inside two `describe` blocks) share a qualified name. Their IDs then
+  depend on order and swap when the callbacks are reordered.
+- `npmIntegrity` in grammar manifests is recorded when the grammars are downloaded, not
+  compared with an earlier value. The committed `.wasm` SHA-256 is the real pin.
+- A region keeps its ID when it moves within a file, but not when it moves to another
+  file or is renamed. That is the spec's definition.
+- Overloaded Java/C# methods (Phase 2) need signature-based ordinals, not order-based
+  ones; see the analysis document, finding A6.
+- Biome must never format `fixtures/regions/` (excluded in `biome.json`), and git must
+  not normalise its line endings (`-text` in `.gitattributes`).
+
 ## Phase 0: Repository, tooling and CI (29 November 2026)
 
 ### Built
@@ -46,8 +158,8 @@ One entry per build phase (spec section 22, Appendix B). Newest first.
 
 | Criterion | Status |
 |---|---|
-| `pnpm -w build && npm pack` in packages/cli, then `npx ./naur-*.tgz --version` prints the version on all CI runners | Passes locally on Windows (Node 26). Proven on CI by the `npx the packed tarball` step on all 6 jobs. **Pending the first pull request to main.** |
-| CI is green on all 6 matrix jobs | **Pending.** The full matrix runs on the pull request from `phase/00-repo-tooling-ci` to `main`. |
+| `pnpm -w build && npm pack` in packages/cli, then `npx ./naur-*.tgz --version` prints the version on all CI runners | **Passed.** CI run #2 on PR #1: the version check passed on all 6 jobs. |
+| CI is green on all 6 matrix jobs | **Passed.** PR #1, CI run #2: ubuntu, macOS and Windows x Node 22 and 24, plus `ci-required`; 126 unit tests and the e2e test on every job. Merged to `main` as 7cb3d4b. |
 
 ### Decisions and deviations from the spec
 

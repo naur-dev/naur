@@ -1,2 +1,4 @@
-/** npm name of this package. Replaced by real exports in a later phase. */
+export { createTypeScriptExtractor, typescriptPlugin } from './plugin.ts';
+
+/** npm name of this package. */
 export const packageName = '@naur/lang-ts';

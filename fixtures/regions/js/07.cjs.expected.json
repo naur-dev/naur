@@ -1,0 +1,16 @@
+[
+  {
+    "kind": "function",
+    "name": "module.exports.parseRange",
+    "qualifiedName": "module.exports.parseRange",
+    "startLine": 3,
+    "endLine": 6
+  },
+  {
+    "kind": "method",
+    "name": "get",
+    "qualifiedName": "Store.get",
+    "startLine": 9,
+    "endLine": 12
+  }
+]

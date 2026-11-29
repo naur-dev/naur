@@ -1,0 +1,16 @@
+[
+  {
+    "kind": "function",
+    "name": "grüße",
+    "qualifiedName": "grüße",
+    "startLine": 3,
+    "endLine": 6
+  },
+  {
+    "kind": "function",
+    "name": "fib",
+    "qualifiedName": "fib",
+    "startLine": 8,
+    "endLine": 12
+  }
+]
