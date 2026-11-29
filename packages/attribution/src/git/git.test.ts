@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -27,6 +27,12 @@ import {
 } from './run.ts';
 
 const work = mkdtempSync(join(tmpdir(), 'naur-git-'));
+
+/**
+ * One spelling for a folder, to compare with what git prints: symlinks resolved (macOS
+ * /var -> /private/var), long names (Windows RUNNER~1 -> runneradmin), "/" separators.
+ */
+const canonical = (path: string) => realpathSync.native(path).replace(/\\/g, '/').toLowerCase();
 afterAll(() => rmSync(work, { recursive: true, force: true }));
 
 const git = (cwd: string, args: string[], env: NodeJS.ProcessEnv = {}) =>
@@ -199,7 +205,7 @@ describe('git runner and repository queries', () => {
     writeFileSync(join(repo, 'ignored.ts'), 'x\n');
 
     const runner = createGitRunner(repo);
-    expect((await repoRoot(runner)).toLowerCase()).toBe(repo.replace(/\\/g, '/').toLowerCase());
+    expect(canonical(await repoRoot(runner))).toBe(canonical(repo));
     expect(await lsFiles(runner)).toEqual(['.gitignore', 'a.ts', 'new file.ts']);
     const head = await headCommit(runner);
     expect(head).toMatch(/^[0-9a-f]{40}$/);
@@ -245,7 +251,7 @@ describe('git runner and repository queries', () => {
     mkdirSync(join(repo, 'pkg', 'src'), { recursive: true });
     writeFileSync(join(repo, 'pkg', 'src', 's.ts'), 'x\n');
     const runner = await openRepository(join(repo, 'pkg', 'src'));
-    expect(runner.root.toLowerCase()).toBe(repo.replace(/\\/g, '/').toLowerCase());
+    expect(canonical(runner.root)).toBe(canonical(repo));
     expect(await lsFiles(runner)).toEqual(['pkg/src/s.ts']);
     await expect(openRepository(join(work, 'does-not-exist'))).rejects.toBeInstanceOf(
       NotAGitRepositoryError,
