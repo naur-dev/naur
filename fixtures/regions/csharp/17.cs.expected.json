@@ -1,0 +1,9 @@
+[
+  {
+    "kind": "method",
+    "name": "Tick",
+    "qualifiedName": "Fixtures.Scoped.Scheduler.Tick",
+    "startLine": 7,
+    "endLine": 11
+  }
+]

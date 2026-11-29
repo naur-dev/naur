@@ -1,0 +1,23 @@
+[
+  {
+    "kind": "constructor",
+    "name": "Client",
+    "qualifiedName": "Client.Client",
+    "startLine": 5,
+    "endLine": 9
+  },
+  {
+    "kind": "method",
+    "name": "FetchAsync",
+    "qualifiedName": "Client.FetchAsync",
+    "startLine": 11,
+    "endLine": 15
+  },
+  {
+    "kind": "method",
+    "name": "Clear",
+    "qualifiedName": "Client.Cache.Clear",
+    "startLine": 19,
+    "endLine": 23
+  }
+]

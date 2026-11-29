@@ -1,0 +1,9 @@
+[
+  {
+    "kind": "method",
+    "name": "describe",
+    "qualifiedName": "Shape.describe",
+    "startLine": 22,
+    "endLine": 25
+  }
+]

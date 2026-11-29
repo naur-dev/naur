@@ -1,0 +1,23 @@
+[
+  {
+    "kind": "function",
+    "name": "Run",
+    "qualifiedName": "Run",
+    "startLine": 5,
+    "endLine": 13
+  },
+  {
+    "kind": "function",
+    "name": "init",
+    "qualifiedName": "init",
+    "startLine": 15,
+    "endLine": 18
+  },
+  {
+    "kind": "function",
+    "name": "init",
+    "qualifiedName": "init",
+    "startLine": 20,
+    "endLine": 23
+  }
+]

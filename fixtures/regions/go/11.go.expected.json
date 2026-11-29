@@ -1,0 +1,23 @@
+[
+  {
+    "kind": "method",
+    "name": "Handle",
+    "qualifiedName": "Server.Handle",
+    "startLine": 5,
+    "endLine": 8
+  },
+  {
+    "kind": "function",
+    "name": "Load",
+    "qualifiedName": "Load",
+    "startLine": 11,
+    "endLine": 17
+  },
+  {
+    "kind": "function",
+    "name": "ComputeTotal",
+    "qualifiedName": "ComputeTotal",
+    "startLine": 19,
+    "endLine": 25
+  }
+]

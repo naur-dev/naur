@@ -1,0 +1,37 @@
+[
+  {
+    "kind": "method",
+    "name": "listOf",
+    "qualifiedName": "Util.listOf",
+    "startLine": 6,
+    "endLine": 10
+  },
+  {
+    "kind": "method",
+    "name": "listOf",
+    "qualifiedName": "Util.listOf",
+    "startLine": 12,
+    "endLine": 15
+  },
+  {
+    "kind": "method",
+    "name": "apply",
+    "qualifiedName": "Op.apply",
+    "startLine": 20,
+    "endLine": 23
+  },
+  {
+    "kind": "method",
+    "name": "parse",
+    "qualifiedName": "Op.parse",
+    "startLine": 28,
+    "endLine": 31
+  },
+  {
+    "kind": "method",
+    "name": "hallo",
+    "qualifiedName": "Grüße.hallo",
+    "startLine": 35,
+    "endLine": 38
+  }
+]

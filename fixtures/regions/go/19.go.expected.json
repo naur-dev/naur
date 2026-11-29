@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "function",
+    "name": "ComputeTotal",
+    "qualifiedName": "ComputeTotal",
+    "startLine": 5,
+    "endLine": 11
+  },
+  {
+    "kind": "method",
+    "name": "Close",
+    "qualifiedName": "Server.Close",
+    "startLine": 13,
+    "endLine": 16
+  },
+  {
+    "kind": "method",
+    "name": "Len",
+    "qualifiedName": "List.Len",
+    "startLine": 18,
+    "endLine": 21
+  },
+  {
+    "kind": "method",
+    "name": "Push",
+    "qualifiedName": "List.Push",
+    "startLine": 23,
+    "endLine": 26
+  }
+]

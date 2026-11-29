@@ -1,0 +1,23 @@
+[
+  {
+    "kind": "method",
+    "name": "Run",
+    "qualifiedName": "Worker.Run",
+    "startLine": 9,
+    "endLine": 13
+  },
+  {
+    "kind": "method",
+    "name": "ListOf",
+    "qualifiedName": "Util.ListOf",
+    "startLine": 18,
+    "endLine": 22
+  },
+  {
+    "kind": "method",
+    "name": "ListOf",
+    "qualifiedName": "Util.ListOf",
+    "startLine": 24,
+    "endLine": 27
+  }
+]

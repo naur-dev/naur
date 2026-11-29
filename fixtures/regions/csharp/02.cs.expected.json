@@ -1,0 +1,16 @@
+[
+  {
+    "kind": "method",
+    "name": "Get",
+    "qualifiedName": "Billing.Api.OrdersController.Get",
+    "startLine": 8,
+    "endLine": 17
+  },
+  {
+    "kind": "function",
+    "name": "Clamp",
+    "qualifiedName": "Billing.Api.OrdersController.Get.Clamp",
+    "startLine": 11,
+    "endLine": 15
+  }
+]

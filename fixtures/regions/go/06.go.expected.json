@@ -1,0 +1,37 @@
+[
+  {
+    "kind": "function",
+    "name": "init",
+    "qualifiedName": "init",
+    "startLine": 5,
+    "endLine": 8
+  },
+  {
+    "kind": "function",
+    "name": "init",
+    "qualifiedName": "init",
+    "startLine": 10,
+    "endLine": 13
+  },
+  {
+    "kind": "method",
+    "name": "Len",
+    "qualifiedName": "List.Len",
+    "startLine": 15,
+    "endLine": 18
+  },
+  {
+    "kind": "method",
+    "name": "Push",
+    "qualifiedName": "List.Push",
+    "startLine": 20,
+    "endLine": 23
+  },
+  {
+    "kind": "method",
+    "name": "Handle",
+    "qualifiedName": "Server.Handle",
+    "startLine": 25,
+    "endLine": 28
+  }
+]

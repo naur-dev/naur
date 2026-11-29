@@ -7,6 +7,7 @@ export {
   extractRegionsFromTree,
   GrammarNotLoadedError,
   ParseFailedError,
+  type QueryCaptureInfo,
   RegionExtractor,
   regionId,
 } from './regions/extract.ts';

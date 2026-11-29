@@ -1,0 +1,37 @@
+[
+  {
+    "kind": "method",
+    "name": "toString",
+    "qualifiedName": "UserService.toString",
+    "startLine": 7,
+    "endLine": 11
+  },
+  {
+    "kind": "constructor",
+    "name": "Invoice",
+    "qualifiedName": "Invoice.Invoice",
+    "startLine": 33,
+    "endLine": 36
+  },
+  {
+    "kind": "constructor",
+    "name": "Invoice",
+    "qualifiedName": "Invoice.Invoice",
+    "startLine": 38,
+    "endLine": 41
+  },
+  {
+    "kind": "method",
+    "name": "total",
+    "qualifiedName": "Invoice.total",
+    "startLine": 43,
+    "endLine": 46
+  },
+  {
+    "kind": "method",
+    "name": "total",
+    "qualifiedName": "Invoice.total",
+    "startLine": 48,
+    "endLine": 51
+  }
+]

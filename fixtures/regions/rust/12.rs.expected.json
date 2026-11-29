@@ -1,0 +1,16 @@
+[
+  {
+    "kind": "method",
+    "name": "new",
+    "qualifiedName": "Cart.new",
+    "startLine": 17,
+    "endLine": 20
+  },
+  {
+    "kind": "method",
+    "name": "add",
+    "qualifiedName": "Cart.add",
+    "startLine": 22,
+    "endLine": 26
+  }
+]

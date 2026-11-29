@@ -20,7 +20,10 @@ export type Confidence = 'high' | 'medium' | 'low';
 export type RegionKind = 'function' | 'method' | 'constructor';
 
 export interface Region {
-  /** Stable: sha1(file + qualifiedName + ordinal), joined with NUL separators. */
+  /**
+   * Stable: sha1(file + qualifiedName + ordinal), joined with NUL separators. For languages
+   * with overloads the ordinal is "signature:n", so reordering overloads keeps their IDs.
+   */
   id: string;
   /** Repo-relative, POSIX separators. */
   file: string;
@@ -138,6 +141,17 @@ export interface RegionCandidate {
    * a region.
    */
   locStart?: Node;
+  /**
+   * Qualified-name parts placed before the name that are not enclosing nodes, for example a
+   * Go method's receiver type (`func (s *Server) Handle` -> "Server.Handle").
+   */
+  prefix?: string[];
+  /**
+   * What tells overloads apart, for languages that have them: Java and C# parameter types,
+   * the trait and type of a Rust impl. Regions with a signature get IDs that do not change
+   * when overloads are reordered. Languages without overloads leave it undefined.
+   */
+  signature?: string;
 }
 
 /**

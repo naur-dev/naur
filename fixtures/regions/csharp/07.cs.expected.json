@@ -1,0 +1,23 @@
+[
+  {
+    "kind": "method",
+    "name": "Length",
+    "qualifiedName": "Vector.Length",
+    "startLine": 16,
+    "endLine": 20
+  },
+  {
+    "kind": "method",
+    "name": "Greet",
+    "qualifiedName": "Person.Greet",
+    "startLine": 25,
+    "endLine": 29
+  },
+  {
+    "kind": "method",
+    "name": "LogError",
+    "qualifiedName": "ILogger.LogError",
+    "startLine": 36,
+    "endLine": 40
+  }
+]

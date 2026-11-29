@@ -1,0 +1,16 @@
+[
+  {
+    "kind": "function",
+    "name": "fetch_all",
+    "qualifiedName": "fetch_all",
+    "startLine": 6,
+    "endLine": 13
+  },
+  {
+    "kind": "function",
+    "name": "compute_total",
+    "qualifiedName": "compute_total",
+    "startLine": 15,
+    "endLine": 19
+  }
+]
