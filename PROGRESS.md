@@ -2,6 +2,149 @@
 
 One entry per build phase (spec section 22, Appendix B). Newest first.
 
+## Phase 3: Git layer, trailers and manual marks (30 November 2026)
+
+### Built
+
+- **Git layer** (`@naur/attribution`, `src/git/`). Runs the git binary through execa, behind an
+  injectable `GitRunner`. Every command is local and read-only.
+  - `GIT_OPTIONAL_LOCKS=0`, so `git status` never refreshes the index.
+  - `LC_ALL=C`, plus `-c core.quotepath=off -c log.showSignature=false -c color.ui=false`
+    on every command, so the user's git config cannot change the output naur parses.
+  - Commands: `ls-files`, `ls-tree`, `status --porcelain -z`, `hash-object --stdin-paths`,
+    `blame --line-porcelain -M`, `log --no-walk --stdin`, first commit SHA and origin URL.
+  - `openRepository(path)` roots the runner at the top level, because git prints status
+    paths relative to it.
+  - Named errors: `NotAGitRepositoryError` (exit code 4), `BlameIgnoreRevsError` (exit
+    code 2), `GitNotFoundError` and `GitCommandError`.
+- **Trailer and bot-author patterns** live in `packages/attribution/data/agents.json`.
+  - The file is validated with zod and carries `schemaVersion`.
+  - Every pattern has a `source` field, because JSON has no comments.
+  - Bot authors are checked before trailers. Matching is case-insensitive, and `^` matches
+    at the start of any line of the message.
+  - **Deviation from the spec's initial set:** the trailer patterns need the tool's name as
+    a whole word in the name part, before `<`. So `Jane <jane.cursor@example.com>` is not
+    Cursor, and `Claude Shannon <claude@example.com>` is not Claude Code. Bot e-mails are
+    anchored, so `123+mycopilot@users.noreply.github.com` is not the Copilot bot.
+    Indented trailers are accepted.
+- **Manual marks** in `.naur/marks.toml`. A mark covers a file, a folder (path ending in `/`)
+  or a line range. The most specific mark wins: a line range, then a whole file, then the
+  deepest folder.
+  - `addMark` and `removeMark` split overlapping ranges.
+  - The file is written sorted and atomically, so the same marks always give the same bytes.
+- **`naur mark <paths…> --agent [id] | --human`** and **`naur unmark <paths…>`**. Paths
+  accept `file:12` or `file:10-24`, and are resolved from the working folder or `--repo`.
+  Windows drive colons are left alone. The commands write only `.naur/marks.toml`.
+- **Line labels** in priority order (spec section 6.1): manual (high), then trailer or bot
+  author (medium), then default (human, low). Session logs are a hook for Phase 4.
+  - Uncommitted and untracked lines get the default label.
+  - A line a human changed after an agent commit blames to the human commit, so it is
+    labelled human (step 7).
+- **Region attribution.** Agent share counts non-blank lines. The state uses the 0.7 and
+  0.1 thresholds. Confidence is the lowest among the agent lines, and the agent list is sorted.
+- **Cache** in `.naur/cache/attribution.json`, validated with zod and carrying `schemaVersion`.
+  - Git-based labels are stored per file as runs, keyed by blob SHA: the HEAD blob for clean
+    files, the working-tree blob for changed ones.
+  - Each entry also records whether the file was dirty. A dirty entry is never reused once
+    the file is clean, because committing the same content can add a trailer.
+  - The cache records the HEAD it was built at. When HEAD moves, the files touched by any
+    commit in the symmetric difference are blamed again. This covers new commits, amends
+    and rebases. If the old HEAD is gone, every file is blamed again.
+  - A fingerprint (schema, patterns hash, enabled sources) throws away the whole cache when
+    any of them changes.
+  - Marks are applied after the cache is read, so editing marks never re-blames.
+  - Entries for deleted files are pruned. A corrupt cache is rebuilt, never trusted.
+- **Working-tree states:**
+  - A staged rename is blamed against the old path's history (`blame --contents`).
+  - A file removed with `git rm --cached` but kept on disk counts as untracked.
+  - Submodules and untracked nested repositories are skipped instead of failing.
+  - SHA-256 repositories are parsed.
+- **Core additions** (pure: no file or environment access):
+  - `config.toml` schema with the section 12.2 defaults. Unknown keys are errors, and a
+    newer `schema_version` gets a clear message. `loadConfig` reads the file; it lives in
+    the CLI.
+  - `AGENT_IDS` and `AgentIdSchema`.
+  - `repoId` = sha1(first commit + normalised remote URL). SSH, HTTPS and git:// URLs
+    normalise to the same value.
+  - `dataDir` and `repoDataDir`: XDG on Linux, Application Support on macOS, LOCALAPPDATA on
+    Windows. The platform info is passed in (`currentPlatform()` in the CLI).
+- **Fixture repository builder** (`fixtures/repos/make-repos.ts`). It keeps its own model of
+  which commit last wrote each line, so the ground truth does not come from the code under
+  test.
+  - It builds repositories in the OS temp dir with fixed dates, identity and config.
+  - Cases: 16 trailer and bot-author commits, human edits of agent code, moved lines, a CRLF
+    file, uncommitted and untracked changes, and range, file and folder marks.
+- The packed-CLI e2e test now packs the `@naur/*` packages the CLI depends on and installs
+  them together. They are not on npm before 1.0.
+
+### Acceptance criteria
+
+| Criterion | Status |
+|---|---|
+| On the fixture repos, line labels match the ground truth for 100% of trailer and manual cases | **Passed:** `tests/attribution-fixtures.test.ts` checks every line of every fixture file. That is more than 140 lines and 14 distinct source/agent cases, with zero mismatches. |
+| A second run on an unchanged repo reads only the cache (verified with a spy) | **Passed:** a spy `GitRunner` shows the second run makes no `blame` or `log` calls, only listing calls (`ls-files`, `rev-parse`, `ls-tree`, `status`, `hash-object`). Results are identical and the cache is not rewritten. Editing one file re-blames exactly that file. |
+
+### Facts verified (Appendix C: trailer and bot-author formats, 29–30 November 2026)
+
+| Agent | Format | Source |
+|---|---|---|
+| Claude Code | `Co-Authored-By: Claude <model> <noreply@anthropic.com>`, `🤖 Generated with [Claude Code](https://claude.com/claude-code)` | Claude Code's own attribution text |
+| Codex | `Co-authored-by: Codex <noreply@openai.com>` (only when `commit_attribution` is on) | github.com/InvictusNavarchus/llm-coauthors; codex.danielvaughan.com (2026-03-28) |
+| Cursor | trailer and cloud-agent author `Cursor Agent <cursoragent@cursor.com>` | cursor.com/docs/integrations/git; Cursor forum |
+| Copilot | coding agent author `copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>`; VS Code trailer `GitHub Copilot <copilot@github.com>` | github.blog changelog 2026-03-20; heise.de |
+| Devin, Jules | bot authors `devin-ai-integration[bot]`, `google-labs-jules[bot]` | spec section 6.4 (unchanged) |
+| Gemini CLI, OpenCode | no default trailer found; no patterns added | gemini-cli discussion #11447 |
+
+### Review (subagent) and fixes
+
+The review found 20 issues. All are fixed or documented, and each fix has a test
+(`tests/attribution-history.test.ts`, plus the unit and CLI tests).
+
+| # | Finding | Fix |
+|---|---|---|
+| 1 | **Critical:** a cache entry built while a file was dirty was reused after the same content was committed with a trailer, so the trailer was lost | Entries record `dirty`; a dirty entry is never reused for a clean file |
+| 2 | An amend or rebase that changes a trailer without changing content kept stale labels | The cache records HEAD; files touched in the symmetric difference are re-blamed |
+| 3 | Untracked nested repositories and modified submodules crashed the run | Skipped (status entries ending in `/`, gitlinks, non-files) |
+| 4 | A staged rename lost all attribution | Blamed with `--contents` against the old path |
+| 5 | Wrong-case paths (Windows, macOS) and symlinked working folders gave marks that never apply | Paths are canonicalised with the native `realpath` |
+| 6 | `log.showSignature` could corrupt log parsing; a missing `blame.ignoreRevsFile` broke blame | `-c` overrides; a missing ignore-revs file raises `BlameIgnoreRevsError`. The ignore-revs file itself is honoured (git 2.45 cannot clear it) |
+| 7 | `git rm --cached` files disappeared from the results | They count as untracked |
+| 8 | A runner rooted in a subfolder gave paths that never match | `openRepository` roots it at the top level |
+| 9 | `unmark` gave no hint when a folder or file mark still covers the lines | Notes say which mark still applies; `mark` lists narrower marks that still win |
+| 10 | Unmarking lines of a whole-file mark silently turns it into ranges | Kept as designed, and now explained in the output and `--help` |
+| 11 | Unanchored bot e-mails and broad trailer patterns matched humans | Anchored and tightened (see the deviation above) |
+| 12 | A missing `--repo` folder exited 1 | Exit code 2 with an actionable message |
+| 13 | `loadConfig` did file I/O in core | Moved to the CLI; `dataDir` takes platform info as an argument |
+| 14 | `toPosixPath` on git output could corrupt POSIX names containing `\` | Removed for git output; the CLI converts only the Windows separator |
+| 15–16 | Tests did not cover history changes, pattern changes or negative trailer cases | Added |
+| 17 | Tests read the developer's global git config | `vitest.config.ts` sets `GIT_CONFIG_NOSYSTEM` and an empty `GIT_CONFIG_GLOBAL` |
+| 18 | No tests for wrong case, symlinked working folders, `exitCodeFor` or `processIo` | Added. The wrong-case test runs only on case-insensitive file systems |
+| 19 | SHA-256 repositories gave no labels | Parsed |
+| 20 | `naur mark` rewrites `marks.toml` and drops hand-written comments | Documented in `--help` |
+
+### Deferred
+
+- Session-log evidence (priority 2 and 3, steps 1–3 and 5 of section 6.3) and its
+  `match_tolerance_minutes`: **Phase 4**. The label priority already has a place for it.
+- `[attribution].agents` limits which agents' session logs are read (Phase 4/5). Trailers
+  and bot authors always count. The spec does not say; this keeps Devin and Jules, which are
+  not in the default list, attributed.
+- `loadConfig` is not yet used by any command. Phase 6 (`status`, `doctor`) wires config,
+  attribution and regions together.
+- Unstaged renames (a plain `mv`) look like a deletion plus a new file until `git add`.
+
+### Risks and things to watch
+
+- The VS Code Copilot trailer is reportedly added even to commits a person wrote. Those
+  lines get medium confidence, as the spec intends; `naur doctor` should explain this.
+- Codex adds its trailer only when `commit_attribution` is on, and through prompt
+  instructions rather than a hook. Expect missed Codex commits until session logs (Phase 4).
+- Large repositories: the first run blames every file (one git call per file). Phase 6
+  should measure this against the section 21.2 budgets and parallelise blame if needed.
+- Tests need git 2.28 or later (`init --initial-branch`). CI runners have newer versions.
+- File names containing `\` cannot be marked (marks reject backslashes, so that Windows
+  paths written by hand are caught).
+
 ## Phase 2: Language layer: Rust, Go, Java, C# (29 November 2026)
 
 ### Built

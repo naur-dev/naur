@@ -5,5 +5,13 @@
     "outDir": ".tsbuild",
     "tsBuildInfoFile": ".tsbuild/tsconfig.tsbuildinfo"
   },
-  "include": ["src", "e2e", "package.json"]
+  "include": ["src", "e2e", "package.json"],
+  "references": [
+    {
+      "path": "../core"
+    },
+    {
+      "path": "../attribution"
+    }
+  ]
 }

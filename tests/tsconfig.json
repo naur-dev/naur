@@ -5,7 +5,7 @@
     "outDir": ".tsbuild",
     "tsBuildInfoFile": ".tsbuild/tsconfig.tsbuildinfo"
   },
-  "include": ["*.ts", "../fixtures/*.ts"],
+  "include": ["*.ts", "../fixtures/*.ts", "../fixtures/repos/*.ts"],
   "references": [
     {
       "path": "../packages/core"
@@ -30,6 +30,9 @@
     },
     {
       "path": "../packages/lang-csharp"
+    },
+    {
+      "path": "../packages/attribution"
     }
   ]
 }

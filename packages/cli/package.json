@@ -45,6 +45,8 @@
     "build": "tsdown"
   },
   "dependencies": {
+    "@naur/attribution": "workspace:*",
+    "@naur/core": "workspace:*",
     "commander": "15.1.0"
   },
   "publishConfig": {

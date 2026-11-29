@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "trailers": [
+    {
+      "agent": "claude-code",
+      "pattern": "^[ \\t]*Co-Authored-By:[^<\\n]*\\bClaude\\b[^<\\n]*<noreply@anthropic\\.com>",
+      "source": "Claude Code commit attribution, e.g. 'Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>' (checked 2026-11-29)"
+    },
+    {
+      "agent": "claude-code",
+      "pattern": "Generated with \\[Claude Code\\]",
+      "source": "Claude Code pull request and commit footer '🤖 Generated with [Claude Code](https://claude.com/claude-code)' (checked 2026-11-29)"
+    },
+    {
+      "agent": "codex",
+      "pattern": "^[ \\t]*Co-Authored-By:[^<\\n]*\\bCodex\\b",
+      "source": "Codex CLI commit_attribution default 'Co-authored-by: Codex <noreply@openai.com>': https://github.com/InvictusNavarchus/llm-coauthors, https://codex.danielvaughan.com/2026/03/28/codex-cli-commit-attribution/ (checked 2026-11-29)"
+    },
+    {
+      "agent": "copilot",
+      "pattern": "^[ \\t]*Co-Authored-By:[^<\\n]*\\bCopilot\\b",
+      "source": "VS Code adds 'Co-authored-by: GitHub Copilot <copilot@github.com>'; the coding agent adds the human as co-author instead: https://heise.de/-11279554 (checked 2026-11-29)"
+    },
+    {
+      "agent": "cursor",
+      "pattern": "^[ \\t]*Co-Authored-By:[^<\\n]*\\bCursor\\b",
+      "source": "Cursor agent attribution 'Co-authored-by: Cursor Agent <cursoragent@cursor.com>': https://cursor.com/docs/integrations/git, https://forum.cursor.com/t/allow-disabling-cursor-as-co-author-in-cloud-agents/153228 (checked 2026-11-29)"
+    }
+  ],
+  "botAuthors": [
+    {
+      "agent": "copilot",
+      "email": "^(copilot@github\\.com|(\\d+\\+)?Copilot@users\\.noreply\\.github\\.com|(\\d+\\+)?(copilot-swe-agent|github-copilot)\\[bot\\]@users\\.noreply\\.github\\.com)$",
+      "source": "Copilot coding agent commits as 'copilot-swe-agent[bot] <198982749+Copilot@users.noreply.github.com>': https://github.blog/changelog/2026-03-20-trace-any-copilot-coding-agent-commit-to-its-session-logs (checked 2026-11-29)"
+    },
+    {
+      "agent": "cursor",
+      "email": "^cursoragent@cursor\\.com$",
+      "source": "Cursor cloud agents commit as 'Cursor Agent <cursoragent@cursor.com>': https://forum.cursor.com/t/allow-disabling-cursor-as-co-author-in-cloud-agents/153228 (checked 2026-11-29)"
+    },
+    {
+      "agent": "devin",
+      "email": "^(\\d+\\+)?devin-ai-integration\\[bot\\]@users\\.noreply\\.github\\.com$",
+      "source": "spec section 6.4; GitHub app bot e-mail form '<id>+<name>[bot]@users.noreply.github.com'"
+    },
+    {
+      "agent": "jules",
+      "email": "^(\\d+\\+)?google-labs-jules\\[bot\\]@users\\.noreply\\.github\\.com$",
+      "source": "spec section 6.4; GitHub app bot e-mail form '<id>+<name>[bot]@users.noreply.github.com'"
+    }
+  ]
+}

@@ -72,9 +72,27 @@ jobs:
           expected="$(node -p "require('./package.json').version")"
           out="$RUNNER_TEMP/naur-pack"
           mkdir -p "$out"
-          pnpm pack --pack-destination "$out"
+          # The @naur/* packages the CLI depends on are not on npm before 1.0, so they are
+          # packed too and installed together with the CLI.
+          deps="$(node -e '
+            const { readFileSync } = require("node:fs");
+            const seen = new Set();
+            const walk = (dir) => {
+              const m = JSON.parse(readFileSync(dir + "/package.json", "utf8"));
+              for (const name of Object.keys(m.dependencies ?? {})) {
+                if (!name.startsWith("@naur/")) continue;
+                const d = "../" + name.slice("@naur/".length);
+                if (!seen.has(d)) { seen.add(d); walk(d); }
+              }
+            };
+            walk(".");
+            console.log([...seen].join(" "));
+          ')"
+          for dir in . $deps; do (cd "$dir" && pnpm pack --pack-destination "$out"); done
           cd "$out"
-          actual="$(npx --yes "./naur-$expected.tgz" --version)"
+          packages=()
+          for tarball in *.tgz; do packages+=(--package "./$tarball"); done
+          actual="$(npx --yes "${packages[@]}" -- naur --version)"
           echo "naur --version printed: $actual"
           test "$actual" = "$expected"
 

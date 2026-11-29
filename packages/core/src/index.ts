@@ -1,4 +1,15 @@
 export type { Node, Tree } from 'web-tree-sitter';
+export { AGENT_IDS, AgentIdSchema, isAgentId } from './agents.ts';
+export {
+  type AttributionSource,
+  AttributionSourceSchema,
+  CONFIG_SCHEMA_VERSION,
+  ConfigError,
+  ConfigSchema,
+  DEFAULT_CONFIG,
+  type NaurConfig,
+  parseConfig,
+} from './config.ts';
 export { globToRegExp, matchesAnyGlob, toPosixPath } from './glob.ts';
 export { sha1, sha256 } from './hash.ts';
 export {
@@ -23,6 +34,13 @@ export {
   grammarSourcesFromManifest,
 } from './regions/manifest.ts';
 export { countNonBlank, normaliseBody, splitLines } from './regions/text.ts';
+export {
+  dataDir,
+  normaliseRemoteUrl,
+  type PlatformInfo,
+  repoDataDir,
+  repoId,
+} from './repo-id.ts';
 export type * from './types.ts';
 
 /** npm name of this package. */

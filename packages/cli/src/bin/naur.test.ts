@@ -7,7 +7,7 @@ import { ExitCode } from '../exit-codes.ts';
 // Runs the real bin entry from source (Node type stripping), the same path as `pnpm naur`.
 const bin = resolve(import.meta.dirname, 'naur.ts');
 const naur = (...args: string[]) =>
-  spawnSync(process.execPath, [bin, ...args], {
+  spawnSync(process.execPath, ['--conditions=source', bin, ...args], {
     encoding: 'utf8',
     env: { ...process.env, NO_COLOR: '1' },
   });

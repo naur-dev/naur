@@ -1,5 +1,13 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readdirSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { afterAll, describe, expect, it } from 'vitest';
@@ -28,30 +36,49 @@ const run = (cli: string | undefined, args: string[], cwd: string) => {
 // fall back to npm only when run outside pnpm.
 const execPath = process.env.npm_execpath ?? '';
 const isPnpm = /(^|[\\/])pnpm(\.exe|\.c?js)?$/i.test(execPath);
-const pack = () => {
+const pack = (dir: string) => {
   const args = ['pack', '--pack-destination', work];
-  if (!isPnpm) return run(npmCli, args, cliDir);
-  if (/\.c?js$/.test(execPath)) return run(execPath, args, cliDir);
+  if (!isPnpm) return run(npmCli, args, dir);
+  if (/\.c?js$/.test(execPath)) return run(execPath, args, dir);
   return execFileSync(execPath, args, {
-    cwd: cliDir,
+    cwd: dir,
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
   });
 };
+
+// The @naur/* packages the CLI depends on, directly or not. They are not on npm before the
+// 1.0 release, so they are packed and installed from tarballs together with the CLI.
+const packagesDir = resolve(cliDir, '..');
+function workspaceDependencies(dir: string, found = new Set<string>()): Set<string> {
+  const manifest = JSON.parse(readFileSync(join(dir, 'package.json'), 'utf8')) as {
+    dependencies?: Record<string, string>;
+  };
+  for (const name of Object.keys(manifest.dependencies ?? {})) {
+    if (!name.startsWith('@naur/')) continue;
+    const depDir = join(packagesDir, name.slice('@naur/'.length));
+    if (found.has(depDir)) continue;
+    found.add(depDir);
+    workspaceDependencies(depDir, found);
+  }
+  return found;
+}
 
 afterAll(() => rmSync(work, { recursive: true, force: true }));
 
 describe('packed naur CLI', () => {
   it('installs from the tarball and its bin prints the version', () => {
     expect(isPnpm, `run through "pnpm -w test:e2e" (npm_execpath=${execPath})`).toBe(true);
-    pack();
-    const tarballs = readdirSync(work).filter((f) => /^naur-.*\.tgz$/.test(f));
-    expect(tarballs).toHaveLength(1);
+    const deps = [...workspaceDependencies(cliDir)];
+    for (const dir of [cliDir, ...deps]) pack(dir);
+    const tarballs = readdirSync(work).filter((f) => f.endsWith('.tgz'));
+    expect(tarballs.filter((f) => /^naur-\d/.test(f))).toHaveLength(1);
+    expect(tarballs).toHaveLength(deps.length + 1);
 
     const app = join(work, 'app');
     mkdirSync(app);
     writeFileSync(join(app, 'package.json'), '{"private":true}\n');
-    run(npmCli, ['install', '--no-audit', '--no-fund', join(work, tarballs[0] as string)], app);
+    run(npmCli, ['install', '--no-audit', '--no-fund', ...tarballs.map((t) => join(work, t))], app);
 
     // npm exec runs the installed bin shim (naur / naur.cmd), so the bin mapping is tested too.
     const out = run(npmCli, ['exec', '--no', '--', 'naur', '--version'], app);
