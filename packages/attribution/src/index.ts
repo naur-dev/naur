@@ -1,5 +1,10 @@
 // @naur/attribution: git layer, trailers, manual marks and line attribution (spec section 6).
-export { type AttributeOptions, type AttributeResult, attributeFiles } from './attribute.ts';
+export {
+  type AttributeOptions,
+  type AttributeResult,
+  attributeFiles,
+  eventLookup,
+} from './attribute.ts';
 export {
   ATTRIBUTION_CACHE_FILE,
   ATTRIBUTION_CACHE_SCHEMA_VERSION,
@@ -80,3 +85,30 @@ export {
 
 /** npm name of this package. */
 export const packageName = '@naur/attribution';
+export type { AgentAdapter, LogWarning, WriteEvent } from '@naur/core';
+export { adaptersFor } from './logs/adapters.ts';
+export { type ClaudeCodeAdapterOptions, claudeCodeAdapter } from './logs/claude-code.ts';
+export {
+  type CodexAdapterOptions,
+  codexAdapter,
+  type DiffHunk,
+  parseUnifiedDiff,
+} from './logs/codex.ts';
+export { addedLineIndexes, splitText } from './logs/diff.ts';
+export {
+  type CollectOptions,
+  collectSessionEvents,
+  SESSION_EVENTS_CACHE_FILE,
+  SESSION_EVENTS_CACHE_SCHEMA_VERSION,
+  type SessionEventIndex,
+  sessionEventsCacheStore,
+} from './logs/events.ts';
+export { eventFingerprints, lineFingerprints, normaliseLine } from './logs/fingerprint.ts';
+export { type JsonlRecord, readJsonl } from './logs/jsonl.ts';
+export { type LineOrigin, type MatchOptions, matchLines, type SessionEvent } from './logs/match.ts';
+export {
+  claudeProjectFolder,
+  isRelatedPath,
+  normaliseLogPath,
+  relativeToRoot,
+} from './logs/paths.ts';

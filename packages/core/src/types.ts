@@ -77,6 +77,21 @@ export interface WriteEvent {
   kind: 'write' | 'edit' | 'patch';
   /** Normalised lines the agent introduced. */
   addedLines: string[];
+  /**
+   * naur extension: the text around the change, so a fingerprint can include each added line's
+   * neighbours (spec section 6.3, step 3) even when the change itself is a few lines. `lines` is
+   * the file after the change (`complete: true`) or a hunk of it; `added` holds the 0-based
+   * indexes of the lines the agent introduced. Without it, addedLines are their own context.
+   */
+  context?: { lines: string[]; added: number[]; complete: boolean };
+}
+
+/** naur extension: a problem in a log that was skipped (a malformed or truncated line). */
+export interface LogWarning {
+  file: string;
+  /** 1-based line in the log, when the problem is one line. */
+  line?: number;
+  message: string;
 }
 
 /** What a drill shows the user. Filled in by the drill phases (7, 8, 10). */
@@ -192,5 +207,9 @@ export interface AgentAdapter {
   id: AgentId;
   /** Log files for this repository. */
   locate(repoRoot: string): Promise<string[]>;
-  parse(file: string): AsyncIterable<WriteEvent>;
+  /**
+   * Write events of one log file. naur extension: lines that cannot be read are skipped and
+   * reported through `onWarning`; a log never makes parsing fail.
+   */
+  parse(file: string, onWarning?: (warning: LogWarning) => void): AsyncIterable<WriteEvent>;
 }
