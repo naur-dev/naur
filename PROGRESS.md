@@ -46,8 +46,8 @@ One entry per build phase (spec section 22, Appendix B). Newest first.
 
 | Criterion | Status |
 |---|---|
-| `pnpm -w build && npm pack` in packages/cli, then `npx ./naur-*.tgz --version` prints the version on all CI runners | Passes locally on Windows (Node 26). Proven on CI by the `npx the packed tarball` step on all 6 jobs. **Pending the first pull request to main.** |
-| CI is green on all 6 matrix jobs | **Pending.** The full matrix runs on the pull request from `phase/00-repo-tooling-ci` to `main`. |
+| `pnpm -w build && npm pack` in packages/cli, then `npx ./naur-*.tgz --version` prints the version on all CI runners | **Passed.** CI run #2 on PR #1: the version check passed on all 6 jobs. |
+| CI is green on all 6 matrix jobs | **Passed.** PR #1, CI run #2: ubuntu, macOS and Windows x Node 22 and 24, plus `ci-required`; 126 unit tests and the e2e test on every job. Merged to `main` as 7cb3d4b. |
 
 ### Decisions and deviations from the spec
 
