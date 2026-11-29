@@ -9,28 +9,33 @@ where
     out
 } // @end fetch_all
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn adds_items() {
-        let mut cart = Cart::new();
-        cart.add(1);
-        assert_eq!(cart.len(), 1);
-    }
-
-    fn helper() -> u32 {
-        let x = 1;
-        x + 1
-    }
+pub struct Cart<T> {
+    items: Vec<T>,
 }
 
-pub mod api {
-    pub mod v1 {
-        pub fn handler(req: Request) -> Response { // @region function api.v1.handler
-            let body = req.body();
-            Response::new(body)
-        } // @end api.v1.handler
-    }
+impl<T: Clone> Cart<T> {
+    pub fn new() -> Self { // @region method Cart.new
+        let items = Vec::new();
+        Cart { items }
+    } // @end Cart.new
+
+    #[inline] // @region method Cart.add
+    pub fn add(&mut self, item: T) -> &mut Self {
+        self.items.push(item);
+        self
+    } // @end Cart.add
+
+    pub fn len(&self) -> usize { self.items.len() }
+}
+
+#[test]
+fn standalone_test() {
+    let v = compute();
+    assert!(v > 0);
+}
+
+#[tokio::test]
+async fn async_test() {
+    let v = fetch().await;
+    assert!(v.is_ok());
 }

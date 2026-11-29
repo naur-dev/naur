@@ -1,9 +1,9 @@
 [
   {
-    "kind": "method",
-    "name": "describe",
-    "qualifiedName": "Shape.describe",
-    "startLine": 22,
-    "endLine": 25
+    "kind": "function",
+    "name": "fetch_all",
+    "qualifiedName": "fetch_all",
+    "startLine": 44,
+    "endLine": 51
   }
 ]

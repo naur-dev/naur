@@ -2,54 +2,30 @@
 
 package fixtures;
 
-class Outer {
-    static class Inner {
-        void work() { // @region method Outer.Inner.work
-            int a = 1;
-            process(a);
-        } // @end Outer.Inner.work
-    }
-
-    Runnable task = () -> {
-        step();
-        step();
+enum Op {
+    ADD {
+        int apply(int a, int b) { // @region method Op.ADD.apply
+            int r = a + b;
+            return r;
+        } // @end Op.ADD.apply
     };
 
-    void start() { // @region method Outer.start
-        Runnable r = new Runnable() {
-            public void run() { // @region method Outer.start.run
-                step();
-                step();
-            } // @end Outer.start.run
-        };
-        r.run();
-    } // @end Outer.start
+    abstract int apply(int a, int b);
+
+    static Op parse(String s) { // @region method Op.parse
+        String key = s.trim().toUpperCase();
+        return valueOf(key);
+    } // @end Op.parse
 }
 
-public interface Repository<T> {
-    T find(String id);
+class Config {
+    static {
+        load();
+        verify();
+    }
 
-    default T findOrThrow(String id) { // @region method Repository.findOrThrow
-        T item = find(id);
-        if (item == null) throw new NotFoundException(id);
-        return item;
-    } // @end Repository.findOrThrow
-}
-
-abstract class Base {
-    abstract void run();
-    protected abstract int size();
-}
-
-@Service
-public class UserService {
-    @Override // @region method UserService.toString
-    public String toString() {
-        String name = getClass().getSimpleName();
-        return name;
-    } // @end UserService.toString
-
-    @Transactional
-    @Deprecated
-    public void ping() { log("ping"); }
+    {
+        init();
+        check();
+    }
 }

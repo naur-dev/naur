@@ -3,14 +3,35 @@
     "kind": "function",
     "name": "parse",
     "qualifiedName": "parser.parse",
-    "startLine": 16,
-    "endLine": 23
+    "startLine": 4,
+    "endLine": 11
   },
   {
     "kind": "function",
     "name": "digit",
     "qualifiedName": "parser.parse.digit",
-    "startLine": 17,
-    "endLine": 20
+    "startLine": 5,
+    "endLine": 8
+  },
+  {
+    "kind": "method",
+    "name": "visit",
+    "qualifiedName": "Walker.visit",
+    "startLine": 15,
+    "endLine": 18
+  },
+  {
+    "kind": "method",
+    "name": "handle",
+    "qualifiedName": "Box.handle",
+    "startLine": 22,
+    "endLine": 25
+  },
+  {
+    "kind": "function",
+    "name": "compute_total",
+    "qualifiedName": "compute_total",
+    "startLine": 28,
+    "endLine": 32
   }
 ]

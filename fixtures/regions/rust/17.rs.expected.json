@@ -1,37 +1,30 @@
 [
   {
     "kind": "method",
-    "name": "describe",
-    "qualifiedName": "Shape.describe",
-    "startLine": 5,
-    "endLine": 8
-  },
-  {
-    "kind": "method",
     "name": "new",
     "qualifiedName": "Cart.new",
-    "startLine": 16,
-    "endLine": 19
+    "startLine": 8,
+    "endLine": 11
   },
   {
     "kind": "method",
     "name": "add",
     "qualifiedName": "Cart.add",
-    "startLine": 21,
-    "endLine": 25
+    "startLine": 13,
+    "endLine": 17
   },
   {
     "kind": "method",
     "name": "from",
     "qualifiedName": "Stack.from",
-    "startLine": 31,
-    "endLine": 35
+    "startLine": 23,
+    "endLine": 27
   },
   {
     "kind": "function",
     "name": "raw_copy",
     "qualifiedName": "raw_copy",
-    "startLine": 38,
-    "endLine": 42
+    "startLine": 30,
+    "endLine": 34
   }
 ]

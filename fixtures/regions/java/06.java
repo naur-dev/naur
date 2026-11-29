@@ -17,39 +17,30 @@ class Outer {
 
     void start() { // @region method Outer.start
         Runnable r = new Runnable() {
-            public void run() { // @region method Outer.start.run
+            public void run() { // @region method Outer.start.r.run
                 step();
                 step();
-            } // @end Outer.start.run
+            } // @end Outer.start.r.run
         };
         r.run();
     } // @end Outer.start
 }
 
-public interface Repository<T> {
-    T find(String id);
-
-    default T findOrThrow(String id) { // @region method Repository.findOrThrow
-        T item = find(id);
-        if (item == null) throw new NotFoundException(id);
-        return item;
-    } // @end Repository.findOrThrow
+class Grüße {
+    String hallo(String name) { // @region method Grüße.hallo
+        String text = "Hallo " + name;
+        return text;
+    } // @end Grüße.hallo
 }
 
-abstract class Base {
-    abstract void run();
-    protected abstract int size();
-}
+class Config {
+    static {
+        load();
+        verify();
+    }
 
-@Service
-public class UserService {
-    @Override // @region method UserService.toString
-    public String toString() {
-        String name = getClass().getSimpleName();
-        return name;
-    } // @end UserService.toString
-
-    @Transactional
-    @Deprecated
-    public void ping() { log("ping"); }
+    {
+        init();
+        check();
+    }
 }

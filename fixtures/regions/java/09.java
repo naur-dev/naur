@@ -2,45 +2,34 @@
 
 package fixtures;
 
-class Grüße {
-    String hallo(String name) { // @region method Grüße.hallo
-        String text = "Hallo " + name;
-        return text;
-    } // @end Grüße.hallo
-}
-
-class Outer {
-    static class Inner {
-        void work() { // @region method Outer.Inner.work
-            int a = 1;
-            process(a);
-        } // @end Outer.Inner.work
-    }
-
-    Runnable task = () -> {
-        step();
-        step();
+enum Strategy {
+    FAST {
+        int cost(int n) { // @region method Strategy.FAST.cost
+            int c = n / 2;
+            return c;
+        } // @end Strategy.FAST.cost
+    },
+    SLOW {
+        int cost(int n) { // @region method Strategy.SLOW.cost
+            int c = n * 2;
+            return c;
+        } // @end Strategy.SLOW.cost
     };
 
-    void start() { // @region method Outer.start
-        Runnable r = new Runnable() {
-            public void run() { // @region method Outer.start.run
-                step();
-                step();
-            } // @end Outer.start.run
-        };
-        r.run();
-    } // @end Outer.start
+    abstract int cost(int n);
 }
 
-public record Point(int x, int y) {
-    public Point { // @region constructor Point.Point
-        if (x < 0) throw new IllegalArgumentException();
-        if (y < 0) throw new IllegalArgumentException();
-    } // @end Point.Point
+public interface Repository<T> {
+    T find(String id);
 
-    double distance(Point other) { // @region method Point.distance
-        int dx = x - other.x;
-        return Math.sqrt(dx * dx);
-    } // @end Point.distance
+    default T findOrThrow(String id) { // @region method Repository.findOrThrow
+        T item = find(id);
+        if (item == null) throw new NotFoundException(id);
+        return item;
+    } // @end Repository.findOrThrow
+}
+
+abstract class Base {
+    abstract void run();
+    protected abstract int size();
 }

@@ -1,30 +1,30 @@
 [
   {
-    "kind": "function",
-    "name": "parse",
-    "qualifiedName": "parser.parse",
+    "kind": "method",
+    "name": "fmt",
+    "qualifiedName": "Money.fmt",
     "startLine": 4,
-    "endLine": 11
-  },
-  {
-    "kind": "function",
-    "name": "digit",
-    "qualifiedName": "parser.parse.digit",
-    "startLine": 5,
-    "endLine": 8
+    "endLine": 7
   },
   {
     "kind": "method",
     "name": "fmt",
     "qualifiedName": "Money.fmt",
-    "startLine": 15,
-    "endLine": 18
+    "startLine": 11,
+    "endLine": 14
   },
   {
     "kind": "method",
-    "name": "fmt",
-    "qualifiedName": "Money.fmt",
-    "startLine": 22,
-    "endLine": 25
+    "name": "new",
+    "qualifiedName": "Cart.new",
+    "startLine": 28,
+    "endLine": 31
+  },
+  {
+    "kind": "method",
+    "name": "add",
+    "qualifiedName": "Cart.add",
+    "startLine": 33,
+    "endLine": 37
   }
 ]

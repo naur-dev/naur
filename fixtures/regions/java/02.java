@@ -15,38 +15,33 @@ public class UserService {
     public void ping() { log("ping"); }
 }
 
-class Config {
-    static {
-        load();
-        verify();
+class Outer {
+    static class Inner {
+        void work() { // @region method Outer.Inner.work
+            int a = 1;
+            process(a);
+        } // @end Outer.Inner.work
     }
 
-    {
-        init();
-        check();
-    }
+    Runnable task = () -> {
+        step();
+        step();
+    };
+
+    void start() { // @region method Outer.start
+        Runnable r = new Runnable() {
+            public void run() { // @region method Outer.start.r.run
+                step();
+                step();
+            } // @end Outer.start.r.run
+        };
+        r.run();
+    } // @end Outer.start
 }
 
-public class Invoice {
-    private final List<Line> lines;
-
-    public Invoice() { // @region constructor Invoice.Invoice
-        this.lines = new ArrayList<>();
-        this.total = 0;
-    } // @end Invoice.Invoice
-
-    public Invoice(List<Line> lines) { // @region constructor Invoice.Invoice
-        this.lines = lines;
-        this.total = sum(lines);
-    } // @end Invoice.Invoice
-
-    public long total(int discount) { // @region method Invoice.total
-        long sum = sum(lines);
-        return sum - discount;
-    } // @end Invoice.total
-
-    public long total(String code) { // @region method Invoice.total
-        int discount = lookup(code);
-        return total(discount);
-    } // @end Invoice.total
+class Grüße {
+    String hallo(String name) { // @region method Grüße.hallo
+        String text = "Hallo " + name;
+        return text;
+    } // @end Grüße.hallo
 }

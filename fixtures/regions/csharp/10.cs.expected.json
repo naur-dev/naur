@@ -12,5 +12,19 @@
     "qualifiedName": "Billing.Api.OrdersController.Get.Clamp",
     "startLine": 11,
     "endLine": 15
+  },
+  {
+    "kind": "method",
+    "name": "Bar",
+    "qualifiedName": "Impl.Bar",
+    "startLine": 23,
+    "endLine": 27
+  },
+  {
+    "kind": "method",
+    "name": "Bar",
+    "qualifiedName": "Impl.Bar",
+    "startLine": 29,
+    "endLine": 33
   }
 ]

@@ -2,19 +2,41 @@
 
 package fixtures;
 
-public interface Repository<T> {
-    T find(String id);
+@Service
+public class UserService {
+    @Override // @region method UserService.toString
+    public String toString() {
+        String name = getClass().getSimpleName();
+        return name;
+    } // @end UserService.toString
 
-    default T findOrThrow(String id) { // @region method Repository.findOrThrow
-        T item = find(id);
-        if (item == null) throw new NotFoundException(id);
-        return item;
-    } // @end Repository.findOrThrow
+    @Transactional
+    @Deprecated
+    public void ping() { log("ping"); }
 }
 
-abstract class Base {
-    abstract void run();
-    protected abstract int size();
+class Outer {
+    static class Inner {
+        void work() { // @region method Outer.Inner.work
+            int a = 1;
+            process(a);
+        } // @end Outer.Inner.work
+    }
+
+    Runnable task = () -> {
+        step();
+        step();
+    };
+
+    void start() { // @region method Outer.start
+        Runnable r = new Runnable() {
+            public void run() { // @region method Outer.start.r.run
+                step();
+                step();
+            } // @end Outer.start.r.run
+        };
+        r.run();
+    } // @end Outer.start
 }
 
 class Grüße {
@@ -22,16 +44,4 @@ class Grüße {
         String text = "Hallo " + name;
         return text;
     } // @end Grüße.hallo
-}
-
-class Config {
-    static {
-        load();
-        verify();
-    }
-
-    {
-        init();
-        check();
-    }
 }

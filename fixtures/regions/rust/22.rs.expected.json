@@ -1,9 +1,9 @@
 [
   {
     "kind": "function",
-    "name": "record",
-    "qualifiedName": "record",
-    "startLine": 3,
-    "endLine": 8
+    "name": "compute_total",
+    "qualifiedName": "compute_total",
+    "startLine": 15,
+    "endLine": 19
   }
 ]

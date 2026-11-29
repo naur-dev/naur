@@ -14,24 +14,45 @@
     "endLine": 15
   },
   {
-    "kind": "method",
-    "name": "apply",
-    "qualifiedName": "Op.apply",
-    "startLine": 20,
-    "endLine": 23
+    "kind": "constructor",
+    "name": "Invoice",
+    "qualifiedName": "Invoice.Invoice",
+    "startLine": 21,
+    "endLine": 24
+  },
+  {
+    "kind": "constructor",
+    "name": "Invoice",
+    "qualifiedName": "Invoice.Invoice",
+    "startLine": 26,
+    "endLine": 29
   },
   {
     "kind": "method",
-    "name": "parse",
-    "qualifiedName": "Op.parse",
-    "startLine": 28,
-    "endLine": 31
+    "name": "total",
+    "qualifiedName": "Invoice.total",
+    "startLine": 31,
+    "endLine": 34
   },
   {
     "kind": "method",
-    "name": "hallo",
-    "qualifiedName": "Grüße.hallo",
-    "startLine": 35,
-    "endLine": 38
+    "name": "total",
+    "qualifiedName": "Invoice.total",
+    "startLine": 36,
+    "endLine": 39
+  },
+  {
+    "kind": "constructor",
+    "name": "Point",
+    "qualifiedName": "Point.Point",
+    "startLine": 43,
+    "endLine": 46
+  },
+  {
+    "kind": "method",
+    "name": "distance",
+    "qualifiedName": "Point.distance",
+    "startLine": 48,
+    "endLine": 51
   }
 ]

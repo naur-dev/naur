@@ -2,37 +2,12 @@
 
 package fixtures;
 
-public record Point(int x, int y) {
-    public Point { // @region constructor Point.Point
-        if (x < 0) throw new IllegalArgumentException();
-        if (y < 0) throw new IllegalArgumentException();
-    } // @end Point.Point
-
-    double distance(Point other) { // @region method Point.distance
-        int dx = x - other.x;
-        return Math.sqrt(dx * dx);
-    } // @end Point.distance
-}
-
-@Service
-public class UserService {
-    @Override // @region method UserService.toString
-    public String toString() {
-        String name = getClass().getSimpleName();
-        return name;
-    } // @end UserService.toString
-
-    @Transactional
-    @Deprecated
-    public void ping() { log("ping"); }
-}
-
 enum Op {
     ADD {
-        int apply(int a, int b) { // @region method Op.apply
+        int apply(int a, int b) { // @region method Op.ADD.apply
             int r = a + b;
             return r;
-        } // @end Op.apply
+        } // @end Op.ADD.apply
     };
 
     abstract int apply(int a, int b);
@@ -41,4 +16,16 @@ enum Op {
         String key = s.trim().toUpperCase();
         return valueOf(key);
     } // @end Op.parse
+}
+
+class Config {
+    static {
+        load();
+        verify();
+    }
+
+    {
+        init();
+        check();
+    }
 }

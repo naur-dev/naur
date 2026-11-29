@@ -14,17 +14,17 @@
     "endLine": 14
   },
   {
-    "kind": "function",
-    "name": "compute_total",
-    "qualifiedName": "compute_total",
-    "startLine": 17,
-    "endLine": 21
+    "kind": "method",
+    "name": "new",
+    "qualifiedName": "Cart.new",
+    "startLine": 28,
+    "endLine": 31
   },
   {
     "kind": "method",
-    "name": "describe",
-    "qualifiedName": "Shape.describe",
-    "startLine": 25,
-    "endLine": 28
+    "name": "add",
+    "qualifiedName": "Cart.add",
+    "startLine": 33,
+    "endLine": 37
   }
 ]

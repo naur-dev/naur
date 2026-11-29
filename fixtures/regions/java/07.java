@@ -15,25 +15,38 @@ class Util {
     } // @end Util.listOf
 }
 
-enum Op {
-    ADD {
-        int apply(int a, int b) { // @region method Op.apply
-            int r = a + b;
-            return r;
-        } // @end Op.apply
-    };
+public class Invoice {
+    private final List<Line> lines;
 
-    abstract int apply(int a, int b);
+    public Invoice() { // @region constructor Invoice.Invoice
+        this.lines = new ArrayList<>();
+        this.total = 0;
+    } // @end Invoice.Invoice
 
-    static Op parse(String s) { // @region method Op.parse
-        String key = s.trim().toUpperCase();
-        return valueOf(key);
-    } // @end Op.parse
+    public Invoice(List<Line> lines) { // @region constructor Invoice.Invoice
+        this.lines = lines;
+        this.total = sum(lines);
+    } // @end Invoice.Invoice
+
+    public long total(int discount) { // @region method Invoice.total
+        long sum = sum(lines);
+        return sum - discount;
+    } // @end Invoice.total
+
+    public long total(String code) { // @region method Invoice.total
+        int discount = lookup(code);
+        return total(discount);
+    } // @end Invoice.total
 }
 
-class Grüße {
-    String hallo(String name) { // @region method Grüße.hallo
-        String text = "Hallo " + name;
-        return text;
-    } // @end Grüße.hallo
+public record Point(int x, int y) {
+    public Point { // @region constructor Point.Point
+        if (x < 0) throw new IllegalArgumentException();
+        if (y < 0) throw new IllegalArgumentException();
+    } // @end Point.Point
+
+    double distance(Point other) { // @region method Point.distance
+        int dx = x - other.x;
+        return Math.sqrt(dx * dx);
+    } // @end Point.distance
 }

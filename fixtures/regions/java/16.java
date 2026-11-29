@@ -2,33 +2,28 @@
 
 package fixtures;
 
-class Util {
-    static <T> List<T> listOf(T... items) { // @region method Util.listOf
-        List<T> out = new ArrayList<>();
-        Collections.addAll(out, items);
-        return out;
-    } // @end Util.listOf
+class Outer {
+    static class Inner {
+        void work() { // @region method Outer.Inner.work
+            int a = 1;
+            process(a);
+        } // @end Outer.Inner.work
+    }
 
-    static <T> List<T> listOf(Collection<? extends T> items) { // @region method Util.listOf
-        List<T> out = new ArrayList<>(items);
-        return out;
-    } // @end Util.listOf
-}
-
-enum Op {
-    ADD {
-        int apply(int a, int b) { // @region method Op.apply
-            int r = a + b;
-            return r;
-        } // @end Op.apply
+    Runnable task = () -> {
+        step();
+        step();
     };
 
-    abstract int apply(int a, int b);
-
-    static Op parse(String s) { // @region method Op.parse
-        String key = s.trim().toUpperCase();
-        return valueOf(key);
-    } // @end Op.parse
+    void start() { // @region method Outer.start
+        Runnable r = new Runnable() {
+            public void run() { // @region method Outer.start.r.run
+                step();
+                step();
+            } // @end Outer.start.r.run
+        };
+        r.run();
+    } // @end Outer.start
 }
 
 class Grüße {
@@ -36,4 +31,16 @@ class Grüße {
         String text = "Hallo " + name;
         return text;
     } // @end Grüße.hallo
+}
+
+class Config {
+    static {
+        load();
+        verify();
+    }
+
+    {
+        init();
+        check();
+    }
 }

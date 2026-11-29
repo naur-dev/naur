@@ -276,3 +276,152 @@ describe('test runner detection (spec section 7)', () => {
     expect(await detectCsharpTestCommand(join(dir, 'missing'))).toBeNull();
   });
 });
+
+describe('review fixes: IDs stay distinct and stable (Phase 2 review)', () => {
+  it('java: C-style array parameters are part of the signature', () => {
+    const blocks = [
+      'void g(int a) {\n  use(a);\n  done();\n}',
+      'void g(int a[]) {\n  use(a[0]);\n  done();\n}',
+    ];
+    expectStableUnderReorder(
+      java,
+      'A.java',
+      blocks.map((b) => `class A {\n${b}\n}`),
+    );
+  });
+
+  it('java: generic overloads that differ only by bounds keep their IDs', () => {
+    const blocks = [
+      '<T extends Comparable<T>> void gen(T t) {\n  sort(t);\n  done();\n}',
+      '<T> void gen(T t) {\n  keep(t);\n  done();\n}',
+    ];
+    expectStableUnderReorder(
+      java,
+      'A.java',
+      blocks.map((b) => `class A {\n${b}\n}`),
+    );
+  });
+
+  it('java: a constructor and a method named like the class never share an ID', () => {
+    const blocks = [
+      'A(int x) {\n  this.x = x;\n  init();\n}',
+      'void A(int x) {\n  this.y = x;\n  reset();\n}',
+    ];
+    expectStableUnderReorder(
+      java,
+      'A.java',
+      blocks.map((b) => `class A {\n${b}\n}`),
+    );
+  });
+
+  it('java: methods in different enum constants are named by the constant', () => {
+    const constant = (name: string, op: string) =>
+      `enum Op {\n  ${name} {\n    int apply(int a, int b) {\n      int r = a ${op} b;\n      return r;\n    }\n  };\n}`;
+    const regions = java.extract(
+      'Op.java',
+      [constant('PLUS', '+'), constant('MINUS', '-')].join('\n'),
+    );
+    expect(regions.map((r) => r.qualifiedName)).toEqual(['Op.PLUS.apply', 'Op.MINUS.apply']);
+    expectStableUnderReorder(java, 'Op.java', [constant('PLUS', '+'), constant('MINUS', '-')]);
+  });
+
+  it('java: methods of anonymous classes are named by the variable that holds them', () => {
+    const source =
+      'class A {\n  Runnable r1 = new Runnable() {\n    public void run() {\n      a();\n      b();\n    }\n  };\n  Runnable r2 = new Runnable() {\n    public void run() {\n      c();\n      d();\n    }\n  };\n}';
+    expect(java.extract('A.java', source).map((r) => r.qualifiedName)).toEqual([
+      'A.r1.run',
+      'A.r2.run',
+    ]);
+  });
+
+  it('c#: explicit interface implementations keep distinct, stable IDs', () => {
+    const blocks = [
+      'void IFoo.Bar()\n{\n  Log("foo");\n  Count++;\n}',
+      'void IBar.Bar()\n{\n  Log("bar");\n  Count--;\n}',
+      'public void Bar()\n{\n  Log("own");\n  Count = 0;\n}',
+    ];
+    expectStableUnderReorder(
+      csharp,
+      'Impl.cs',
+      blocks.map((b) => `class Impl\n{\n${b}\n}`),
+    );
+  });
+
+  it('c#: attributes and comments between them are not counted in size', () => {
+    const source =
+      'class A\n{\n  [Obsolete]\n  // another comment\n  [Conditional("DEBUG")]\n  void Attr()\n  {\n    a();\n    b();\n  }\n}';
+    expect(csharp.extract('A.cs', source).map((r) => [r.startLine, r.endLine, r.loc])).toEqual([
+      [3, 10, 5],
+    ]);
+  });
+
+  it('rust: attributes and comments before a function are not counted in size', () => {
+    const source = '#[inline]\n// doc\n#[must_use]\nfn f() -> u32 {\n    let a = 1;\n    a\n}';
+    expect(rust.extract('a.rs', source).map((r) => [r.startLine, r.endLine, r.loc])).toEqual([
+      [1, 7, 4],
+    ]);
+  });
+
+  it('rust: impls for references and boxed trait objects get clean names', () => {
+    const source = [
+      "impl<'a> Tr for &'a mut Foo {\n    fn a(&self) {\n        x();\n        y();\n    }\n}",
+      'impl Tr for (u8, u8) {\n    fn b(&self) {\n        x();\n        y();\n    }\n}',
+      'impl Tr for dyn Shape {\n    fn c(&self) {\n        x();\n        y();\n    }\n}',
+    ].join('\n\n');
+    expect(rust.extract('a.rs', source).map((r) => r.qualifiedName)).toEqual([
+      'Foo.a',
+      'tuple.b',
+      'Shape.c',
+    ]);
+  });
+
+  it('rust: code compiled only for tests is excluded however the cfg is written', () => {
+    const helper = 'fn helper() -> u32 {\n        let x = 1;\n        x + 1\n    }';
+    const source = [
+      `#[cfg(all(test, unix))]\nmod a {\n    ${helper}\n}`,
+      `mod b {\n    #![cfg(test)]\n    ${helper}\n}`,
+      `#[cfg(test)]\nimpl Foo {\n    ${helper}\n}`,
+      `#[cfg(any(test, feature = "x"))]\nmod kept {\n    ${helper}\n}`,
+    ].join('\n\n');
+    expect(rust.extract('src/lib.rs', source).map((r) => r.qualifiedName)).toEqual(['kept.helper']);
+    expect(rust.extract('src/lib.rs', `#![cfg(test)]\n\n${helper}`)).toEqual([]);
+  });
+
+  it.each([
+    [
+      'rust',
+      'src/a.rs',
+      [
+        'fn one() -> u32 {\n    let a = 1;\n    a\n}',
+        'fn two() -> u32 {\n    let b = 2;\n    b\n}',
+      ],
+    ],
+    [
+      'go',
+      'a.go',
+      [
+        'func One() int {\n\ta := 1\n\treturn a\n}',
+        'func (s *S) Two() int {\n\tb := 2\n\treturn b\n}',
+      ],
+    ],
+    [
+      'java',
+      'A.java',
+      [
+        'class A {\n  int one() {\n    int a = 1;\n    return a;\n  }\n}',
+        'class B {\n  int two() {\n    int b = 2;\n    return b;\n  }\n}',
+      ],
+    ],
+    [
+      'csharp',
+      'A.cs',
+      [
+        'class A\n{\n  int One()\n  {\n    return 1;\n  }\n}',
+        'class B\n{\n  int Two()\n  {\n    return 2;\n  }\n}',
+      ],
+    ],
+  ])('%s: plain functions keep their IDs when moved within the file', (lang, file, blocks) => {
+    const extractor = { rust, go, java, csharp }[lang as 'rust'] as RegionExtractor;
+    expectStableUnderReorder(extractor, file, blocks);
+  });
+});

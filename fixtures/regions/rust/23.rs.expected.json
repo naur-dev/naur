@@ -3,14 +3,21 @@
     "kind": "function",
     "name": "fetch_all",
     "qualifiedName": "fetch_all",
-    "startLine": 6,
-    "endLine": 13
+    "startLine": 3,
+    "endLine": 10
   },
   {
-    "kind": "function",
-    "name": "compute_total",
-    "qualifiedName": "compute_total",
-    "startLine": 15,
-    "endLine": 19
+    "kind": "method",
+    "name": "new",
+    "qualifiedName": "Cart.new",
+    "startLine": 17,
+    "endLine": 20
+  },
+  {
+    "kind": "method",
+    "name": "add",
+    "qualifiedName": "Cart.add",
+    "startLine": 22,
+    "endLine": 26
   }
 ]

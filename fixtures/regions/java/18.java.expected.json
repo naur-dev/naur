@@ -1,44 +1,9 @@
 [
   {
     "kind": "method",
-    "name": "hallo",
-    "qualifiedName": "Grüße.hallo",
-    "startLine": 6,
-    "endLine": 9
-  },
-  {
-    "kind": "method",
-    "name": "work",
-    "qualifiedName": "Outer.Inner.work",
-    "startLine": 14,
-    "endLine": 17
-  },
-  {
-    "kind": "method",
-    "name": "start",
-    "qualifiedName": "Outer.start",
-    "startLine": 25,
-    "endLine": 33
-  },
-  {
-    "kind": "method",
-    "name": "run",
-    "qualifiedName": "Outer.start.run",
-    "startLine": 27,
-    "endLine": 30
-  },
-  {
-    "kind": "constructor",
-    "name": "Point",
-    "qualifiedName": "Point.Point",
-    "startLine": 37,
-    "endLine": 40
-  },
-  {
-    "kind": "method",
-    "name": "distance",
-    "qualifiedName": "Point.distance",
-    "startLine": 42,
-    "endLine": 45
+    "name": "toString",
+    "qualifiedName": "UserService.toString",
+    "startLine": 19,
+    "endLine": 23
   }
 ]

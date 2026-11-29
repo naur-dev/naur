@@ -6,24 +6,30 @@ extern "C" {
     fn llabs(input: i64) -> i64;
 }
 
-fn tiny() -> u32 { 1 }
-const F: fn() -> u32 = || 2;
+#[cfg(test)]
+mod tests {
+    use super::*;
 
-pub struct Cart<T> {
-    items: Vec<T>,
+    #[test]
+    fn adds_items() {
+        let mut cart = Cart::new();
+        cart.add(1);
+        assert_eq!(cart.len(), 1);
+    }
+
+    fn helper() -> u32 {
+        let x = 1;
+        x + 1
+    }
 }
 
-impl<T: Clone> Cart<T> {
-    pub fn new() -> Self { // @region method Cart.new
-        let items = Vec::new();
-        Cart { items }
-    } // @end Cart.new
-
-    #[inline] // @region method Cart.add
-    pub fn add(&mut self, item: T) -> &mut Self {
-        self.items.push(item);
-        self
-    } // @end Cart.add
-
-    pub fn len(&self) -> usize { self.items.len() }
+mod parser {
+    pub fn parse(text: &str) -> Vec<u32> { // @region function parser.parse
+        fn digit(c: char) -> Option<u32> { // @region function parser.parse.digit
+            let d = c.to_digit(10);
+            d
+        } // @end parser.parse.digit
+        let to_num = |c: char| digit(c);
+        text.chars().filter_map(to_num).collect()
+    } // @end parser.parse
 }

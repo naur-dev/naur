@@ -8,35 +8,18 @@ pub trait Shape {
     } // @end Shape.describe
 }
 
-pub struct Cart<T> {
-    items: Vec<T>,
-}
-
-impl<T: Clone> Cart<T> {
-    pub fn new() -> Self { // @region method Cart.new
-        let items = Vec::new();
-        Cart { items }
-    } // @end Cart.new
-
-    #[inline] // @region method Cart.add
-    pub fn add(&mut self, item: T) -> &mut Self {
-        self.items.push(item);
-        self
-    } // @end Cart.add
-
-    pub fn len(&self) -> usize { self.items.len() }
-}
-
-impl<T> From<Vec<T>> for Stack<T> {
-    fn from(items: Vec<T>) -> Self { // @region method Stack.from
-        let mut s = Stack::default();
-        s.items = items;
-        s
-    } // @end Stack.from
-}
-
-pub unsafe fn raw_copy(src: *const u8, dst: *mut u8, n: usize) { // @region function raw_copy
-    for i in 0..n {
-        *dst.add(i) = *src.add(i);
+pub mod api {
+    pub mod v1 {
+        pub fn handler(req: Request) -> Response { // @region function api.v1.handler
+            let body = req.body();
+            Response::new(body)
+        } // @end api.v1.handler
     }
-} // @end raw_copy
+}
+
+#[cfg(feature = "metrics")] // @region function record
+// counts one event
+fn record(name: &str) {
+    let key = name.to_owned();
+    METRICS.inc(key);
+} // @end record

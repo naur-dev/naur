@@ -1,37 +1,44 @@
 [
   {
     "kind": "method",
-    "name": "toString",
-    "qualifiedName": "UserService.toString",
-    "startLine": 7,
-    "endLine": 11
-  },
-  {
-    "kind": "constructor",
-    "name": "Invoice",
-    "qualifiedName": "Invoice.Invoice",
-    "startLine": 33,
-    "endLine": 36
-  },
-  {
-    "kind": "constructor",
-    "name": "Invoice",
-    "qualifiedName": "Invoice.Invoice",
-    "startLine": 38,
-    "endLine": 41
+    "name": "hallo",
+    "qualifiedName": "Grüße.hallo",
+    "startLine": 6,
+    "endLine": 9
   },
   {
     "kind": "method",
-    "name": "total",
-    "qualifiedName": "Invoice.total",
+    "name": "apply",
+    "qualifiedName": "Op.ADD.apply",
+    "startLine": 14,
+    "endLine": 17
+  },
+  {
+    "kind": "method",
+    "name": "parse",
+    "qualifiedName": "Op.parse",
+    "startLine": 22,
+    "endLine": 25
+  },
+  {
+    "kind": "method",
+    "name": "work",
+    "qualifiedName": "Outer.Inner.work",
+    "startLine": 30,
+    "endLine": 33
+  },
+  {
+    "kind": "method",
+    "name": "start",
+    "qualifiedName": "Outer.start",
+    "startLine": 41,
+    "endLine": 49
+  },
+  {
+    "kind": "method",
+    "name": "run",
+    "qualifiedName": "Outer.start.r.run",
     "startLine": 43,
     "endLine": 46
-  },
-  {
-    "kind": "method",
-    "name": "total",
-    "qualifiedName": "Invoice.total",
-    "startLine": 48,
-    "endLine": 51
   }
 ]

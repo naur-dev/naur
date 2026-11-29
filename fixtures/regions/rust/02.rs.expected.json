@@ -14,10 +14,17 @@
     "endLine": 17
   },
   {
-    "kind": "function",
-    "name": "handler",
-    "qualifiedName": "api.v1.handler",
-    "startLine": 24,
+    "kind": "method",
+    "name": "from",
+    "qualifiedName": "Stack.from",
+    "startLine": 23,
     "endLine": 27
+  },
+  {
+    "kind": "function",
+    "name": "raw_copy",
+    "qualifiedName": "raw_copy",
+    "startLine": 30,
+    "endLine": 34
   }
 ]

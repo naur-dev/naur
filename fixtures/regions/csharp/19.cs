@@ -56,3 +56,18 @@ public class Invoice
         return ok;
     } // @end Invoice.TryParse
 }
+
+public class Impl : IFoo, IBar
+{
+    void IFoo.Bar() // @region method Impl.Bar
+    {
+        Log("foo");
+        Count++;
+    } // @end Impl.Bar
+
+    void IBar.Bar() // @region method Impl.Bar
+    {
+        Log("bar");
+        Count--;
+    } // @end Impl.Bar
+}

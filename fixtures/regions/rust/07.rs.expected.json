@@ -1,16 +1,9 @@
 [
   {
     "kind": "function",
-    "name": "parse",
-    "qualifiedName": "parser.parse",
-    "startLine": 16,
-    "endLine": 23
-  },
-  {
-    "kind": "function",
-    "name": "digit",
-    "qualifiedName": "parser.parse.digit",
-    "startLine": 17,
-    "endLine": 20
+    "name": "compute_total",
+    "qualifiedName": "compute_total",
+    "startLine": 15,
+    "endLine": 19
   }
 ]

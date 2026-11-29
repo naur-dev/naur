@@ -28,9 +28,13 @@ function hasBody(declaration: Node): boolean {
   );
 }
 
-/** First child after leading attribute lists (the start of what counts towards size). */
+/** First child after leading attribute lists and comments (where the size count starts). */
 function afterAttributes(declaration: Node): Node {
-  return declaration.children.find((c) => c !== null && c.type !== 'attribute_list') ?? declaration;
+  return (
+    declaration.children.find(
+      (c) => c !== null && c.type !== 'attribute_list' && c.type !== 'comment',
+    ) ?? declaration
+  );
 }
 
 /** One parameter without its name, default value or attributes: `ref int`, `params T[]`. */
@@ -42,6 +46,7 @@ function parameterType(parameter: Node): string {
         c !== null &&
         c.id !== name?.id &&
         c.type !== 'attribute_list' &&
+        c.type !== 'comment' &&
         c.type !== 'equals_value_clause' &&
         c.type !== '=',
     )
@@ -59,7 +64,12 @@ function signatureOf(declaration: Node): string {
   const isStatic =
     declaration.type === 'constructor_declaration' &&
     declaration.children.some((c) => c?.type === 'modifier' && c.text === 'static');
-  return `${isStatic ? 'static' : ''}${generic}(${types.join(',')})`;
+  // Explicit interface implementations (`void IFoo.Bar()`) are told apart by the interface.
+  const explicit = declaration.namedChildren.find(
+    (c) => c?.type === 'explicit_interface_specifier',
+  );
+  const owner = explicit ? compact(explicit.text) : '';
+  return `${owner}${isStatic ? 'static' : ''}${generic}(${types.join(',')})`;
 }
 
 function classify(node: Node): RegionCandidate | undefined {

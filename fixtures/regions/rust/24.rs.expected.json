@@ -1,30 +1,37 @@
 [
   {
-    "kind": "method",
-    "name": "from",
-    "qualifiedName": "Stack.from",
-    "startLine": 4,
-    "endLine": 8
-  },
-  {
-    "kind": "function",
-    "name": "raw_copy",
-    "qualifiedName": "raw_copy",
-    "startLine": 11,
-    "endLine": 15
-  },
-  {
     "kind": "function",
     "name": "record",
     "qualifiedName": "record",
-    "startLine": 17,
-    "endLine": 22
+    "startLine": 3,
+    "endLine": 8
   },
   {
-    "kind": "function",
-    "name": "fetch_all",
-    "qualifiedName": "fetch_all",
-    "startLine": 24,
-    "endLine": 31
+    "kind": "method",
+    "name": "fmt",
+    "qualifiedName": "Money.fmt",
+    "startLine": 11,
+    "endLine": 14
+  },
+  {
+    "kind": "method",
+    "name": "fmt",
+    "qualifiedName": "Money.fmt",
+    "startLine": 18,
+    "endLine": 21
+  },
+  {
+    "kind": "method",
+    "name": "visit",
+    "qualifiedName": "Walker.visit",
+    "startLine": 25,
+    "endLine": 28
+  },
+  {
+    "kind": "method",
+    "name": "handle",
+    "qualifiedName": "Box.handle",
+    "startLine": 32,
+    "endLine": 35
   }
 ]

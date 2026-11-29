@@ -10,14 +10,14 @@
     "kind": "method",
     "name": "fmt",
     "qualifiedName": "Money.fmt",
-    "startLine": 16,
-    "endLine": 19
+    "startLine": 13,
+    "endLine": 16
   },
   {
     "kind": "method",
     "name": "fmt",
     "qualifiedName": "Money.fmt",
-    "startLine": 23,
-    "endLine": 26
+    "startLine": 20,
+    "endLine": 23
   }
 ]

@@ -17,21 +17,15 @@ abstract class Base {
     protected abstract int size();
 }
 
-class Grüße {
-    String hallo(String name) { // @region method Grüße.hallo
-        String text = "Hallo " + name;
-        return text;
-    } // @end Grüße.hallo
-}
+class Util {
+    static <T> List<T> listOf(T... items) { // @region method Util.listOf
+        List<T> out = new ArrayList<>();
+        Collections.addAll(out, items);
+        return out;
+    } // @end Util.listOf
 
-class Config {
-    static {
-        load();
-        verify();
-    }
-
-    {
-        init();
-        check();
-    }
+    static <T> List<T> listOf(Collection<? extends T> items) { // @region method Util.listOf
+        List<T> out = new ArrayList<>(items);
+        return out;
+    } // @end Util.listOf
 }

@@ -8,7 +8,7 @@ import { detectRustTestCommand } from './test-command.ts';
 const packageRoot = new URL('../', import.meta.url);
 
 /** Test files for Rust (spec section 7). Integration tests in tests/. Unit tests in `#[cfg(test)]` modules are excluded by the syntax rules. */
-export const RUST_TEST_FILE_GLOBS = ['**/tests/**'];
+export const RUST_TEST_FILE_GLOBS = ['**/tests/**', '**/tests.rs'];
 
 const GRAMMAR = 'tree-sitter-rust.wasm';
 let plugin: LanguagePlugin | undefined;

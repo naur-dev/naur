@@ -2,45 +2,27 @@
 
 package fixtures;
 
-class Grüße {
-    String hallo(String name) { // @region method Grüße.hallo
-        String text = "Hallo " + name;
-        return text;
-    } // @end Grüße.hallo
-}
-
-class Outer {
-    static class Inner {
-        void work() { // @region method Outer.Inner.work
-            int a = 1;
-            process(a);
-        } // @end Outer.Inner.work
+class Config {
+    static {
+        load();
+        verify();
     }
 
-    Runnable task = () -> {
-        step();
-        step();
-    };
-
-    void start() { // @region method Outer.start
-        Runnable r = new Runnable() {
-            public void run() { // @region method Outer.start.run
-                step();
-                step();
-            } // @end Outer.start.run
-        };
-        r.run();
-    } // @end Outer.start
+    {
+        init();
+        check();
+    }
 }
 
-public record Point(int x, int y) {
-    public Point { // @region constructor Point.Point
-        if (x < 0) throw new IllegalArgumentException();
-        if (y < 0) throw new IllegalArgumentException();
-    } // @end Point.Point
+@Service
+public class UserService {
+    @Override // @region method UserService.toString
+    public String toString() {
+        String name = getClass().getSimpleName();
+        return name;
+    } // @end UserService.toString
 
-    double distance(Point other) { // @region method Point.distance
-        int dx = x - other.x;
-        return Math.sqrt(dx * dx);
-    } // @end Point.distance
+    @Transactional
+    @Deprecated
+    public void ping() { log("ping"); }
 }

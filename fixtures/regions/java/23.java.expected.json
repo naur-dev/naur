@@ -1,37 +1,23 @@
 [
   {
-    "kind": "constructor",
-    "name": "Point",
-    "qualifiedName": "Point.Point",
-    "startLine": 6,
-    "endLine": 9
+    "kind": "method",
+    "name": "findOrThrow",
+    "qualifiedName": "Repository.findOrThrow",
+    "startLine": 8,
+    "endLine": 12
   },
   {
     "kind": "method",
-    "name": "distance",
-    "qualifiedName": "Point.distance",
-    "startLine": 11,
-    "endLine": 14
+    "name": "listOf",
+    "qualifiedName": "Util.listOf",
+    "startLine": 21,
+    "endLine": 25
   },
   {
     "kind": "method",
-    "name": "toString",
-    "qualifiedName": "UserService.toString",
-    "startLine": 19,
-    "endLine": 23
-  },
-  {
-    "kind": "method",
-    "name": "apply",
-    "qualifiedName": "Op.apply",
-    "startLine": 32,
-    "endLine": 35
-  },
-  {
-    "kind": "method",
-    "name": "parse",
-    "qualifiedName": "Op.parse",
-    "startLine": 40,
-    "endLine": 43
+    "name": "listOf",
+    "qualifiedName": "Util.listOf",
+    "startLine": 27,
+    "endLine": 30
   }
 ]

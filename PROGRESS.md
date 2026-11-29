@@ -55,10 +55,40 @@ Attributes and annotations belong to the span but not to the size, as in Phase 1
 | Java | `pom.xml`, else `build.gradle(.kts)` / `settings.gradle(.kts)` | `mvn -q test` / `gradle test` |
 | C# | `*.sln`, `*.slnx`, `*.csproj` in the root | `dotnet test --logger trx` |
 
-### Review
+### Review (subagent, after merge) and fixes
 
-- **Pending.** The independent review subagent was stopped when the usage limit was reached.
-  Run it before merging this phase (Appendix A.1 prompt, focused on the four new languages).
+The review was cut short by a usage limit before PR #4 was merged (CI was green on all
+13 checks), then rerun on `main`. Go had no findings. These were fixed on
+`phase/02-review-fixes`, each with a test or golden fixture:
+
+- **Java**:
+  - C-style array parameters (`int a[]`) dropped their dimensions from the signature.
+  - Generic overloads that differ only by bounds shared a signature; the signature now
+    includes the type parameters and bounds.
+  - A constructor and a method named like the class could collide; constructor
+    signatures now start with `new`.
+  - Methods in different enum constants (`PLUS { apply }`, `MINUS { apply }`) and in
+    different anonymous classes shared a name. Enum constants and the variables holding
+    anonymous classes are now scopes (`Op.PLUS.apply`, `A.r1.run`).
+  - Compact constructors are scopes.
+  - Comments between annotations are not counted in size.
+- **C#**: explicit interface implementations (`void IFoo.Bar()`, `void IBar.Bar()`)
+  shared a signature; the signature now includes the interface. Comments between
+  attributes, and comments inside parameter lists, are ignored.
+- **Rust**:
+  - Impls for `&'a mut Foo`, tuples, arrays and `dyn Trait` gave names with spaces or
+    lifetimes. The base type now comes from the syntax tree.
+  - Test-only code is now excluded however the cfg is written: `#[cfg(all(test, …))]`,
+    inner `#![cfg(test)]` in a module or file, and `#[cfg(test)]` on an impl.
+    `cfg(any(test, …))` is still counted.
+  - `**/tests.rs` (out-of-line test modules) is now a test glob.
+- **Tests**: plain (non-overloaded) functions keep their IDs when moved, for every new
+  language. Size checks cover Rust and C# attributes. 449 tests, 96.5% line coverage.
+
+### Deferred
+
+- Structured test output (surefire XML, TRX, `go test -json` parsing, pytest JUnit XML) is
+  built in Phase 7 together with test runs.
 
 ### Risks and things to watch
 

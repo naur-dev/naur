@@ -2,16 +2,41 @@
 
 package fixtures;
 
-class Config {
-    static {
-        load();
-        verify();
-    }
+class Util {
+    static <T> List<T> listOf(T... items) { // @region method Util.listOf
+        List<T> out = new ArrayList<>();
+        Collections.addAll(out, items);
+        return out;
+    } // @end Util.listOf
 
-    {
-        init();
-        check();
-    }
+    static <T> List<T> listOf(Collection<? extends T> items) { // @region method Util.listOf
+        List<T> out = new ArrayList<>(items);
+        return out;
+    } // @end Util.listOf
+}
+
+public class Invoice {
+    private final List<Line> lines;
+
+    public Invoice() { // @region constructor Invoice.Invoice
+        this.lines = new ArrayList<>();
+        this.total = 0;
+    } // @end Invoice.Invoice
+
+    public Invoice(List<Line> lines) { // @region constructor Invoice.Invoice
+        this.lines = lines;
+        this.total = sum(lines);
+    } // @end Invoice.Invoice
+
+    public long total(int discount) { // @region method Invoice.total
+        long sum = sum(lines);
+        return sum - discount;
+    } // @end Invoice.total
+
+    public long total(String code) { // @region method Invoice.total
+        int discount = lookup(code);
+        return total(discount);
+    } // @end Invoice.total
 }
 
 public record Point(int x, int y) {
@@ -24,17 +49,4 @@ public record Point(int x, int y) {
         int dx = x - other.x;
         return Math.sqrt(dx * dx);
     } // @end Point.distance
-}
-
-class Util {
-    static <T> List<T> listOf(T... items) { // @region method Util.listOf
-        List<T> out = new ArrayList<>();
-        Collections.addAll(out, items);
-        return out;
-    } // @end Util.listOf
-
-    static <T> List<T> listOf(Collection<? extends T> items) { // @region method Util.listOf
-        List<T> out = new ArrayList<>(items);
-        return out;
-    } // @end Util.listOf
 }

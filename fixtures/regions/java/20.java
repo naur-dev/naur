@@ -2,51 +2,49 @@
 
 package fixtures;
 
-@Service
-public class UserService {
-    @Override // @region method UserService.toString
-    public String toString() {
-        String name = getClass().getSimpleName();
-        return name;
-    } // @end UserService.toString
-
-    @Transactional
-    @Deprecated
-    public void ping() { log("ping"); }
+class Grüße {
+    String hallo(String name) { // @region method Grüße.hallo
+        String text = "Hallo " + name;
+        return text;
+    } // @end Grüße.hallo
 }
 
-class Config {
-    static {
-        load();
-        verify();
-    }
+enum Op {
+    ADD {
+        int apply(int a, int b) { // @region method Op.ADD.apply
+            int r = a + b;
+            return r;
+        } // @end Op.ADD.apply
+    };
 
-    {
-        init();
-        check();
-    }
+    abstract int apply(int a, int b);
+
+    static Op parse(String s) { // @region method Op.parse
+        String key = s.trim().toUpperCase();
+        return valueOf(key);
+    } // @end Op.parse
 }
 
-public class Invoice {
-    private final List<Line> lines;
+class Outer {
+    static class Inner {
+        void work() { // @region method Outer.Inner.work
+            int a = 1;
+            process(a);
+        } // @end Outer.Inner.work
+    }
 
-    public Invoice() { // @region constructor Invoice.Invoice
-        this.lines = new ArrayList<>();
-        this.total = 0;
-    } // @end Invoice.Invoice
+    Runnable task = () -> {
+        step();
+        step();
+    };
 
-    public Invoice(List<Line> lines) { // @region constructor Invoice.Invoice
-        this.lines = lines;
-        this.total = sum(lines);
-    } // @end Invoice.Invoice
-
-    public long total(int discount) { // @region method Invoice.total
-        long sum = sum(lines);
-        return sum - discount;
-    } // @end Invoice.total
-
-    public long total(String code) { // @region method Invoice.total
-        int discount = lookup(code);
-        return total(discount);
-    } // @end Invoice.total
+    void start() { // @region method Outer.start
+        Runnable r = new Runnable() {
+            public void run() { // @region method Outer.start.r.run
+                step();
+                step();
+            } // @end Outer.start.r.run
+        };
+        r.run();
+    } // @end Outer.start
 }

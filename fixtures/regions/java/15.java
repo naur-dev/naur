@@ -2,54 +2,55 @@
 
 package fixtures;
 
-class Outer {
-    static class Inner {
-        void work() { // @region method Outer.Inner.work
-            int a = 1;
-            process(a);
-        } // @end Outer.Inner.work
-    }
+public record Point(int x, int y) {
+    public Point { // @region constructor Point.Point
+        if (x < 0) throw new IllegalArgumentException();
+        if (y < 0) throw new IllegalArgumentException();
+    } // @end Point.Point
 
-    Runnable task = () -> {
-        step();
-        step();
+    double distance(Point other) { // @region method Point.distance
+        int dx = x - other.x;
+        return Math.sqrt(dx * dx);
+    } // @end Point.distance
+}
+
+enum Strategy {
+    FAST {
+        int cost(int n) { // @region method Strategy.FAST.cost
+            int c = n / 2;
+            return c;
+        } // @end Strategy.FAST.cost
+    },
+    SLOW {
+        int cost(int n) { // @region method Strategy.SLOW.cost
+            int c = n * 2;
+            return c;
+        } // @end Strategy.SLOW.cost
     };
 
-    void start() { // @region method Outer.start
-        Runnable r = new Runnable() {
-            public void run() { // @region method Outer.start.run
-                step();
-                step();
-            } // @end Outer.start.run
-        };
-        r.run();
-    } // @end Outer.start
+    abstract int cost(int n);
 }
 
-public interface Repository<T> {
-    T find(String id);
+public class Invoice {
+    private final List<Line> lines;
 
-    default T findOrThrow(String id) { // @region method Repository.findOrThrow
-        T item = find(id);
-        if (item == null) throw new NotFoundException(id);
-        return item;
-    } // @end Repository.findOrThrow
-}
+    public Invoice() { // @region constructor Invoice.Invoice
+        this.lines = new ArrayList<>();
+        this.total = 0;
+    } // @end Invoice.Invoice
 
-abstract class Base {
-    abstract void run();
-    protected abstract int size();
-}
+    public Invoice(List<Line> lines) { // @region constructor Invoice.Invoice
+        this.lines = lines;
+        this.total = sum(lines);
+    } // @end Invoice.Invoice
 
-@Service
-public class UserService {
-    @Override // @region method UserService.toString
-    public String toString() {
-        String name = getClass().getSimpleName();
-        return name;
-    } // @end UserService.toString
+    public long total(int discount) { // @region method Invoice.total
+        long sum = sum(lines);
+        return sum - discount;
+    } // @end Invoice.total
 
-    @Transactional
-    @Deprecated
-    public void ping() { log("ping"); }
+    public long total(String code) { // @region method Invoice.total
+        int discount = lookup(code);
+        return total(discount);
+    } // @end Invoice.total
 }
