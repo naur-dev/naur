@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest an idea for naur.
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do, and what gets in the way?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+  - type: checkboxes
+    id: principles
+    attributes:
+      label: Principles
+      options:
+        - label: The idea keeps naur local-first, with no telemetry and no blocking of commits or merges.
+          required: true

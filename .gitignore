@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.tsbuild/
+coverage/
+*.tgz
+*.log
+.DS_Store
+.vscode-test/
+.naur/cache/

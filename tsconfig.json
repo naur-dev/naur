@@ -1,0 +1,59 @@
+{
+  "files": [],
+  "references": [
+    {
+      "path": "packages/ai"
+    },
+    {
+      "path": "packages/attribution"
+    },
+    {
+      "path": "packages/cli"
+    },
+    {
+      "path": "packages/core"
+    },
+    {
+      "path": "packages/drills"
+    },
+    {
+      "path": "packages/lang-csharp"
+    },
+    {
+      "path": "packages/lang-go"
+    },
+    {
+      "path": "packages/lang-java"
+    },
+    {
+      "path": "packages/lang-js"
+    },
+    {
+      "path": "packages/lang-python"
+    },
+    {
+      "path": "packages/lang-rust"
+    },
+    {
+      "path": "packages/lang-ts"
+    },
+    {
+      "path": "packages/report"
+    },
+    {
+      "path": "integrations/claude-code-plugin"
+    },
+    {
+      "path": "integrations/github-action"
+    },
+    {
+      "path": "integrations/vscode"
+    },
+    {
+      "path": "tests"
+    },
+    {
+      "path": "./tsconfig.tools.json"
+    }
+  ]
+}

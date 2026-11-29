@@ -1,0 +1,40 @@
+name: Bug report
+description: Something in naur does not work as documented.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Security or privacy problem? Do not open an issue. See SECURITY.md.
+  - type: input
+    id: version
+    attributes:
+      label: naur version
+      description: Output of `naur --version`
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Operating system and Node version
+      placeholder: Windows 11, Node 24.11
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected and what happened
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: Output of `naur doctor` (optional)
+      description: It never contains code. Remove anything you do not want to share.
+      render: text

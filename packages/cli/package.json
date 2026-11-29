@@ -1,0 +1,53 @@
+{
+  "name": "naur",
+  "version": "0.0.0",
+  "description": "Code coverage for human understanding. Measures how much agent-written code you still understand.",
+  "keywords": [
+    "ai-agents",
+    "claude-code",
+    "code-comprehension",
+    "mutation-testing",
+    "spaced-repetition",
+    "cli"
+  ],
+  "license": "MIT",
+  "author": "Lakindu Nawanearachchi <hello@naur.run>",
+  "type": "module",
+  "homepage": "https://naur.run",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/naur-dev/naur.git",
+    "directory": "packages/cli"
+  },
+  "bugs": {
+    "url": "https://github.com/naur-dev/naur/issues",
+    "email": "hello@naur.run"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "bin": {
+    "naur": "./dist/bin/naur.mjs"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.map"
+  ],
+  "scripts": {
+    "build": "tsdown"
+  },
+  "dependencies": {
+    "commander": "15.1.0"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  }
+}

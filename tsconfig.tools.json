@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "outDir": ".tsbuild/tools",
+    "tsBuildInfoFile": ".tsbuild/tools.tsbuildinfo"
+  },
+  "include": [
+    "vitest.config.ts",
+    "vitest.e2e.config.ts",
+    "packages/*/tsdown.config.ts",
+    "integrations/*/tsdown.config.ts"
+  ]
+}
