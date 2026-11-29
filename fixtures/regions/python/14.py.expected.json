@@ -1,0 +1,37 @@
+[
+  {
+    "kind": "method",
+    "name": "create",
+    "qualifiedName": "Client.create",
+    "startLine": 4,
+    "endLine": 7
+  },
+  {
+    "kind": "method",
+    "name": "close",
+    "qualifiedName": "Client.close",
+    "startLine": 9,
+    "endLine": 11
+  },
+  {
+    "kind": "function",
+    "name": "fetch_all",
+    "qualifiedName": "fetch_all",
+    "startLine": 13,
+    "endLine": 17
+  },
+  {
+    "kind": "function",
+    "name": "fetch_one",
+    "qualifiedName": "fetch_all.fetch_one",
+    "startLine": 14,
+    "endLine": 16
+  },
+  {
+    "kind": "function",
+    "name": "chunks",
+    "qualifiedName": "chunks",
+    "startLine": 19,
+    "endLine": 24
+  }
+]

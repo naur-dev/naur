@@ -1,0 +1,23 @@
+[
+  {
+    "kind": "function",
+    "name": "format",
+    "qualifiedName": "format",
+    "startLine": 11,
+    "endLine": 14
+  },
+  {
+    "kind": "function",
+    "name": "first",
+    "qualifiedName": "first",
+    "startLine": 16,
+    "endLine": 18
+  },
+  {
+    "kind": "function",
+    "name": "second",
+    "qualifiedName": "second",
+    "startLine": 19,
+    "endLine": 21
+  }
+]

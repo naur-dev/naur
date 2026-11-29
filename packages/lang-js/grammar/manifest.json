@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "npmPackage": "tree-sitter-javascript",
+  "version": "0.25.0",
+  "npmIntegrity": "sha512-1fCbmzAskZkxcZzN41sFZ2br2iqTYP3tKls1b/HKGNPQUVOpsUxpmGxdN/wMqAk3jYZnYBR1dd/y/0avMeU7dw==",
+  "grammars": [
+    {
+      "file": "tree-sitter-javascript.wasm",
+      "sha256": "5fb488d0cabb4775a594bab85682de5ad6ce83c0d6ac997a9f82dd084d571240"
+    }
+  ]
+}

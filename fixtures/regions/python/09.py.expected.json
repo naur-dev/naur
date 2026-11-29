@@ -1,0 +1,37 @@
+[
+  {
+    "kind": "function",
+    "name": "chunks",
+    "qualifiedName": "chunks",
+    "startLine": 3,
+    "endLine": 8
+  },
+  {
+    "kind": "method",
+    "name": "area",
+    "qualifiedName": "Shape.area",
+    "startLine": 18,
+    "endLine": 20
+  },
+  {
+    "kind": "method",
+    "name": "debug",
+    "qualifiedName": "Shape.debug",
+    "startLine": 23,
+    "endLine": 25
+  },
+  {
+    "kind": "method",
+    "name": "render",
+    "qualifiedName": "Report.render",
+    "startLine": 33,
+    "endLine": 37
+  },
+  {
+    "kind": "function",
+    "name": "fmt",
+    "qualifiedName": "Report.render.fmt",
+    "startLine": 34,
+    "endLine": 36
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "kind": "method",
+    "name": "distance",
+    "qualifiedName": "Point.distance",
+    "startLine": 8,
+    "endLine": 11
+  },
+  {
+    "kind": "function",
+    "name": "compute_total",
+    "qualifiedName": "compute_total",
+    "startLine": 13,
+    "endLine": 17
+  },
+  {
+    "kind": "method",
+    "name": "method",
+    "qualifiedName": "Outer.Inner.method",
+    "startLine": 21,
+    "endLine": 23
+  }
+]

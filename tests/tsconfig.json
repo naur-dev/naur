@@ -5,5 +5,19 @@
     "outDir": ".tsbuild",
     "tsBuildInfoFile": ".tsbuild/tsconfig.tsbuildinfo"
   },
-  "include": ["*.ts"]
+  "include": ["*.ts", "../fixtures/*.ts"],
+  "references": [
+    {
+      "path": "../packages/core"
+    },
+    {
+      "path": "../packages/lang-js"
+    },
+    {
+      "path": "../packages/lang-ts"
+    },
+    {
+      "path": "../packages/lang-python"
+    }
+  ]
 }

@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "function",
+    "name": "default",
+    "qualifiedName": "default",
+    "startLine": 3,
+    "endLine": 6
+  },
+  {
+    "kind": "function",
+    "name": "slugify",
+    "qualifiedName": "slugify",
+    "startLine": 8,
+    "endLine": 12
+  },
+  {
+    "kind": "function",
+    "name": "invoice",
+    "qualifiedName": "Billing.invoice",
+    "startLine": 15,
+    "endLine": 18
+  },
+  {
+    "kind": "function",
+    "name": "castHandler",
+    "qualifiedName": "castHandler",
+    "startLine": 21,
+    "endLine": 24
+  }
+]

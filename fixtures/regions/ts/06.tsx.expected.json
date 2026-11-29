@@ -1,0 +1,23 @@
+[
+  {
+    "kind": "function",
+    "name": "toCents",
+    "qualifiedName": "toCents",
+    "startLine": 3,
+    "endLine": 6
+  },
+  {
+    "kind": "function",
+    "name": "grüße",
+    "qualifiedName": "grüße",
+    "startLine": 8,
+    "endLine": 11
+  },
+  {
+    "kind": "function",
+    "name": "List",
+    "qualifiedName": "List",
+    "startLine": 13,
+    "endLine": 19
+  }
+]

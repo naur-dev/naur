@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "function",
+    "name": "outer",
+    "qualifiedName": "outer",
+    "startLine": 3,
+    "endLine": 9
+  },
+  {
+    "kind": "function",
+    "name": "inner",
+    "qualifiedName": "outer.inner",
+    "startLine": 4,
+    "endLine": 7
+  },
+  {
+    "kind": "function",
+    "name": "computeTotal",
+    "qualifiedName": "computeTotal",
+    "startLine": 11,
+    "endLine": 15
+  },
+  {
+    "kind": "function",
+    "name": "Greeting",
+    "qualifiedName": "Greeting",
+    "startLine": 17,
+    "endLine": 20
+  }
+]

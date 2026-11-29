@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "method",
+    "name": "handleClick",
+    "qualifiedName": "Button.handleClick",
+    "startLine": 4,
+    "endLine": 7
+  },
+  {
+    "kind": "method",
+    "name": "render",
+    "qualifiedName": "default.render",
+    "startLine": 11,
+    "endLine": 14
+  },
+  {
+    "kind": "function",
+    "name": "helper",
+    "qualifiedName": "helper",
+    "startLine": 18,
+    "endLine": 21
+  },
+  {
+    "kind": "function",
+    "name": "List",
+    "qualifiedName": "List",
+    "startLine": 27,
+    "endLine": 33
+  }
+]

@@ -1,6 +1,12 @@
 import { defineConfig } from 'vitest/config';
 
+// Resolve workspace packages to their TypeScript sources (the "source" export condition),
+// so tests never run against stale dist/ builds. The rest are Vite's server defaults.
+const conditions = ['source', 'module', 'node', 'development|production'];
+
 export default defineConfig({
+  resolve: { conditions },
+  ssr: { resolve: { conditions } },
   test: {
     include: [
       'packages/*/src/**/*.test.ts',

@@ -1,0 +1,23 @@
+[
+  {
+    "kind": "method",
+    "name": "render",
+    "qualifiedName": "default.render",
+    "startLine": 4,
+    "endLine": 7
+  },
+  {
+    "kind": "method",
+    "name": "describe",
+    "qualifiedName": "Shape.describe",
+    "startLine": 12,
+    "endLine": 15
+  },
+  {
+    "kind": "function",
+    "name": "Greeting",
+    "qualifiedName": "Greeting",
+    "startLine": 18,
+    "endLine": 21
+  }
+]

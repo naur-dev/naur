@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "method",
+    "name": "method",
+    "qualifiedName": "Outer.Inner.method",
+    "startLine": 5,
+    "endLine": 7
+  },
+  {
+    "kind": "function",
+    "name": "grüße",
+    "qualifiedName": "grüße",
+    "startLine": 9,
+    "endLine": 12
+  },
+  {
+    "kind": "method",
+    "name": "create",
+    "qualifiedName": "Client.create",
+    "startLine": 15,
+    "endLine": 18
+  },
+  {
+    "kind": "method",
+    "name": "close",
+    "qualifiedName": "Client.close",
+    "startLine": 20,
+    "endLine": 22
+  }
+]

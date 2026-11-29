@@ -1,0 +1,23 @@
+[
+  {
+    "kind": "function",
+    "name": "list_items",
+    "qualifiedName": "list_items",
+    "startLine": 8,
+    "endLine": 12
+  },
+  {
+    "kind": "function",
+    "name": "fetch_all",
+    "qualifiedName": "fetch_all",
+    "startLine": 14,
+    "endLine": 18
+  },
+  {
+    "kind": "function",
+    "name": "fetch_one",
+    "qualifiedName": "fetch_all.fetch_one",
+    "startLine": 15,
+    "endLine": 17
+  }
+]

@@ -1,0 +1,23 @@
+[
+  {
+    "kind": "function",
+    "name": "range",
+    "qualifiedName": "range",
+    "startLine": 3,
+    "endLine": 7
+  },
+  {
+    "kind": "function",
+    "name": "module.exports.parseRange",
+    "qualifiedName": "module.exports.parseRange",
+    "startLine": 9,
+    "endLine": 12
+  },
+  {
+    "kind": "function",
+    "name": "loadConfig",
+    "qualifiedName": "loadConfig",
+    "startLine": 14,
+    "endLine": 17
+  }
+]

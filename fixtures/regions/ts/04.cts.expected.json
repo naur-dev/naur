@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "function",
+    "name": "invoice",
+    "qualifiedName": "Billing.invoice",
+    "startLine": 4,
+    "endLine": 7
+  },
+  {
+    "kind": "method",
+    "name": "list",
+    "qualifiedName": "Controller.list",
+    "startLine": 11,
+    "endLine": 15
+  },
+  {
+    "kind": "function",
+    "name": "default",
+    "qualifiedName": "default",
+    "startLine": 18,
+    "endLine": 21
+  },
+  {
+    "kind": "function",
+    "name": "castHandler",
+    "qualifiedName": "castHandler",
+    "startLine": 23,
+    "endLine": 26
+  }
+]

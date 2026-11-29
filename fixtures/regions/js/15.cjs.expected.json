@@ -1,0 +1,37 @@
+[
+  {
+    "kind": "method",
+    "name": "list",
+    "qualifiedName": "Controller.list",
+    "startLine": 4,
+    "endLine": 8
+  },
+  {
+    "kind": "function",
+    "name": "computeTotal",
+    "qualifiedName": "computeTotal",
+    "startLine": 11,
+    "endLine": 15
+  },
+  {
+    "kind": "method",
+    "name": "fetchUser",
+    "qualifiedName": "api.fetchUser",
+    "startLine": 18,
+    "endLine": 21
+  },
+  {
+    "kind": "method",
+    "name": "save",
+    "qualifiedName": "api.save",
+    "startLine": 22,
+    "endLine": 25
+  },
+  {
+    "kind": "method",
+    "name": "quoted-key",
+    "qualifiedName": "api.nested.quoted-key",
+    "startLine": 27,
+    "endLine": 30
+  }
+]

@@ -1,0 +1,44 @@
+[
+  {
+    "kind": "function",
+    "name": "computeTotal",
+    "qualifiedName": "computeTotal",
+    "startLine": 3,
+    "endLine": 7
+  },
+  {
+    "kind": "method",
+    "name": "fetchUser",
+    "qualifiedName": "api.fetchUser",
+    "startLine": 10,
+    "endLine": 13
+  },
+  {
+    "kind": "method",
+    "name": "save",
+    "qualifiedName": "api.save",
+    "startLine": 14,
+    "endLine": 17
+  },
+  {
+    "kind": "method",
+    "name": "quoted-key",
+    "qualifiedName": "api.nested.quoted-key",
+    "startLine": 19,
+    "endLine": 22
+  },
+  {
+    "kind": "function",
+    "name": "slugify",
+    "qualifiedName": "slugify",
+    "startLine": 26,
+    "endLine": 30
+  },
+  {
+    "kind": "function",
+    "name": "Badge",
+    "qualifiedName": "Badge",
+    "startLine": 32,
+    "endLine": 35
+  }
+]

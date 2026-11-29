@@ -1,0 +1,51 @@
+[
+  {
+    "kind": "function",
+    "name": "list_items",
+    "qualifiedName": "list_items",
+    "startLine": 3,
+    "endLine": 7
+  },
+  {
+    "kind": "constructor",
+    "name": "__init__",
+    "qualifiedName": "Account.__init__",
+    "startLine": 10,
+    "endLine": 12
+  },
+  {
+    "kind": "method",
+    "name": "deposit",
+    "qualifiedName": "Account.deposit",
+    "startLine": 14,
+    "endLine": 17
+  },
+  {
+    "kind": "method",
+    "name": "total",
+    "qualifiedName": "Account.total",
+    "startLine": 19,
+    "endLine": 22
+  },
+  {
+    "kind": "method",
+    "name": "total",
+    "qualifiedName": "Account.total",
+    "startLine": 24,
+    "endLine": 27
+  },
+  {
+    "kind": "method",
+    "name": "validate",
+    "qualifiedName": "Account.validate",
+    "startLine": 29,
+    "endLine": 32
+  },
+  {
+    "kind": "function",
+    "name": "fib",
+    "qualifiedName": "fib",
+    "startLine": 38,
+    "endLine": 42
+  }
+]

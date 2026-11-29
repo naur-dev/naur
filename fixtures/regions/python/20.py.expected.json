@@ -1,0 +1,44 @@
+[
+  {
+    "kind": "constructor",
+    "name": "__init__",
+    "qualifiedName": "Account.__init__",
+    "startLine": 4,
+    "endLine": 6
+  },
+  {
+    "kind": "method",
+    "name": "deposit",
+    "qualifiedName": "Account.deposit",
+    "startLine": 8,
+    "endLine": 11
+  },
+  {
+    "kind": "method",
+    "name": "total",
+    "qualifiedName": "Account.total",
+    "startLine": 13,
+    "endLine": 16
+  },
+  {
+    "kind": "method",
+    "name": "total",
+    "qualifiedName": "Account.total",
+    "startLine": 18,
+    "endLine": 21
+  },
+  {
+    "kind": "method",
+    "name": "validate",
+    "qualifiedName": "Account.validate",
+    "startLine": 23,
+    "endLine": 26
+  },
+  {
+    "kind": "function",
+    "name": "main",
+    "qualifiedName": "main",
+    "startLine": 33,
+    "endLine": 35
+  }
+]

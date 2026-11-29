@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "method",
+    "name": "onResize",
+    "qualifiedName": "Panel.onResize",
+    "startLine": 4,
+    "endLine": 7
+  },
+  {
+    "kind": "method",
+    "name": "go",
+    "qualifiedName": "registry.Inner.go",
+    "startLine": 14,
+    "endLine": 17
+  },
+  {
+    "kind": "function",
+    "name": "module.exports.parseRange",
+    "qualifiedName": "module.exports.parseRange",
+    "startLine": 21,
+    "endLine": 24
+  },
+  {
+    "kind": "function",
+    "name": "castHandler",
+    "qualifiedName": "castHandler",
+    "startLine": 26,
+    "endLine": 29
+  }
+]

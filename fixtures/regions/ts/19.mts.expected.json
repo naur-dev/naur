@@ -1,0 +1,37 @@
+[
+  {
+    "kind": "method",
+    "name": "fetchUser",
+    "qualifiedName": "api.fetchUser",
+    "startLine": 4,
+    "endLine": 7
+  },
+  {
+    "kind": "method",
+    "name": "save",
+    "qualifiedName": "api.save",
+    "startLine": 8,
+    "endLine": 11
+  },
+  {
+    "kind": "method",
+    "name": "quoted-key",
+    "qualifiedName": "api.nested.quoted-key",
+    "startLine": 13,
+    "endLine": 16
+  },
+  {
+    "kind": "method",
+    "name": "onStart",
+    "qualifiedName": "handlers.onStart",
+    "startLine": 21,
+    "endLine": 24
+  },
+  {
+    "kind": "function",
+    "name": "format",
+    "qualifiedName": "format",
+    "startLine": 29,
+    "endLine": 32
+  }
+]

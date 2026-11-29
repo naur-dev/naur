@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "function",
+    "name": "parseQuery",
+    "qualifiedName": "parseQuery",
+    "startLine": 3,
+    "endLine": 9
+  },
+  {
+    "kind": "function",
+    "name": "invoice",
+    "qualifiedName": "Billing.invoice",
+    "startLine": 12,
+    "endLine": 15
+  },
+  {
+    "kind": "function",
+    "name": "slugify",
+    "qualifiedName": "slugify",
+    "startLine": 18,
+    "endLine": 22
+  },
+  {
+    "kind": "function",
+    "name": "castHandler",
+    "qualifiedName": "castHandler",
+    "startLine": 24,
+    "endLine": 27
+  }
+]

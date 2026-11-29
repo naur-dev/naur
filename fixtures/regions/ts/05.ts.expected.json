@@ -1,0 +1,44 @@
+[
+  {
+    "kind": "constructor",
+    "name": "constructor",
+    "qualifiedName": "UserService.constructor",
+    "startLine": 4,
+    "endLine": 6
+  },
+  {
+    "kind": "method",
+    "name": "findById",
+    "qualifiedName": "UserService.findById",
+    "startLine": 8,
+    "endLine": 12
+  },
+  {
+    "kind": "constructor",
+    "name": "constructor",
+    "qualifiedName": "Timer.constructor",
+    "startLine": 16,
+    "endLine": 21
+  },
+  {
+    "kind": "function",
+    "name": "this.tick",
+    "qualifiedName": "Timer.constructor.this.tick",
+    "startLine": 17,
+    "endLine": 20
+  },
+  {
+    "kind": "method",
+    "name": "data",
+    "qualifiedName": "default.data",
+    "startLine": 25,
+    "endLine": 28
+  },
+  {
+    "kind": "method",
+    "name": "save",
+    "qualifiedName": "default.methods.save",
+    "startLine": 30,
+    "endLine": 33
+  }
+]

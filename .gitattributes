@@ -4,3 +4,6 @@
 *.png binary
 *.tgz binary
 *.docx binary
+
+# Golden fixtures keep their exact bytes (some use CRLF on purpose).
+fixtures/regions/** -text

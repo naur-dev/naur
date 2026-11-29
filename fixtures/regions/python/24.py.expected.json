@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "function",
+    "name": "parse_range",
+    "qualifiedName": "parse_range",
+    "startLine": 3,
+    "endLine": 6
+  },
+  {
+    "kind": "method",
+    "name": "create",
+    "qualifiedName": "Client.create",
+    "startLine": 9,
+    "endLine": 12
+  },
+  {
+    "kind": "method",
+    "name": "close",
+    "qualifiedName": "Client.close",
+    "startLine": 14,
+    "endLine": 16
+  },
+  {
+    "kind": "method",
+    "name": "distance",
+    "qualifiedName": "Point.distance",
+    "startLine": 23,
+    "endLine": 26
+  }
+]

@@ -191,6 +191,18 @@ importers:
       '@changesets/cli':
         specifier: 3.1.0
         version: 3.1.0
+      '@naur/core':
+        specifier: workspace:*
+        version: link:packages/core
+      '@naur/lang-js':
+        specifier: workspace:*
+        version: link:packages/lang-js
+      '@naur/lang-python':
+        specifier: workspace:*
+        version: link:packages/lang-python
+      '@naur/lang-ts':
+        specifier: workspace:*
+        version: link:packages/lang-ts
       '@types/node':
         specifier: 22.20.7
         version: 22.20.7
@@ -223,7 +235,14 @@ importers:
         specifier: 15.1.0
         version: 15.1.0
 
-  packages/core: {}
+  packages/core:
+    dependencies:
+      web-tree-sitter:
+        specifier: 0.27.2
+        version: 0.27.2
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
   packages/drills: {}
 
@@ -233,13 +252,37 @@ importers:
 
   packages/lang-java: {}
 
-  packages/lang-js: {}
+  packages/lang-js:
+    dependencies:
+      '@naur/core':
+        specifier: workspace:*
+        version: link:../core
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
-  packages/lang-python: {}
+  packages/lang-python:
+    dependencies:
+      '@naur/core':
+        specifier: workspace:*
+        version: link:../core
+      smol-toml:
+        specifier: 1.9.1
+        version: 1.9.1
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
 
   packages/lang-rust: {}
 
-  packages/lang-ts: {}
+  packages/lang-ts:
+    dependencies:
+      '@naur/core':
+        specifier: workspace:*
+        version: link:../core
+      '@naur/lang-js':
+        specifier: workspace:*
+        version: link:../lang-js
 
   packages/report: {}
 
@@ -990,6 +1033,10 @@ packages:
     resolution: {integrity: sha512-2WCqLdt12eN6ehLI50S2/ZxoowXU3DD1KVPRyVP0WEsFahrGZZmCdq1K59qjJljMRIDTwx1D9YaRK+hDneBUMg==}
     engines: {node: '>=20'}
 
+  smol-toml@1.9.1:
+    resolution: {integrity: sha512-j7WyPdf0CJoutMzMoPLF/bVXHtKZIT9Rb4eGeEbWw8X2t5oirjPgpL+OpaENZrILYaXqYwnVH+qgUwVbl+pUJQ==}
+    engines: {node: '>= 18'}
+
   source-map-js@1.2.4:
     resolution: {integrity: sha512-J7ZjMvHd9O1fcT/5V09QWaaSl2BbWx3F6O08spde82Namf9UB0GxRVIPiNbVsdKkoizHiSpTodo3vp2bAy91MA==}
     engines: {node: '>=6.0.0'}
@@ -1149,6 +1196,9 @@ packages:
       jsdom:
         optional: true
 
+  web-tree-sitter@0.27.2:
+    resolution: {integrity: sha512-ZRo86GKI4aOSBAqOrPmCtriExI3xIzu1sNw/V6v3b4QGxrEmO19FGwbMNdyhw3MJLAZIw0xAV0oSpqX361eAyQ==}
+
   why-is-node-running@3.2.1:
     resolution: {integrity: sha512-Tb2FUhB4vUsGQlfSquQLYkApkuPAFQXGFzxWKHHumVz2dK+X1RUm/HnID4+TfIGYJ1kTcwOaCk/buYCEJr6YjQ==}
     engines: {node: '>=20.11'}
@@ -1167,6 +1217,9 @@ packages:
     peerDependenciesMeta:
       '@yuku-toolchain/wasm':
         optional: true
+
+  zod@4.6.7:
+    resolution: {integrity: sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg==}
 
 snapshots:
 
@@ -1743,6 +1796,8 @@ snapshots:
 
   sisteransi@2.0.0: {}
 
+  smol-toml@1.9.1: {}
+
   source-map-js@1.2.4: {}
 
   std-env@4.3.0: {}
@@ -1853,6 +1908,8 @@ snapshots:
     transitivePeerDependencies:
       - msw
 
+  web-tree-sitter@0.27.2: {}
+
   why-is-node-running@3.2.1: {}
 
   yaml@2.9.1: {}
@@ -1865,3 +1922,5 @@ snapshots:
       '@yuku-toolchain/linux-x64': 0.28.1
       '@yuku-toolchain/win32-arm64': 0.28.1
       '@yuku-toolchain/win32-x64': 0.28.1
+
+  zod@4.6.7: {}

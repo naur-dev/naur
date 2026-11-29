@@ -1,0 +1,37 @@
+[
+  {
+    "kind": "constructor",
+    "name": "constructor",
+    "qualifiedName": "Timer.constructor",
+    "startLine": 4,
+    "endLine": 9
+  },
+  {
+    "kind": "function",
+    "name": "this.tick",
+    "qualifiedName": "Timer.constructor.this.tick",
+    "startLine": 5,
+    "endLine": 8
+  },
+  {
+    "kind": "function",
+    "name": "range",
+    "qualifiedName": "range",
+    "startLine": 12,
+    "endLine": 16
+  },
+  {
+    "kind": "function",
+    "name": "helper",
+    "qualifiedName": "helper",
+    "startLine": 19,
+    "endLine": 22
+  },
+  {
+    "kind": "function",
+    "name": "Badge",
+    "qualifiedName": "Badge",
+    "startLine": 28,
+    "endLine": 31
+  }
+]

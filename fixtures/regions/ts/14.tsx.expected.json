@@ -1,0 +1,37 @@
+[
+  {
+    "kind": "function",
+    "name": "computeTotal",
+    "qualifiedName": "computeTotal",
+    "startLine": 3,
+    "endLine": 7
+  },
+  {
+    "kind": "function",
+    "name": "toCents",
+    "qualifiedName": "toCents",
+    "startLine": 9,
+    "endLine": 12
+  },
+  {
+    "kind": "function",
+    "name": "grüße",
+    "qualifiedName": "grüße",
+    "startLine": 14,
+    "endLine": 17
+  },
+  {
+    "kind": "function",
+    "name": "Counter",
+    "qualifiedName": "Counter",
+    "startLine": 19,
+    "endLine": 26
+  },
+  {
+    "kind": "function",
+    "name": "increment",
+    "qualifiedName": "Counter.increment",
+    "startLine": 21,
+    "endLine": 24
+  }
+]

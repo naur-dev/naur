@@ -123,7 +123,8 @@ describe('package rules (CLAUDE.md)', () => {
   it.each(PACKAGE_DIRS)('%s has no default exports and no "any"', (dir) => {
     for (const file of sourceFiles(join(root, dir, 'src'))) {
       const text = readFileSync(file, 'utf8');
-      expect(text, file).not.toMatch(/export\s+default\b/);
+      // A default export is a statement at the start of a line, not words in a comment.
+      expect(text, file).not.toMatch(/^\s*export\s+default\b/m);
       expect(text, file).not.toMatch(/:\s*any\b|<any>|as\s+any\b/);
     }
   });

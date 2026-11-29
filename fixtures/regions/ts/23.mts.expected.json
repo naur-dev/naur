@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "function",
+    "name": "loadConfig",
+    "qualifiedName": "loadConfig",
+    "startLine": 3,
+    "endLine": 6
+  },
+  {
+    "kind": "function",
+    "name": "range",
+    "qualifiedName": "range",
+    "startLine": 8,
+    "endLine": 12
+  },
+  {
+    "kind": "constructor",
+    "name": "constructor",
+    "qualifiedName": "Timer.constructor",
+    "startLine": 15,
+    "endLine": 20
+  },
+  {
+    "kind": "function",
+    "name": "this.tick",
+    "qualifiedName": "Timer.constructor.this.tick",
+    "startLine": 16,
+    "endLine": 19
+  }
+]

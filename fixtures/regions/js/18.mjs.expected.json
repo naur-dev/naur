@@ -1,0 +1,58 @@
+[
+  {
+    "kind": "method",
+    "name": "data",
+    "qualifiedName": "default.data",
+    "startLine": 4,
+    "endLine": 7
+  },
+  {
+    "kind": "method",
+    "name": "save",
+    "qualifiedName": "default.methods.save",
+    "startLine": 9,
+    "endLine": 12
+  },
+  {
+    "kind": "constructor",
+    "name": "constructor",
+    "qualifiedName": "Cart.constructor",
+    "startLine": 17,
+    "endLine": 20
+  },
+  {
+    "kind": "method",
+    "name": "add",
+    "qualifiedName": "Cart.add",
+    "startLine": 22,
+    "endLine": 25
+  },
+  {
+    "kind": "method",
+    "name": "size",
+    "qualifiedName": "Cart.size",
+    "startLine": 27,
+    "endLine": 30
+  },
+  {
+    "kind": "method",
+    "name": "size",
+    "qualifiedName": "Cart.size",
+    "startLine": 32,
+    "endLine": 35
+  },
+  {
+    "kind": "method",
+    "name": "empty",
+    "qualifiedName": "Cart.empty",
+    "startLine": 37,
+    "endLine": 40
+  },
+  {
+    "kind": "method",
+    "name": "#secret",
+    "qualifiedName": "Cart.#secret",
+    "startLine": 42,
+    "endLine": 45
+  }
+]
