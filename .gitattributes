@@ -7,3 +7,6 @@
 
 # Golden fixtures keep their exact bytes (some use CRLF on purpose).
 fixtures/regions/** -text
+# Captured agent logs and the files they edited: byte-exact (Phase 4)
+fixtures/logs/*/repo/** -text
+fixtures/logs/**/*.jsonl -text

@@ -9,7 +9,7 @@ import {
   parseCache,
   stringifyCache,
 } from './cache.ts';
-import { type BlameLine, blameFile, isUncommitted } from './git/blame.ts';
+import { type BlameLine, blameFile, isUncommitted, UNCOMMITTED } from './git/blame.ts';
 import { readCommits } from './git/log.ts';
 import {
   headCommit,
@@ -22,6 +22,9 @@ import {
 } from './git/repo.ts';
 import type { GitRunner } from './git/run.ts';
 import { applyMarks, labelFromBlame, labelUncommitted } from './label.ts';
+import { splitText as splitTextLines } from './logs/diff.ts';
+import type { SessionEventIndex } from './logs/events.ts';
+import { type LineOrigin, matchLines, type SessionEvent } from './logs/match.ts';
 import type { Mark } from './marks.ts';
 import {
   type AgentPatterns,
@@ -45,6 +48,10 @@ export interface AttributeOptions {
   sources?: readonly AttributionSource[];
   /** Default: no cache. Use fileCacheStore(root) for .naur/cache/attribution.json. */
   cache?: CacheStore;
+  /** Agent write events (collectSessionEvents). Without them, no session-log evidence. */
+  sessionEvents?: SessionEventIndex;
+  /** How much later than a line's commit an event may be (config match_tolerance_minutes). */
+  toleranceMinutes?: number;
 }
 
 export interface AttributeResult {
@@ -62,6 +69,24 @@ const ALL_SOURCES: readonly AttributionSource[] = [
 ];
 
 const EMPTY_TREE: TreeListing = { blobs: new Map(), gitlinks: new Set() };
+
+/**
+ * Looks up a file's events. On Windows and macOS, whose file systems ignore case, an agent may
+ * have written "Src/App.ts" for the tracked "src/App.ts": events are then found case-insensitively.
+ */
+export function eventLookup(
+  index: SessionEventIndex | undefined,
+  platform: NodeJS.Platform = process.platform,
+): (file: string) => SessionEvent[] | undefined {
+  if (!index) return () => undefined;
+  if (platform !== 'win32' && platform !== 'darwin') return (file) => index.get(file);
+  const folded = new Map<string, SessionEvent[]>();
+  for (const [file, events] of index) {
+    const key = file.toLowerCase();
+    folded.set(key, [...(folded.get(key) ?? []), ...events]);
+  }
+  return (file) => folded.get(file.toLowerCase());
+}
 
 /** Number of lines git counts in a text (a final newline does not start a line). */
 function lineCount(text: string): number {
@@ -179,7 +204,13 @@ export async function attributeFiles(options: AttributeOptions): Promise<Attribu
     const labels = blame
       ? labelFromBlame(blame, agentOf)
       : labelUncommitted(untracked.get(file) ?? 0);
-    cache.files.set(file, { blob: blobOf(file), dirty: dirty(file), labels });
+    const origins: LineOrigin[] = blame
+      ? blame.map((b) => ({
+          commit: b.commit,
+          time: isUncommitted(b.commit) ? 0 : b.committerTime,
+        }))
+      : labels.map(() => ({ commit: UNCOMMITTED, time: 0 }));
+    cache.files.set(file, { blob: blobOf(file), dirty: dirty(file), labels, origins });
   }
 
   // Keep an entry only if it was just checked, or if its file still exists and no commit
@@ -201,10 +232,48 @@ export async function attributeFiles(options: AttributeOptions): Promise<Attribu
     await options.cache.write(stringifyCache(cache));
   }
 
+  // Session logs (priority 2 and 3): a line an agent event explains is the agent's, with high
+  // confidence, whatever git says. Marks (priority 1) are applied last and win over everything.
+  const sessionEvents = sources.includes('session-logs') ? options.sessionEvents : undefined;
   const marks = sources.includes('manual') ? (options.marks ?? []) : [];
+  const eventsFor = eventLookup(sessionEvents);
   const result = new Map<string, LineLabel[]>();
   for (const file of present) {
-    result.set(file, applyMarks(file, cache.files.get(file)?.labels ?? [], marks));
+    const entry = cache.files.get(file);
+    let labels = entry?.labels ?? [];
+    const events = eventsFor(file);
+    if (entry && events && events.length > 0) {
+      const text = await readFile(join(git.root, file), 'utf8');
+      const lines = splitTextLines(text);
+      const matched = matchLines(lines, entry.origins, events, {
+        ...(options.toleranceMinutes === undefined
+          ? {}
+          : { toleranceMinutes: options.toleranceMinutes }),
+      });
+      // Commits whose work the logs explain in this file: some of their lines matched.
+      const loggedCommits = new Set([...matched.keys()].map((i) => entry.origins[i]?.commit));
+      labels = labels.map((label) => {
+        const agent = matched.get(label.line - 1);
+        if (agent) {
+          return {
+            line: label.line,
+            author: 'agent',
+            agent,
+            confidence: 'high',
+            source: 'session-log',
+          };
+        }
+        // Step 7: in a commit the logs explain, a line with a trailer or bot label that no
+        // agent event explains was written or changed by a person before committing.
+        const trailered = label.source === 'trailer' || label.source === 'bot-author';
+        const commit = entry.origins[label.line - 1]?.commit;
+        if (trailered && loggedCommits.has(commit) && (lines[label.line - 1] ?? '').trim() !== '') {
+          return { line: label.line, author: 'human', confidence: 'medium', source: 'session-log' };
+        }
+        return label;
+      });
+    }
+    result.set(file, applyMarks(file, labels, marks));
   }
   return {
     files: result,

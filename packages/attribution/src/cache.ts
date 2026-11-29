@@ -8,8 +8,9 @@ import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { AgentIdSchema, type LineLabel } from '@naur/core';
 import { z } from 'zod';
+import type { LineOrigin } from './logs/match.ts';
 
-export const ATTRIBUTION_CACHE_SCHEMA_VERSION = 1;
+export const ATTRIBUTION_CACHE_SCHEMA_VERSION = 2;
 export const ATTRIBUTION_CACHE_FILE = '.naur/cache/attribution.json';
 
 /** Where the cache is kept. Injected, so tests can watch reads and writes. */
@@ -49,6 +50,14 @@ const RunSchema = z.strictObject({
   source: z.enum(['session-log', 'trailer', 'bot-author', 'manual', 'default']),
 });
 
+/** A run of consecutive lines last changed by the same commit (from git blame). */
+const OriginRunSchema = z.strictObject({
+  from: z.int().min(1),
+  to: z.int().min(1),
+  commit: z.string(),
+  time: z.int().min(0),
+});
+
 const CacheSchema = z.strictObject({
   schemaVersion: z.literal(ATTRIBUTION_CACHE_SCHEMA_VERSION),
   /** Hash of everything besides the file that changes labels (patterns, sources). */
@@ -57,11 +66,17 @@ const CacheSchema = z.strictObject({
   head: z.string().optional(),
   files: z.record(
     z.string(),
-    z.strictObject({ blob: z.string(), dirty: z.boolean(), runs: z.array(RunSchema) }),
+    z.strictObject({
+      blob: z.string(),
+      dirty: z.boolean(),
+      runs: z.array(RunSchema),
+      origins: z.array(OriginRunSchema),
+    }),
   ),
 });
 
 type Run = z.infer<typeof RunSchema>;
+type OriginRun = z.infer<typeof OriginRunSchema>;
 
 export interface CacheEntry {
   blob: string;
@@ -70,7 +85,10 @@ export interface CacheEntry {
    * never reused once the file is clean: committing the same content can add a trailer.
    */
   dirty: boolean;
+  /** Labels from git evidence (trailers, bot authors, default). */
   labels: LineLabel[];
+  /** Each line's blame commit and commit time (0 for uncommitted), for session-log matching. */
+  origins: LineOrigin[];
 }
 
 export interface AttributionCache {
@@ -94,6 +112,24 @@ function toRuns(labels: readonly LineLabel[]): Run[] {
     else runs.push({ from: line, to: line, ...label });
   }
   return runs;
+}
+
+function toOriginRuns(origins: readonly LineOrigin[]): OriginRun[] {
+  const runs: OriginRun[] = [];
+  origins.forEach((origin, i) => {
+    const last = runs.at(-1);
+    if (last && last.commit === origin.commit && last.time === origin.time) last.to = i + 1;
+    else runs.push({ from: i + 1, to: i + 1, commit: origin.commit, time: origin.time });
+  });
+  return runs;
+}
+
+function fromOriginRuns(runs: readonly OriginRun[]): LineOrigin[] {
+  const origins: LineOrigin[] = [];
+  for (const { from, to, commit, time } of runs) {
+    for (let line = from; line <= to; line++) origins.push({ commit, time });
+  }
+  return origins;
 }
 
 function fromRuns(runs: readonly Run[]): LineLabel[] {
@@ -130,7 +166,12 @@ export function parseCache(text: string | undefined, fingerprint: string): Attri
   if (!parsed.success || parsed.data.fingerprint !== fingerprint) return empty;
   const files = new Map<string, CacheEntry>();
   for (const [file, entry] of Object.entries(parsed.data.files)) {
-    files.set(file, { blob: entry.blob, dirty: entry.dirty, labels: fromRuns(entry.runs) });
+    files.set(file, {
+      blob: entry.blob,
+      dirty: entry.dirty,
+      labels: fromRuns(entry.runs),
+      origins: fromOriginRuns(entry.origins),
+    });
   }
   const cache: AttributionCache = { fingerprint, files };
   if (parsed.data.head !== undefined) cache.head = parsed.data.head;
@@ -139,10 +180,16 @@ export function parseCache(text: string | undefined, fingerprint: string): Attri
 
 /** Cache text with files sorted by path, so the same cache always gives the same bytes. */
 export function stringifyCache(cache: AttributionCache): string {
-  const files: Record<string, { blob: string; dirty: boolean; runs: Run[] }> = {};
+  const files: Record<string, { blob: string; dirty: boolean; runs: Run[]; origins: OriginRun[] }> =
+    {};
   for (const file of [...cache.files.keys()].sort()) {
     const entry = cache.files.get(file) as CacheEntry;
-    files[file] = { blob: entry.blob, dirty: entry.dirty, runs: toRuns(entry.labels) };
+    files[file] = {
+      blob: entry.blob,
+      dirty: entry.dirty,
+      runs: toRuns(entry.labels),
+      origins: toOriginRuns(entry.origins),
+    };
   }
   return `${JSON.stringify(
     {

@@ -2,6 +2,160 @@
 
 One entry per build phase (spec section 22, Appendix B). Newest first.
 
+## Phase 4: Agent logs: Claude Code and Codex (30 November 2026)
+
+### Built
+
+- **Real captures first, as the spec requires** (`fixtures/logs/`), before any parser was
+  written:
+  - **Claude Code 2.1.330 (desktop):** a real session's Write and three Edits in a scratch
+    repository.
+  - **Codex CLI 0.171.0-alpha.13.2** (`codex exec`, bundled with the Codex desktop app): one
+    `FileChange` that adds one file and updates two.
+  - **`anonymise.ts`:**
+    - keeps every record's structure;
+    - rewrites paths to `__REPO__` and IDs to fake IDs;
+    - redacts every string not on an allow-list (prompts, reasoning, account IDs, tool
+      output);
+    - refuses to write output that still contains a personal marker.
+  - The captured files before and after each session are kept byte-exact (`-text`, and
+    excluded from Biome).
+- **`claudeCodeAdapter`:**
+  - **Locating logs.** Looks under `CLAUDE_CONFIG_DIR` or `~/.claude`, in
+    `projects/<encoded cwd>/**/*.jsonl`. Candidate folders are the repository's own, its
+    parents' and its subfolders' (agents are often started one level up). The `cwd`
+    recorded in the log decides.
+  - **Pairing.** Pairs each `tool_use` with its `tool_result`. Failed calls are skipped.
+    Calls whose result is missing (the log ends mid-turn) are kept.
+  - **Edits.** Rebuilds the whole file after Edit and MultiEdit from the result's
+    `originalFile`, so neighbour fingerprints are exact.
+- **`codexAdapter`:**
+  - **Locating logs.** Looks under `CODEX_HOME` or `~/.codex`, in `sessions/**` and
+    `archived_sessions/**`, for `rollout-*.jsonl` and `rollout-*.jsonl.zst` (zstd, read
+    with `node:zlib`). Matches on the `session_meta` cwd.
+  - **Changes.** `FileChange` items: `add` (whole file), `update` (unified diff hunks, with
+    context lines) and `move_path`.
+  - **Older rollouts.** Codex 0.61 to 0.70 (late 2025) has no `FileChange` items, only
+    `apply_patch` tool calls holding `*** Begin Patch` text. Those are parsed too. A rollout
+    with any `FileChange` uses only those, so no edit counts twice.
+  - Checked against all 82 rollouts on the maintainer's machine (Codex 0.61 to 0.171).
+- **NotebookEdit is not read.** An `.ipynb` file stores cell source as JSON strings, so its
+  lines could never match. Notebook support is deferred.
+- **`readJsonl`** streams a log read-only (rule 6). An invalid line (corrupt, binary, or the
+  half-written last line) is skipped with a `LogWarning` (file and line); reading never
+  fails. Records of the wrong shape are rejected by zod schemas, with a warning.
+- **Matching (section 6.3):**
+  - normalised lines;
+  - 3-line fingerprints, plus the pair fingerprints below;
+  - an event must be no later than the line's commit time plus `match_tolerance_minutes`;
+    uncommitted lines always qualify; the earliest event wins;
+  - a line a person changed matches nothing and stays human (step 7).
+  - Matched lines are `session-log` with high confidence. That is also the result when a
+    trailer agrees (priority 3).
+  - **Step 7 for trailer commits.** In a commit whose work the logs explain (some of its
+    lines matched), a line that has a trailer or bot label but no matching event was
+    written or changed by a person before committing. It becomes human, with medium
+    confidence and source `session-log`.
+  - On Windows and macOS, events are found case-insensitively (`Src/App.ts` in a log finds
+    the tracked `src/App.ts`).
+- **`collectSessionEvents`** keeps only edits inside the repository and caches each parsed
+  log in `.naur/cache/session-events.json`. The cache is keyed by path, size and modified
+  time, and stores fingerprints only, never code.
+- **The attribution cache** (schema 2) also stores each line's blame commit and time, so
+  matching works on cached files without running blame again.
+- **Windows paths:** drive-letter case, `\` and `/`, MSYS paths (`/e/naur`), `\\?\` paths,
+  and case-insensitive comparison for Windows paths and on Windows and macOS.
+- **Adapters from config:** `adaptersFor(config.attribution.agents)` returns the adapters
+  that exist so far (Claude Code and Codex).
+
+### Deviations from section 6.3, and why
+
+| Spec | naur | Why |
+|---|---|---|
+| sha1(prev + cur + next) | also (prev + cur) and (cur + next); a line matches if any matches | A person editing the line next to an agent line would otherwise turn the agent line human too (tested). |
+| trim trailing whitespace | trim both ends | Re-indenting agent code (a formatter run) should not make it human. |
+| short lines are dropped from matching | a short line (`}`) takes the agent of a matched neighbour from the same blame commit within 3 lines | The agent wrote the closing brace of the block it wrote; without this, every agent function ends in a "human" line. |
+| always 3-line context | an event line with a neighbour the log does not show also gets a fingerprint of the line alone | Real Codex hunks often have only a `}` as context. Without this, the edge line of a hunk cannot match once its other neighbour changes (seen in the captured session). Lines with both neighbours known still need them. |
+
+### Acceptance criteria
+
+| Criterion | Status |
+|---|---|
+| At least 95% line-level accuracy against a hand-labelled fixture repo built from the captured sessions | **Passed: 120 of 120 scored lines (100%), and each repository on its own is at least 95%.** `tests/session-logs.test.ts` scores two fixture repositories built from the captures (`make-log-repos.ts`). The labels (`expected-labels.json`) were written by hand. A second test shows the logs are needed: without them, each repository scores below 95%. The scenarios cover: <ul><li>agent work committed without a trailer (both agents), so only the log can attribute it;</li><li>a Codex commit with a trailer that also contains a line a person added (step 7);</li><li>a person's comment rewrite inside an agent commit;</li><li>later human commits, and uncommitted human edits of agent lines;</li><li>a human file that reuses an agent line word for word elsewhere;</li><li>an untracked human file.</li></ul> |
+| Malformed or truncated log lines are skipped with a warning, never a crash | **Passed:** for both adapters, a real log with these lines inserted gives exactly the same events plus one warning per bad line (file and line number): invalid JSON, a record of the wrong shape, binary bytes, and a truncated last line. A missing or empty log, and an unreadable `.zst` file, give a warning and no events. A further test checks the log's bytes are unchanged after reading. |
+
+### Facts verified (Appendix C: session log locations and formats, 30 November 2026)
+
+- **Claude Code** matches section 6.2. Two additions:
+  - the `toolUseResult.originalFile` field;
+  - subagent logs in subfolders of the project folder.
+- **Codex** matches section 6.2 for `codex exec` and app-server sessions. Two differences:
+  - **Compressed rollouts:** older rollouts are compressed (`.jsonl.zst`), and archived ones
+    live in `archived_sessions/`.
+  - **ChatGPT desktop app:** its Work mode did **not** write a rollout. Its threads are in
+    its own SQLite stores (`state_5.sqlite`, `thread_history_1.sqlite`), and it worked in
+    its own folder (`Documents/Codex/<date>/<slug>`), not the selected project folder.
+    Supporting that is left for Phase 5 or later (see Deferred).
+
+### Review (subagent) and fixes
+
+The review found 15 issues. All are fixed or recorded. The tests are in
+`packages/attribution/src/logs/review.test.ts`, plus the acceptance and unit tests.
+
+| # | Finding | Fix |
+|---|---|---|
+| 1 | **Privacy:** the committed anonymiser's forbidden-marker list held the maintainer's user name and local path | Markers are now derived at run time (OS user name, home folder, capture path, `NAUR_ANON_MARKERS`). Re-running gives byte-identical fixtures. |
+| 2 | A line a person added to an agent commit with a trailer stayed agent/trailer (step 7) | Downgraded to human when the logs explain the rest of that commit; covered by a new fixture case |
+| 3 | `+++`/`---` lines inside a diff hunk were taken for headers | Headers are only skipped before the first `@@` |
+| 4 | A log path in another case (`Src/App.ts`) missed the tracked `src/App.ts` on Windows and macOS | Case-insensitive lookup on those platforms |
+| 5 | Older Codex rollouts (0.61 to 0.70) have no `FileChange` items | `apply_patch` calls are parsed; verified against 82 real rollouts |
+| 6 | The Claude capture ran from another project's cwd, which the anonymiser hides | Recorded as a known limit (Risks) |
+| 7 | The accuracy test could not fail for Codex (the trailer alone scored 100%), and the scenario was narrow | Codex work is now committed partly without a trailer; new cases (step 7, a comment edit inside an agent commit, a human copy of an agent line); a test that every repository scores below 95% without logs |
+| 8 | A one-line change without context could never match | Single-line fingerprint for event lines with an unknown neighbour |
+| 9 | NotebookEdit lines can never match `.ipynb` JSON | Not read; recorded as deferred |
+| 10 | The events cache did not notice parser or fingerprint changes | `algorithm` version in the cache; another version re-parses |
+| 11 | MSYS paths were mapped on every platform; UNC paths came out wrong | MSYS only for Windows roots; `\\?\UNC\` and `\\server\share` become `//server/share` |
+| 12 | Cache read or write errors would abort collection | Warn and carry on without the cache |
+| 13 | Fixture scripts threw plain `Error` | `AnonymiseError`, `FixtureError` |
+| 14 | Missing tests: cache store, subagent folders, `replace_all`, Write over a file, renames, failed changes, BOM, cache reuse with logs | Added; a BOM before the first record is now stripped |
+| 15 | The zstd test would stop the test file loading on Node < 22.15 | The zstd use is guarded, and the test is skipped without it |
+
+### Deferred
+
+- **Wiring into commands.** `collectSessionEvents` and `attributeFiles` are not wired into
+  any command yet, so `[attribution].agents`, `sources` and `match_tolerance_minutes` are
+  not read from config. Phase 6 (`status`, `doctor`) does this.
+- **ChatGPT desktop app (Work mode) threads.** They are stored in its SQLite files, not
+  rollouts. **Proposed owner: Phase 5**, with the other SQLite-based tools (sql.js).
+- **Logs from sessions in an unrelated folder.** A session started in another folder can
+  edit the repository by absolute path, as our own Claude capture did. `locate()` only
+  looks at sessions whose cwd is the repository, a parent or a subfolder, so such logs are
+  missed. Scanning every log for paths into the repository is possible but slower; decide
+  in Phase 6 with the performance budgets.
+- **Notebook edits** (`.ipynb`), and WSL paths (`/mnt/e/...`).
+- **Not yet covered by fixtures:** several sessions editing the same file in turn, and
+  renames across commits.
+
+### Risks and things to watch
+
+- **Shell edits are invisible.** Edits made through shell commands (a heredoc, `sed`,
+  PowerShell) are not tool edits, so they are not in the logs. Codex sometimes writes files
+  that way. Those lines rely on trailers.
+- **Codex trailer is opt-in.** Codex adds its trailer only when `commit_attribution` is on.
+  Its session logs are the main evidence.
+- **Formats change often.** Formats changed twice in the Codex versions we saw (the
+  `FileChange` items, and zstd archives). The fixtures pin today's shapes; recapture when
+  a tool updates.
+- **Fallback fingerprints can over-match.** The pair and single-line fingerprints raise
+  recall. A human line identical to an agent line at a hunk edge, in the same file, could
+  match. No such case was seen in the fixtures; watch for it in dogfooding (Phase 16).
+- **Node 22.15 or later** is needed to read `.jsonl.zst` rollouts. Older Node versions skip
+  them with a warning.
+- **One-off files outside the repo:** `E:\naur\codex-capture` (the Codex scratch repository)
+  can be deleted. The Codex desktop app also created
+  `Documents\Codex\2026-11-30\i-want-to-do-this-assignment` during the first capture
+  attempt.
+
 ## Phase 3: Git layer, trailers and manual marks (30 November 2026)
 
 ### Built

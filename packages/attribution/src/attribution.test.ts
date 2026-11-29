@@ -349,14 +349,19 @@ describe('attribution cache file', () => {
     { line: 2, author: 'agent', agent: 'codex', confidence: 'medium', source: 'trailer' },
     { line: 3, author: 'human', confidence: 'low', source: 'default' },
   ];
+  const origins = [
+    { commit: 'c'.repeat(40), time: 100 },
+    { commit: 'c'.repeat(40), time: 100 },
+    { commit: '0'.repeat(40), time: 0 },
+  ];
 
   it('round-trips labels as runs, sorted by file', () => {
     const cache = {
       fingerprint: 'f',
       head: 'h'.repeat(40),
       files: new Map([
-        ['b.ts', { blob: '2', dirty: true, labels }],
-        ['a.ts', { blob: '1', dirty: false, labels: [] }],
+        ['b.ts', { blob: '2', dirty: true, labels, origins }],
+        ['a.ts', { blob: '1', dirty: false, labels: [], origins: [] }],
       ]),
     };
     const text = stringifyCache(cache);
@@ -364,7 +369,9 @@ describe('attribution cache file', () => {
     expect(JSON.parse(text).files['b.ts'].runs).toHaveLength(2);
     const parsed = parseCache(text, 'f');
     expect(parsed.head).toBe('h'.repeat(40));
-    expect(parsed.files.get('b.ts')).toEqual({ blob: '2', dirty: true, labels });
+    expect(parsed.files.get('b.ts')).toEqual({ blob: '2', dirty: true, labels, origins });
+    // Origins are stored as runs of the same commit.
+    expect(JSON.parse(text).files['b.ts'].origins).toHaveLength(2);
     // A repository without commits has no head.
     const noHead = stringifyCache({ fingerprint: 'f', files: new Map() });
     expect(JSON.parse(noHead)).not.toHaveProperty('head');
@@ -374,7 +381,7 @@ describe('attribution cache file', () => {
   it('starts empty for missing, corrupt, invalid or differently fingerprinted caches', async () => {
     const text = stringifyCache({
       fingerprint: 'f',
-      files: new Map([['a.ts', { blob: '1', dirty: false, labels }]]),
+      files: new Map([['a.ts', { blob: '1', dirty: false, labels, origins }]]),
     });
     for (const bad of [undefined, '{', '{"schemaVersion":1}', '[]'])
       expect(parseCache(bad, 'f').files.size).toBe(0);
