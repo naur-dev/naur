@@ -19,22 +19,41 @@ const TYPES = new Set([
 
 const compact = (text: string) => text.replace(/\s+/g, '');
 
-/** First node after the leading annotations (the start of what counts towards size). */
+const COMMENTS = new Set(['line_comment', 'block_comment']);
+
+/** First node after the leading annotations and comments (where the size count starts). */
 function afterAnnotations(declaration: Node): Node {
   const first = declaration.namedChildren[0];
   if (first?.type !== 'modifiers') return declaration;
-  const keyword = first.children.find((c) => c !== null && !ANNOTATIONS.has(c.type));
+  const keyword = first.children.find(
+    (c) => c !== null && !ANNOTATIONS.has(c.type) && !COMMENTS.has(c.type),
+  );
   if (keyword) return keyword;
-  return first.nextNamedSibling ?? declaration;
+  let next = first.nextNamedSibling;
+  while (next && COMMENTS.has(next.type)) next = next.nextNamedSibling;
+  return next ?? declaration;
 }
 
-/** `(int,List<T>,String...)`, prefixed with `<n>` for generic methods. */
+/** A parameter's type, with C-style dimensions after the name: `int a[]` -> `int[]`. */
+function parameterType(parameter: Node): string {
+  const type = compact(parameter.childForFieldName('type')?.text ?? '');
+  const dimensions = parameter.namedChildren
+    .filter((c): c is Node => c?.type === 'dimensions')
+    .map((d) => compact(d.text))
+    .join('');
+  return `${type}${dimensions}`;
+}
+
+/**
+ * `(int,List<T>,String...)`, prefixed with the type parameters and their bounds for generic
+ * methods (`<TextendsComparable<T>>`), and with `new` for constructors, so a constructor and a
+ * method named like the class never share a signature.
+ */
 function signatureOf(declaration: Node): string {
   const parameters = declaration.childForFieldName('parameters');
   const types: string[] = [];
   for (const p of parameters?.namedChildren ?? []) {
-    if (p?.type === 'formal_parameter')
-      types.push(compact(p.childForFieldName('type')?.text ?? ''));
+    if (p?.type === 'formal_parameter') types.push(parameterType(p));
     if (p?.type === 'spread_parameter') {
       const type = p.namedChildren.find(
         (c) => c !== null && c.type !== 'modifiers' && c.type !== 'variable_declarator',
@@ -43,8 +62,9 @@ function signatureOf(declaration: Node): string {
     }
   }
   const typeParameters = declaration.namedChildren.find((c) => c?.type === 'type_parameters');
-  const generic = typeParameters ? `<${typeParameters.namedChildren.length}>` : '';
-  return `${generic}(${types.join(',')})`;
+  const generic = typeParameters ? compact(typeParameters.text) : '';
+  const isConstructor = declaration.type === 'constructor_declaration';
+  return `${isConstructor ? 'new' : ''}${generic}(${types.join(',')})`;
 }
 
 function classify(node: Node): RegionCandidate | undefined {
@@ -60,13 +80,22 @@ function classify(node: Node): RegionCandidate | undefined {
     spanStart: node,
     spanEnd: node,
     locStart: afterAnnotations(node),
-    signature: node.type === 'compact_constructor_declaration' ? '(compact)' : signatureOf(node),
+    signature: node.type === 'compact_constructor_declaration' ? 'new(compact)' : signatureOf(node),
   };
 }
 
+const NAMED_SCOPES = new Set([
+  'method_declaration',
+  'constructor_declaration',
+  'compact_constructor_declaration',
+  // Enum constants with a body and variables holding an anonymous class name its methods:
+  // `PLUS { int apply() }` -> Op.PLUS.apply, `Runnable r = new Runnable() { run }` -> A.r.run.
+  'enum_constant',
+  'variable_declarator',
+]);
+
 function scopeName(node: Node): string | undefined {
-  if (TYPES.has(node.type)) return node.childForFieldName('name')?.text;
-  if (node.type === 'method_declaration' || node.type === 'constructor_declaration') {
+  if (TYPES.has(node.type) || NAMED_SCOPES.has(node.type)) {
     return node.childForFieldName('name')?.text;
   }
   return undefined;

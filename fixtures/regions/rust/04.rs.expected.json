@@ -7,31 +7,17 @@
     "endLine": 8
   },
   {
-    "kind": "method",
-    "name": "new",
-    "qualifiedName": "Cart.new",
-    "startLine": 16,
-    "endLine": 19
-  },
-  {
-    "kind": "method",
-    "name": "add",
-    "qualifiedName": "Cart.add",
-    "startLine": 21,
-    "endLine": 25
-  },
-  {
-    "kind": "method",
-    "name": "from",
-    "qualifiedName": "Stack.from",
-    "startLine": 31,
-    "endLine": 35
+    "kind": "function",
+    "name": "handler",
+    "qualifiedName": "api.v1.handler",
+    "startLine": 13,
+    "endLine": 16
   },
   {
     "kind": "function",
-    "name": "raw_copy",
-    "qualifiedName": "raw_copy",
-    "startLine": 38,
-    "endLine": 42
+    "name": "record",
+    "qualifiedName": "record",
+    "startLine": 20,
+    "endLine": 25
   }
 ]

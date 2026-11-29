@@ -15,16 +15,23 @@
   },
   {
     "kind": "method",
-    "name": "fmt",
-    "qualifiedName": "Money.fmt",
+    "name": "visit",
+    "qualifiedName": "Walker.visit",
     "startLine": 15,
     "endLine": 18
   },
   {
     "kind": "method",
-    "name": "fmt",
-    "qualifiedName": "Money.fmt",
+    "name": "handle",
+    "qualifiedName": "Box.handle",
     "startLine": 22,
     "endLine": 25
+  },
+  {
+    "kind": "function",
+    "name": "compute_total",
+    "qualifiedName": "compute_total",
+    "startLine": 28,
+    "endLine": 32
   }
 ]

@@ -15,16 +15,23 @@
   },
   {
     "kind": "function",
-    "name": "record",
-    "qualifiedName": "record",
-    "startLine": 17,
+    "name": "parse",
+    "qualifiedName": "parser.parse",
+    "startLine": 18,
+    "endLine": 25
+  },
+  {
+    "kind": "function",
+    "name": "digit",
+    "qualifiedName": "parser.parse.digit",
+    "startLine": 19,
     "endLine": 22
   },
   {
     "kind": "function",
-    "name": "fetch_all",
-    "qualifiedName": "fetch_all",
-    "startLine": 24,
-    "endLine": 31
+    "name": "handler",
+    "qualifiedName": "api.v1.handler",
+    "startLine": 30,
+    "endLine": 33
   }
 ]

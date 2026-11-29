@@ -28,24 +28,24 @@
     "endLine": 26
   },
   {
-    "kind": "method",
-    "name": "listOf",
-    "qualifiedName": "Util.listOf",
+    "kind": "constructor",
+    "name": "Point",
+    "qualifiedName": "Point.Point",
     "startLine": 30,
-    "endLine": 34
+    "endLine": 33
   },
   {
     "kind": "method",
-    "name": "listOf",
-    "qualifiedName": "Util.listOf",
-    "startLine": 36,
-    "endLine": 39
+    "name": "distance",
+    "qualifiedName": "Point.distance",
+    "startLine": 35,
+    "endLine": 38
   },
   {
     "kind": "method",
     "name": "findOrThrow",
     "qualifiedName": "Repository.findOrThrow",
-    "startLine": 45,
-    "endLine": 49
+    "startLine": 44,
+    "endLine": 48
   }
 ]

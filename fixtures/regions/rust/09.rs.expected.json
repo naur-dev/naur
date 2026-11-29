@@ -5,5 +5,33 @@
     "qualifiedName": "record",
     "startLine": 3,
     "endLine": 8
+  },
+  {
+    "kind": "method",
+    "name": "fmt",
+    "qualifiedName": "Money.fmt",
+    "startLine": 11,
+    "endLine": 14
+  },
+  {
+    "kind": "method",
+    "name": "fmt",
+    "qualifiedName": "Money.fmt",
+    "startLine": 18,
+    "endLine": 21
+  },
+  {
+    "kind": "method",
+    "name": "visit",
+    "qualifiedName": "Walker.visit",
+    "startLine": 25,
+    "endLine": 28
+  },
+  {
+    "kind": "method",
+    "name": "handle",
+    "qualifiedName": "Box.handle",
+    "startLine": 32,
+    "endLine": 35
   }
 ]

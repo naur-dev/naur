@@ -11,16 +11,22 @@ mod parser {
     } // @end parser.parse
 }
 
-impl fmt::Display for Money {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { // @region method Money.fmt
-        let cents = self.0 % 100;
-        write!(f, "{}.{:02}", self.0 / 100, cents)
-    } // @end Money.fmt
+impl<'a> Visitor for &'a mut Walker {
+    fn visit(&mut self, node: &Node) { // @region method Walker.visit
+        self.depth += 1;
+        node.accept(self);
+    } // @end Walker.visit
 }
 
-impl fmt::Debug for Money {
-    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { // @region method Money.fmt
-        let raw = self.0;
-        write!(f, "Money({})", raw)
-    } // @end Money.fmt
+impl Handler for Box<dyn Fn(u32) -> u32> {
+    fn handle(&self, v: u32) -> u32 { // @region method Box.handle
+        let out = (self)(v);
+        out + 1
+    } // @end Box.handle
 }
+
+pub fn compute_total(items: &[Item]) -> u64 { // @region function compute_total
+    let mut total = 0;
+    for item in items { total += item.price; }
+    total
+} // @end compute_total

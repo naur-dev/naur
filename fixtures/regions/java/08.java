@@ -14,27 +14,15 @@ class Config {
     }
 }
 
-public record Point(int x, int y) {
-    public Point { // @region constructor Point.Point
-        if (x < 0) throw new IllegalArgumentException();
-        if (y < 0) throw new IllegalArgumentException();
-    } // @end Point.Point
+@Service
+public class UserService {
+    @Override // @region method UserService.toString
+    public String toString() {
+        String name = getClass().getSimpleName();
+        return name;
+    } // @end UserService.toString
 
-    double distance(Point other) { // @region method Point.distance
-        int dx = x - other.x;
-        return Math.sqrt(dx * dx);
-    } // @end Point.distance
-}
-
-class Util {
-    static <T> List<T> listOf(T... items) { // @region method Util.listOf
-        List<T> out = new ArrayList<>();
-        Collections.addAll(out, items);
-        return out;
-    } // @end Util.listOf
-
-    static <T> List<T> listOf(Collection<? extends T> items) { // @region method Util.listOf
-        List<T> out = new ArrayList<>(items);
-        return out;
-    } // @end Util.listOf
+    @Transactional
+    @Deprecated
+    public void ping() { log("ping"); }
 }

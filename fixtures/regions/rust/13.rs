@@ -9,23 +9,20 @@ pub mod api {
     }
 }
 
-impl<T> From<Vec<T>> for Stack<T> {
-    fn from(items: Vec<T>) -> Self { // @region method Stack.from
-        let mut s = Stack::default();
-        s.items = items;
-        s
-    } // @end Stack.from
+#[test]
+fn standalone_test() {
+    let v = compute();
+    assert!(v > 0);
 }
 
-pub unsafe fn raw_copy(src: *const u8, dst: *mut u8, n: usize) { // @region function raw_copy
-    for i in 0..n {
-        *dst.add(i) = *src.add(i);
-    }
-} // @end raw_copy
+#[tokio::test]
+async fn async_test() {
+    let v = fetch().await;
+    assert!(v.is_ok());
+}
 
-#[cfg(feature = "metrics")] // @region function record
-// counts one event
-fn record(name: &str) {
-    let key = name.to_owned();
-    METRICS.inc(key);
-} // @end record
+extern "C" {
+    fn abs(input: i32) -> i32;
+    fn labs(input: i64) -> i64;
+    fn llabs(input: i64) -> i64;
+}

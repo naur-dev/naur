@@ -19,5 +19,19 @@
     "qualifiedName": "ILogger.LogError",
     "startLine": 25,
     "endLine": 29
+  },
+  {
+    "kind": "method",
+    "name": "Bar",
+    "qualifiedName": "Impl.Bar",
+    "startLine": 45,
+    "endLine": 49
+  },
+  {
+    "kind": "method",
+    "name": "Bar",
+    "qualifiedName": "Impl.Bar",
+    "startLine": 51,
+    "endLine": 55
   }
 ]

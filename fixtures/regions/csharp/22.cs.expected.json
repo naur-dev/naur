@@ -19,5 +19,19 @@
     "qualifiedName": "Client.Cache.Clear",
     "startLine": 19,
     "endLine": 23
+  },
+  {
+    "kind": "method",
+    "name": "Bar",
+    "qualifiedName": "Impl.Bar",
+    "startLine": 29,
+    "endLine": 33
+  },
+  {
+    "kind": "method",
+    "name": "Bar",
+    "qualifiedName": "Impl.Bar",
+    "startLine": 35,
+    "endLine": 39
   }
 ]

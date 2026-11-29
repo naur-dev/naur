@@ -3,17 +3,27 @@
 fn tiny() -> u32 { 1 }
 const F: fn() -> u32 = || 2;
 
-pub async fn fetch_all<T>(urls: Vec<String>) -> Vec<T> // @region function fetch_all
-where
-    T: DeserializeOwned,
-{
-    let mut out = Vec::new();
-    for u in urls { out.push(get(&u).await); }
-    out
-} // @end fetch_all
+pub trait Shape {
+    fn area(&self) -> f64;
+    fn describe(&self) -> String { // @region method Shape.describe
+        let a = self.area();
+        format!("area {}", a)
+    } // @end Shape.describe
+}
 
-pub fn compute_total(items: &[Item]) -> u64 { // @region function compute_total
-    let mut total = 0;
-    for item in items { total += item.price; }
-    total
-} // @end compute_total
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn adds_items() {
+        let mut cart = Cart::new();
+        cart.add(1);
+        assert_eq!(cart.len(), 1);
+    }
+
+    fn helper() -> u32 {
+        let x = 1;
+        x + 1
+    }
+}

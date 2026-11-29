@@ -19,5 +19,19 @@
     "qualifiedName": "Worker.Run",
     "startLine": 23,
     "endLine": 27
+  },
+  {
+    "kind": "method",
+    "name": "Bar",
+    "qualifiedName": "Impl.Bar",
+    "startLine": 32,
+    "endLine": 36
+  },
+  {
+    "kind": "method",
+    "name": "Bar",
+    "qualifiedName": "Impl.Bar",
+    "startLine": 38,
+    "endLine": 42
   }
 ]

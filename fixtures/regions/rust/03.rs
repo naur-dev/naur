@@ -14,16 +14,27 @@ impl fmt::Debug for Money {
     } // @end Money.fmt
 }
 
-pub fn compute_total(items: &[Item]) -> u64 { // @region function compute_total
-    let mut total = 0;
-    for item in items { total += item.price; }
-    total
-} // @end compute_total
+extern "C" {
+    fn abs(input: i32) -> i32;
+    fn labs(input: i64) -> i64;
+    fn llabs(input: i64) -> i64;
+}
 
-pub trait Shape {
-    fn area(&self) -> f64;
-    fn describe(&self) -> String { // @region method Shape.describe
-        let a = self.area();
-        format!("area {}", a)
-    } // @end Shape.describe
+pub struct Cart<T> {
+    items: Vec<T>,
+}
+
+impl<T: Clone> Cart<T> {
+    pub fn new() -> Self { // @region method Cart.new
+        let items = Vec::new();
+        Cart { items }
+    } // @end Cart.new
+
+    #[inline] // @region method Cart.add
+    pub fn add(&mut self, item: T) -> &mut Self {
+        self.items.push(item);
+        self
+    } // @end Cart.add
+
+    pub fn len(&self) -> usize { self.items.len() }
 }

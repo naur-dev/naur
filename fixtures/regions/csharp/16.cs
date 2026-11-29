@@ -26,3 +26,18 @@ public static class Util
             .Where(x => x != null)
             .ToList(); // @end Util.ListOf
 }
+
+public class Impl : IFoo, IBar
+{
+    void IFoo.Bar() // @region method Impl.Bar
+    {
+        Log("foo");
+        Count++;
+    } // @end Impl.Bar
+
+    void IBar.Bar() // @region method Impl.Bar
+    {
+        Log("bar");
+        Count--;
+    } // @end Impl.Bar
+}

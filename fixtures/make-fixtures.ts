@@ -12,6 +12,7 @@
 
 import {
   CSHARP,
+  CSHARP_EXPLICIT,
   CSHARP_FILE_SCOPED,
   CSHARP_TRAPS,
   GO,
@@ -628,7 +629,7 @@ const PLANS: readonly Plan[] = [
     variant: (i) =>
       i % 6 === 4
         ? { ext: '.cs', extra: [], replace: [CSHARP_FILE_SCOPED, ...CSHARP_TRAPS] }
-        : { ext: '.cs', extra: [] },
+        : { ext: '.cs', extra: i % 3 === 0 ? [CSHARP_EXPLICIT] : [] },
   },
 ];
 

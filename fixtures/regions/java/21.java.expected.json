@@ -1,16 +1,51 @@
 [
   {
-    "kind": "method",
-    "name": "findOrThrow",
-    "qualifiedName": "Repository.findOrThrow",
+    "kind": "constructor",
+    "name": "Invoice",
+    "qualifiedName": "Invoice.Invoice",
     "startLine": 8,
-    "endLine": 12
+    "endLine": 11
+  },
+  {
+    "kind": "constructor",
+    "name": "Invoice",
+    "qualifiedName": "Invoice.Invoice",
+    "startLine": 13,
+    "endLine": 16
   },
   {
     "kind": "method",
-    "name": "hallo",
-    "qualifiedName": "Grüße.hallo",
-    "startLine": 21,
-    "endLine": 24
+    "name": "total",
+    "qualifiedName": "Invoice.total",
+    "startLine": 18,
+    "endLine": 21
+  },
+  {
+    "kind": "method",
+    "name": "total",
+    "qualifiedName": "Invoice.total",
+    "startLine": 23,
+    "endLine": 26
+  },
+  {
+    "kind": "constructor",
+    "name": "Point",
+    "qualifiedName": "Point.Point",
+    "startLine": 30,
+    "endLine": 33
+  },
+  {
+    "kind": "method",
+    "name": "distance",
+    "qualifiedName": "Point.distance",
+    "startLine": 35,
+    "endLine": 38
+  },
+  {
+    "kind": "method",
+    "name": "findOrThrow",
+    "qualifiedName": "Repository.findOrThrow",
+    "startLine": 44,
+    "endLine": 48
   }
 ]

@@ -5,7 +5,8 @@
 // modules are qualified (`parser.parse.digit`, `api.v1.handler`). Attributes such as
 // `#[inline]` belong to the span but not to the size.
 // Not regions: trait signatures without a body, closures, and test code: functions with a
-// test attribute (`#[test]`, `#[tokio::test]`, …) and everything inside a `#[cfg(test)]` module.
+// test attribute (`#[test]`, `#[tokio::test]`, …) and everything under an item or file that is
+// compiled only for tests (`#[cfg(test)]`, `#[cfg(all(test, …))]`, or an inner `#![cfg(test)]`).
 // Methods in an impl get a signature (trait and type), so `impl Display for A { fn fmt }` and
 // `impl Debug for A { fn fmt }` keep their IDs when the impls are reordered.
 import type { Node, RegionCandidate, RegionSyntax } from '@naur/core';
@@ -24,30 +25,97 @@ function leadingAttributes(item: Node): Node[] {
 
 const compact = (text: string) => text.replace(/\s+/g, '');
 
-function isTestAttribute(attribute: Node): boolean {
-  const text = compact(attribute.text);
-  return /^#\[(?:\w+::)*test\b/.test(text) || text === '#[cfg(test)]';
+/** Splits `a,b(c,d),e` at top-level commas. */
+function topLevelArguments(list: string): string[] {
+  const parts: string[] = [];
+  let depth = 0;
+  let current = '';
+  for (const c of list) {
+    if (c === ',' && depth === 0) {
+      parts.push(current);
+      current = '';
+      continue;
+    }
+    if (c === '(') depth++;
+    if (c === ')') depth--;
+    current += c;
+  }
+  if (current) parts.push(current);
+  return parts;
 }
 
-/** True for test functions and anything inside a `#[cfg(test)]` module. */
+/** True if a cfg predicate holds only in test builds: `test`, or `all(…)` containing one. */
+function requiresTest(predicate: string): boolean {
+  if (predicate === 'test') return true;
+  const all = /^all\((.*)\)$/.exec(predicate);
+  return all ? topLevelArguments(all[1] ?? '').some(requiresTest) : false;
+}
+
+/** True for `#[cfg(…)]` or `#![cfg(…)]` attributes whose predicate requires `test`. */
+function isTestCfg(attribute: Node): boolean {
+  const match = /^#!?\[cfg\((.*)\)\]$/.exec(compact(attribute.text));
+  return match ? requiresTest(match[1] ?? '') : false;
+}
+
+function isTestAttribute(attribute: Node): boolean {
+  return /^#\[(?:\w+::)*test\b/.test(compact(attribute.text)) || isTestCfg(attribute);
+}
+
+/** Inner attributes (`#![…]`) at the start of a module body or file. */
+function innerAttributes(container: Node): Node[] {
+  const body = container.type === 'source_file' ? container : container.childForFieldName('body');
+  return (body?.namedChildren ?? []).filter((c): c is Node => c?.type === 'inner_attribute_item');
+}
+
+/** True for test functions and anything inside an item or file compiled only for tests. */
 function isTestCode(fn: Node): boolean {
   if (leadingAttributes(fn).some(isTestAttribute)) return true;
   for (let p = fn.parent; p; p = p.parent) {
-    if (
-      p.type === 'mod_item' &&
-      leadingAttributes(p).some((a) => compact(a.text) === '#[cfg(test)]')
-    ) {
+    if (leadingAttributes(p).some(isTestCfg)) return true;
+    if ((p.type === 'mod_item' || p.type === 'source_file') && innerAttributes(p).some(isTestCfg)) {
       return true;
     }
   }
   return false;
 }
 
-/** The base name of a type: `Cart<T>` -> Cart, `&mut fmt::Formatter` -> Formatter. */
+/**
+ * The base name of an impl's type, from the syntax tree: `Cart<T>` -> Cart,
+ * `&'a mut fmt::Formatter` -> Formatter, `Box<dyn Error>` -> Box, `dyn Shape` -> Shape.
+ * Types without a name use a fixed word (`tuple`, `array`, `fn`), so names never contain
+ * spaces or punctuation.
+ */
 function baseTypeName(type: Node | null): string | undefined {
-  if (!type) return undefined;
-  const text = type.text.replace(/<[\s\S]*$/, '').replace(/^[&\s]*(?:mut\s+)?/, '');
-  return text.split('::').pop()?.trim() || undefined;
+  let t = type;
+  while (t) {
+    switch (t.type) {
+      case 'type_identifier':
+      case 'primitive_type':
+        return t.text;
+      case 'reference_type':
+      case 'pointer_type':
+      case 'generic_type':
+        t = t.childForFieldName('type');
+        break;
+      case 'scoped_type_identifier':
+        t = t.childForFieldName('name');
+        break;
+      case 'dynamic_type':
+      case 'abstract_type':
+        t = t.childForFieldName('trait');
+        break;
+      case 'tuple_type':
+      case 'unit_type':
+        return 'tuple';
+      case 'array_type':
+        return 'array';
+      case 'function_type':
+        return 'fn';
+      default:
+        return t.namedChildren.length === 0 ? compact(t.text) : 'type';
+    }
+  }
+  return undefined;
 }
 
 /** The impl or trait whose declaration list directly contains the item, if any. */

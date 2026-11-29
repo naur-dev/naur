@@ -12,30 +12,32 @@ async fn async_test() {
     assert!(v.is_ok());
 }
 
-mod parser {
-    pub fn parse(text: &str) -> Vec<u32> { // @region function parser.parse
-        fn digit(c: char) -> Option<u32> { // @region function parser.parse.digit
-            let d = c.to_digit(10);
-            d
-        } // @end parser.parse.digit
-        let to_num = |c: char| digit(c);
-        text.chars().filter_map(to_num).collect()
-    } // @end parser.parse
-}
+pub fn compute_total(items: &[Item]) -> u64 { // @region function compute_total
+    let mut total = 0;
+    for item in items { total += item.price; }
+    total
+} // @end compute_total
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn adds_items() {
-        let mut cart = Cart::new();
-        cart.add(1);
-        assert_eq!(cart.len(), 1);
-    }
-
+#[cfg(all(test, unix))]
+mod unix_tests {
     fn helper() -> u32 {
         let x = 1;
         x + 1
+    }
+}
+
+mod inner_tests {
+    #![cfg(test)]
+    fn helper() -> u32 {
+        let x = 2;
+        x + 2
+    }
+}
+
+#[cfg(test)]
+impl Walker {
+    fn only_for_tests(&self) -> u32 {
+        let d = self.depth;
+        d * 2
     }
 }

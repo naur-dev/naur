@@ -4,10 +4,10 @@ package fixtures;
 
 enum Op {
     ADD {
-        int apply(int a, int b) { // @region method Op.apply
+        int apply(int a, int b) { // @region method Op.ADD.apply
             int r = a + b;
             return r;
-        } // @end Op.apply
+        } // @end Op.ADD.apply
     };
 
     abstract int apply(int a, int b);
@@ -18,50 +18,14 @@ enum Op {
     } // @end Op.parse
 }
 
-public class Invoice {
-    private final List<Line> lines;
-
-    public Invoice() { // @region constructor Invoice.Invoice
-        this.lines = new ArrayList<>();
-        this.total = 0;
-    } // @end Invoice.Invoice
-
-    public Invoice(List<Line> lines) { // @region constructor Invoice.Invoice
-        this.lines = lines;
-        this.total = sum(lines);
-    } // @end Invoice.Invoice
-
-    public long total(int discount) { // @region method Invoice.total
-        long sum = sum(lines);
-        return sum - discount;
-    } // @end Invoice.total
-
-    public long total(String code) { // @region method Invoice.total
-        int discount = lookup(code);
-        return total(discount);
-    } // @end Invoice.total
-}
-
-class Outer {
-    static class Inner {
-        void work() { // @region method Outer.Inner.work
-            int a = 1;
-            process(a);
-        } // @end Outer.Inner.work
+class Config {
+    static {
+        load();
+        verify();
     }
 
-    Runnable task = () -> {
-        step();
-        step();
-    };
-
-    void start() { // @region method Outer.start
-        Runnable r = new Runnable() {
-            public void run() { // @region method Outer.start.run
-                step();
-                step();
-            } // @end Outer.start.run
-        };
-        r.run();
-    } // @end Outer.start
+    {
+        init();
+        check();
+    }
 }

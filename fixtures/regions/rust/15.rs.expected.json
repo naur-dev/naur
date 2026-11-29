@@ -1,23 +1,23 @@
 [
   {
-    "kind": "method",
-    "name": "new",
-    "qualifiedName": "Cart.new",
-    "startLine": 8,
-    "endLine": 11
+    "kind": "function",
+    "name": "record",
+    "qualifiedName": "record",
+    "startLine": 27,
+    "endLine": 32
   },
   {
     "kind": "method",
-    "name": "add",
-    "qualifiedName": "Cart.add",
-    "startLine": 13,
-    "endLine": 17
+    "name": "from",
+    "qualifiedName": "Stack.from",
+    "startLine": 35,
+    "endLine": 39
   },
   {
     "kind": "function",
-    "name": "handler",
-    "qualifiedName": "api.v1.handler",
-    "startLine": 24,
-    "endLine": 27
+    "name": "raw_copy",
+    "qualifiedName": "raw_copy",
+    "startLine": 42,
+    "endLine": 46
   }
 ]

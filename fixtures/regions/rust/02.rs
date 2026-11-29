@@ -19,14 +19,19 @@ impl<T: Clone> Cart<T> {
     pub fn len(&self) -> usize { self.items.len() }
 }
 
-pub mod api {
-    pub mod v1 {
-        pub fn handler(req: Request) -> Response { // @region function api.v1.handler
-            let body = req.body();
-            Response::new(body)
-        } // @end api.v1.handler
-    }
+impl<T> From<Vec<T>> for Stack<T> {
+    fn from(items: Vec<T>) -> Self { // @region method Stack.from
+        let mut s = Stack::default();
+        s.items = items;
+        s
+    } // @end Stack.from
 }
+
+pub unsafe fn raw_copy(src: *const u8, dst: *mut u8, n: usize) { // @region function raw_copy
+    for i in 0..n {
+        *dst.add(i) = *src.add(i);
+    }
+} // @end raw_copy
 
 fn tiny() -> u32 { 1 }
 const F: fn() -> u32 = || 2;

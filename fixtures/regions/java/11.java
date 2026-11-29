@@ -2,31 +2,6 @@
 
 package fixtures;
 
-@Service
-public class UserService {
-    @Override // @region method UserService.toString
-    public String toString() {
-        String name = getClass().getSimpleName();
-        return name;
-    } // @end UserService.toString
-
-    @Transactional
-    @Deprecated
-    public void ping() { log("ping"); }
-}
-
-class Config {
-    static {
-        load();
-        verify();
-    }
-
-    {
-        init();
-        check();
-    }
-}
-
 public class Invoice {
     private final List<Line> lines;
 
@@ -49,4 +24,31 @@ public class Invoice {
         int discount = lookup(code);
         return total(discount);
     } // @end Invoice.total
+}
+
+public record Point(int x, int y) {
+    public Point { // @region constructor Point.Point
+        if (x < 0) throw new IllegalArgumentException();
+        if (y < 0) throw new IllegalArgumentException();
+    } // @end Point.Point
+
+    double distance(Point other) { // @region method Point.distance
+        int dx = x - other.x;
+        return Math.sqrt(dx * dx);
+    } // @end Point.distance
+}
+
+public interface Repository<T> {
+    T find(String id);
+
+    default T findOrThrow(String id) { // @region method Repository.findOrThrow
+        T item = find(id);
+        if (item == null) throw new NotFoundException(id);
+        return item;
+    } // @end Repository.findOrThrow
+}
+
+abstract class Base {
+    abstract void run();
+    protected abstract int size();
 }

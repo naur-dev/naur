@@ -8,9 +8,16 @@
   },
   {
     "kind": "method",
-    "name": "hallo",
-    "qualifiedName": "Grüße.hallo",
+    "name": "listOf",
+    "qualifiedName": "Util.listOf",
     "startLine": 21,
-    "endLine": 24
+    "endLine": 25
+  },
+  {
+    "kind": "method",
+    "name": "listOf",
+    "qualifiedName": "Util.listOf",
+    "startLine": 27,
+    "endLine": 30
   }
 ]

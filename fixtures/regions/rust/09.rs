@@ -7,14 +7,30 @@ fn record(name: &str) {
     METRICS.inc(key);
 } // @end record
 
-#[test]
-fn standalone_test() {
-    let v = compute();
-    assert!(v > 0);
+impl fmt::Display for Money {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { // @region method Money.fmt
+        let cents = self.0 % 100;
+        write!(f, "{}.{:02}", self.0 / 100, cents)
+    } // @end Money.fmt
 }
 
-#[tokio::test]
-async fn async_test() {
-    let v = fetch().await;
-    assert!(v.is_ok());
+impl fmt::Debug for Money {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { // @region method Money.fmt
+        let raw = self.0;
+        write!(f, "Money({})", raw)
+    } // @end Money.fmt
+}
+
+impl<'a> Visitor for &'a mut Walker {
+    fn visit(&mut self, node: &Node) { // @region method Walker.visit
+        self.depth += 1;
+        node.accept(self);
+    } // @end Walker.visit
+}
+
+impl Handler for Box<dyn Fn(u32) -> u32> {
+    fn handle(&self, v: u32) -> u32 { // @region method Box.handle
+        let out = (self)(v);
+        out + 1
+    } // @end Box.handle
 }

@@ -3,7 +3,21 @@
     "kind": "method",
     "name": "describe",
     "qualifiedName": "Shape.describe",
-    "startLine": 22,
+    "startLine": 5,
+    "endLine": 8
+  },
+  {
+    "kind": "function",
+    "name": "handler",
+    "qualifiedName": "api.v1.handler",
+    "startLine": 13,
+    "endLine": 16
+  },
+  {
+    "kind": "function",
+    "name": "record",
+    "qualifiedName": "record",
+    "startLine": 20,
     "endLine": 25
   }
 ]

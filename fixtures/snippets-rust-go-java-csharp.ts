@@ -140,6 +140,45 @@ pub unsafe fn raw_copy(src: *const u8, dst: *mut u8, n: usize) { // @region func
         } // @end api.v1.handler
     }
 }`,
+
+  String.raw`impl<'a> Visitor for &'a mut Walker {
+    fn visit(&mut self, node: &Node) { // @region method Walker.visit
+        self.depth += 1;
+        node.accept(self);
+    } // @end Walker.visit
+}
+
+impl Handler for Box<dyn Fn(u32) -> u32> {
+    fn handle(&self, v: u32) -> u32 { // @region method Box.handle
+        let out = (self)(v);
+        out + 1
+    } // @end Box.handle
+}`,
+
+  // Trap: code compiled only for tests, however the cfg is written.
+  String.raw`#[cfg(all(test, unix))]
+mod unix_tests {
+    fn helper() -> u32 {
+        let x = 1;
+        x + 1
+    }
+}
+
+mod inner_tests {
+    #![cfg(test)]
+    fn helper() -> u32 {
+        let x = 2;
+        x + 2
+    }
+}
+
+#[cfg(test)]
+impl Walker {
+    fn only_for_tests(&self) -> u32 {
+        let d = self.depth;
+        d * 2
+    }
+}`,
 ];
 
 export const GO: readonly string[] = [
@@ -277,10 +316,10 @@ abstract class Base {
 
   String.raw`enum Op {
     ADD {
-        int apply(int a, int b) { // @region method Op.apply
+        int apply(int a, int b) { // @region method Op.ADD.apply
             int r = a + b;
             return r;
-        } // @end Op.apply
+        } // @end Op.ADD.apply
     };
 
     abstract int apply(int a, int b);
@@ -318,10 +357,10 @@ abstract class Base {
 
     void start() { // @region method Outer.start
         Runnable r = new Runnable() {
-            public void run() { // @region method Outer.start.run
+            public void run() { // @region method Outer.start.r.run
                 step();
                 step();
-            } // @end Outer.start.run
+            } // @end Outer.start.r.run
         };
         r.run();
     } // @end Outer.start
@@ -351,6 +390,23 @@ abstract class Base {
         init();
         check();
     }
+}`,
+
+  String.raw`enum Strategy {
+    FAST {
+        int cost(int n) { // @region method Strategy.FAST.cost
+            int c = n / 2;
+            return c;
+        } // @end Strategy.FAST.cost
+    },
+    SLOW {
+        int cost(int n) { // @region method Strategy.SLOW.cost
+            int c = n * 2;
+            return c;
+        } // @end Strategy.SLOW.cost
+    };
+
+    abstract int cost(int n);
 }`,
 
   String.raw`class Grüße {
@@ -531,6 +587,22 @@ public interface ILogger
     } // @end Worker.Run
 }`,
 ];
+
+/** Explicit interface implementations share a name but not an ID. */
+export const CSHARP_EXPLICIT = String.raw`public class Impl : IFoo, IBar
+{
+    void IFoo.Bar() // @region method Impl.Bar
+    {
+        Log("foo");
+        Count++;
+    } // @end Impl.Bar
+
+    void IBar.Bar() // @region method Impl.Bar
+    {
+        Log("bar");
+        Count--;
+    } // @end Impl.Bar
+}`;
 
 /** A whole file in a file-scoped namespace: the namespace qualifies every type after it. */
 export const CSHARP_FILE_SCOPED = String.raw`namespace Fixtures.Scoped;

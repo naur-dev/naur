@@ -2,43 +2,30 @@
 
 package fixtures;
 
-public record Point(int x, int y) {
-    public Point { // @region constructor Point.Point
-        if (x < 0) throw new IllegalArgumentException();
-        if (y < 0) throw new IllegalArgumentException();
-    } // @end Point.Point
+public interface Repository<T> {
+    T find(String id);
 
-    double distance(Point other) { // @region method Point.distance
-        int dx = x - other.x;
-        return Math.sqrt(dx * dx);
-    } // @end Point.distance
+    default T findOrThrow(String id) { // @region method Repository.findOrThrow
+        T item = find(id);
+        if (item == null) throw new NotFoundException(id);
+        return item;
+    } // @end Repository.findOrThrow
 }
 
-@Service
-public class UserService {
-    @Override // @region method UserService.toString
-    public String toString() {
-        String name = getClass().getSimpleName();
-        return name;
-    } // @end UserService.toString
-
-    @Transactional
-    @Deprecated
-    public void ping() { log("ping"); }
+abstract class Base {
+    abstract void run();
+    protected abstract int size();
 }
 
-enum Op {
-    ADD {
-        int apply(int a, int b) { // @region method Op.apply
-            int r = a + b;
-            return r;
-        } // @end Op.apply
-    };
+class Util {
+    static <T> List<T> listOf(T... items) { // @region method Util.listOf
+        List<T> out = new ArrayList<>();
+        Collections.addAll(out, items);
+        return out;
+    } // @end Util.listOf
 
-    abstract int apply(int a, int b);
-
-    static Op parse(String s) { // @region method Op.parse
-        String key = s.trim().toUpperCase();
-        return valueOf(key);
-    } // @end Op.parse
+    static <T> List<T> listOf(Collection<? extends T> items) { // @region method Util.listOf
+        List<T> out = new ArrayList<>(items);
+        return out;
+    } // @end Util.listOf
 }

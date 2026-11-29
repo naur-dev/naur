@@ -14,31 +14,43 @@ public record Point(int x, int y) {
     } // @end Point.distance
 }
 
-@Service
-public class UserService {
-    @Override // @region method UserService.toString
-    public String toString() {
-        String name = getClass().getSimpleName();
-        return name;
-    } // @end UserService.toString
-
-    @Transactional
-    @Deprecated
-    public void ping() { log("ping"); }
-}
-
-enum Op {
-    ADD {
-        int apply(int a, int b) { // @region method Op.apply
-            int r = a + b;
-            return r;
-        } // @end Op.apply
+enum Strategy {
+    FAST {
+        int cost(int n) { // @region method Strategy.FAST.cost
+            int c = n / 2;
+            return c;
+        } // @end Strategy.FAST.cost
+    },
+    SLOW {
+        int cost(int n) { // @region method Strategy.SLOW.cost
+            int c = n * 2;
+            return c;
+        } // @end Strategy.SLOW.cost
     };
 
-    abstract int apply(int a, int b);
+    abstract int cost(int n);
+}
 
-    static Op parse(String s) { // @region method Op.parse
-        String key = s.trim().toUpperCase();
-        return valueOf(key);
-    } // @end Op.parse
+public class Invoice {
+    private final List<Line> lines;
+
+    public Invoice() { // @region constructor Invoice.Invoice
+        this.lines = new ArrayList<>();
+        this.total = 0;
+    } // @end Invoice.Invoice
+
+    public Invoice(List<Line> lines) { // @region constructor Invoice.Invoice
+        this.lines = lines;
+        this.total = sum(lines);
+    } // @end Invoice.Invoice
+
+    public long total(int discount) { // @region method Invoice.total
+        long sum = sum(lines);
+        return sum - discount;
+    } // @end Invoice.total
+
+    public long total(String code) { // @region method Invoice.total
+        int discount = lookup(code);
+        return total(discount);
+    } // @end Invoice.total
 }

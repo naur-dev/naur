@@ -2,7 +2,7 @@
   {
     "kind": "method",
     "name": "apply",
-    "qualifiedName": "Op.apply",
+    "qualifiedName": "Op.ADD.apply",
     "startLine": 7,
     "endLine": 10
   },
@@ -12,54 +12,5 @@
     "qualifiedName": "Op.parse",
     "startLine": 15,
     "endLine": 18
-  },
-  {
-    "kind": "constructor",
-    "name": "Invoice",
-    "qualifiedName": "Invoice.Invoice",
-    "startLine": 24,
-    "endLine": 27
-  },
-  {
-    "kind": "constructor",
-    "name": "Invoice",
-    "qualifiedName": "Invoice.Invoice",
-    "startLine": 29,
-    "endLine": 32
-  },
-  {
-    "kind": "method",
-    "name": "total",
-    "qualifiedName": "Invoice.total",
-    "startLine": 34,
-    "endLine": 37
-  },
-  {
-    "kind": "method",
-    "name": "total",
-    "qualifiedName": "Invoice.total",
-    "startLine": 39,
-    "endLine": 42
-  },
-  {
-    "kind": "method",
-    "name": "work",
-    "qualifiedName": "Outer.Inner.work",
-    "startLine": 47,
-    "endLine": 50
-  },
-  {
-    "kind": "method",
-    "name": "start",
-    "qualifiedName": "Outer.start",
-    "startLine": 58,
-    "endLine": 66
-  },
-  {
-    "kind": "method",
-    "name": "run",
-    "qualifiedName": "Outer.start.run",
-    "startLine": 60,
-    "endLine": 63
   }
 ]

@@ -17,3 +17,18 @@ namespace Billing.Api
         } // @end Billing.Api.OrdersController.Get
     }
 }
+
+public class Impl : IFoo, IBar
+{
+    void IFoo.Bar() // @region method Impl.Bar
+    {
+        Log("foo");
+        Count++;
+    } // @end Impl.Bar
+
+    void IBar.Bar() // @region method Impl.Bar
+    {
+        Log("bar");
+        Count--;
+    } // @end Impl.Bar
+}

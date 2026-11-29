@@ -14,18 +14,22 @@ pub unsafe fn raw_copy(src: *const u8, dst: *mut u8, n: usize) { // @region func
     }
 } // @end raw_copy
 
-#[cfg(feature = "metrics")] // @region function record
-// counts one event
-fn record(name: &str) {
-    let key = name.to_owned();
-    METRICS.inc(key);
-} // @end record
+mod parser {
+    pub fn parse(text: &str) -> Vec<u32> { // @region function parser.parse
+        fn digit(c: char) -> Option<u32> { // @region function parser.parse.digit
+            let d = c.to_digit(10);
+            d
+        } // @end parser.parse.digit
+        let to_num = |c: char| digit(c);
+        text.chars().filter_map(to_num).collect()
+    } // @end parser.parse
+}
 
-pub async fn fetch_all<T>(urls: Vec<String>) -> Vec<T> // @region function fetch_all
-where
-    T: DeserializeOwned,
-{
-    let mut out = Vec::new();
-    for u in urls { out.push(get(&u).await); }
-    out
-} // @end fetch_all
+pub mod api {
+    pub mod v1 {
+        pub fn handler(req: Request) -> Response { // @region function api.v1.handler
+            let body = req.body();
+            Response::new(body)
+        } // @end api.v1.handler
+    }
+}

@@ -6,11 +6,8 @@ pub fn compute_total(items: &[Item]) -> u64 { // @region function compute_total
     total
 } // @end compute_total
 
-extern "C" {
-    fn abs(input: i32) -> i32;
-    fn labs(input: i64) -> i64;
-    fn llabs(input: i64) -> i64;
-}
+fn tiny() -> u32 { 1 }
+const F: fn() -> u32 = || 2;
 
 impl fmt::Display for Money {
     fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { // @region method Money.fmt

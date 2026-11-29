@@ -1,51 +1,23 @@
 [
   {
-    "kind": "constructor",
-    "name": "Invoice",
-    "qualifiedName": "Invoice.Invoice",
-    "startLine": 8,
-    "endLine": 11
+    "kind": "method",
+    "name": "cost",
+    "qualifiedName": "Strategy.FAST.cost",
+    "startLine": 7,
+    "endLine": 10
   },
   {
-    "kind": "constructor",
-    "name": "Invoice",
-    "qualifiedName": "Invoice.Invoice",
+    "kind": "method",
+    "name": "cost",
+    "qualifiedName": "Strategy.SLOW.cost",
     "startLine": 13,
     "endLine": 16
   },
   {
     "kind": "method",
-    "name": "total",
-    "qualifiedName": "Invoice.total",
-    "startLine": 18,
-    "endLine": 21
-  },
-  {
-    "kind": "method",
-    "name": "total",
-    "qualifiedName": "Invoice.total",
-    "startLine": 23,
-    "endLine": 26
-  },
-  {
-    "kind": "method",
-    "name": "listOf",
-    "qualifiedName": "Util.listOf",
-    "startLine": 30,
-    "endLine": 34
-  },
-  {
-    "kind": "method",
-    "name": "listOf",
-    "qualifiedName": "Util.listOf",
-    "startLine": 36,
-    "endLine": 39
-  },
-  {
-    "kind": "method",
     "name": "findOrThrow",
     "qualifiedName": "Repository.findOrThrow",
-    "startLine": 45,
-    "endLine": 49
+    "startLine": 25,
+    "endLine": 29
   }
 ]

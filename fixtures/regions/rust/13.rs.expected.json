@@ -5,26 +5,5 @@
     "qualifiedName": "api.v1.handler",
     "startLine": 5,
     "endLine": 8
-  },
-  {
-    "kind": "method",
-    "name": "from",
-    "qualifiedName": "Stack.from",
-    "startLine": 13,
-    "endLine": 17
-  },
-  {
-    "kind": "function",
-    "name": "raw_copy",
-    "qualifiedName": "raw_copy",
-    "startLine": 20,
-    "endLine": 24
-  },
-  {
-    "kind": "function",
-    "name": "record",
-    "qualifiedName": "record",
-    "startLine": 26,
-    "endLine": 31
   }
 ]

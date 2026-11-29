@@ -17,16 +17,35 @@ mod tests {
     }
 }
 
-pub trait Shape {
-    fn area(&self) -> f64;
-    fn describe(&self) -> String { // @region method Shape.describe
-        let a = self.area();
-        format!("area {}", a)
-    } // @end Shape.describe
+#[cfg(all(test, unix))]
+mod unix_tests {
+    fn helper() -> u32 {
+        let x = 1;
+        x + 1
+    }
 }
 
-extern "C" {
-    fn abs(input: i32) -> i32;
-    fn labs(input: i64) -> i64;
-    fn llabs(input: i64) -> i64;
+mod inner_tests {
+    #![cfg(test)]
+    fn helper() -> u32 {
+        let x = 2;
+        x + 2
+    }
 }
+
+#[cfg(test)]
+impl Walker {
+    fn only_for_tests(&self) -> u32 {
+        let d = self.depth;
+        d * 2
+    }
+}
+
+pub async fn fetch_all<T>(urls: Vec<String>) -> Vec<T> // @region function fetch_all
+where
+    T: DeserializeOwned,
+{
+    let mut out = Vec::new();
+    for u in urls { out.push(get(&u).await); }
+    out
+} // @end fetch_all

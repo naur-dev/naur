@@ -26,5 +26,19 @@
     "qualifiedName": "Invoice.TryParse",
     "startLine": 21,
     "endLine": 26
+  },
+  {
+    "kind": "method",
+    "name": "Bar",
+    "qualifiedName": "Impl.Bar",
+    "startLine": 62,
+    "endLine": 66
+  },
+  {
+    "kind": "method",
+    "name": "Bar",
+    "qualifiedName": "Impl.Bar",
+    "startLine": 68,
+    "endLine": 72
   }
 ]

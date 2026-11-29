@@ -15,23 +15,44 @@
   },
   {
     "kind": "method",
-    "name": "toString",
-    "qualifiedName": "UserService.toString",
+    "name": "cost",
+    "qualifiedName": "Strategy.FAST.cost",
     "startLine": 19,
-    "endLine": 23
+    "endLine": 22
   },
   {
     "kind": "method",
-    "name": "apply",
-    "qualifiedName": "Op.apply",
-    "startLine": 32,
-    "endLine": 35
+    "name": "cost",
+    "qualifiedName": "Strategy.SLOW.cost",
+    "startLine": 25,
+    "endLine": 28
+  },
+  {
+    "kind": "constructor",
+    "name": "Invoice",
+    "qualifiedName": "Invoice.Invoice",
+    "startLine": 37,
+    "endLine": 40
+  },
+  {
+    "kind": "constructor",
+    "name": "Invoice",
+    "qualifiedName": "Invoice.Invoice",
+    "startLine": 42,
+    "endLine": 45
   },
   {
     "kind": "method",
-    "name": "parse",
-    "qualifiedName": "Op.parse",
-    "startLine": 40,
-    "endLine": 43
+    "name": "total",
+    "qualifiedName": "Invoice.total",
+    "startLine": 47,
+    "endLine": 50
+  },
+  {
+    "kind": "method",
+    "name": "total",
+    "qualifiedName": "Invoice.total",
+    "startLine": 52,
+    "endLine": 55
   }
 ]
