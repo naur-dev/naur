@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "npmPackage": "tree-sitter-c-sharp",
+  "version": "0.24.0",
+  "npmIntegrity": "sha512-M7VLq8mZEmPz3HNyocw484Pdai/DdSycrSlFrLqzjmhUPqhph3VellWbtx9mWcyTXgHWpNQzymFDrLt8IIna5w==",
+  "grammars": [
+    {
+      "file": "tree-sitter-c_sharp.wasm",
+      "sha256": "e137386fcdfc2562a058f8048c76ab77b0663a318cb62d8026cd4d2e94944231"
+    }
+  ]
+}

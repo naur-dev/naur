@@ -1,0 +1,23 @@
+[
+  {
+    "kind": "method",
+    "name": "Close",
+    "qualifiedName": "Server.Close",
+    "startLine": 5,
+    "endLine": 8
+  },
+  {
+    "kind": "function",
+    "name": "Map",
+    "qualifiedName": "Map",
+    "startLine": 10,
+    "endLine": 16
+  },
+  {
+    "kind": "function",
+    "name": "Run",
+    "qualifiedName": "Run",
+    "startLine": 18,
+    "endLine": 26
+  }
+]

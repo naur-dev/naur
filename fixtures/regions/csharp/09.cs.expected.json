@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "constructor",
+    "name": "Invoice",
+    "qualifiedName": "Invoice.Invoice",
+    "startLine": 5,
+    "endLine": 8
+  },
+  {
+    "kind": "constructor",
+    "name": "Invoice",
+    "qualifiedName": "Invoice.Invoice",
+    "startLine": 10,
+    "endLine": 13
+  },
+  {
+    "kind": "method",
+    "name": "TryParse",
+    "qualifiedName": "Invoice.TryParse",
+    "startLine": 15,
+    "endLine": 19
+  },
+  {
+    "kind": "method",
+    "name": "TryParse",
+    "qualifiedName": "Invoice.TryParse",
+    "startLine": 21,
+    "endLine": 26
+  }
+]

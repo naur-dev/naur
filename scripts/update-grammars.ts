@@ -48,6 +48,25 @@ const PINS: readonly GrammarPin[] = [
     version: '0.25.0',
     files: ['tree-sitter-python.wasm'],
   },
+  {
+    lang: 'rust',
+    npmPackage: 'tree-sitter-rust',
+    version: '0.24.0',
+    files: ['tree-sitter-rust.wasm'],
+  },
+  { lang: 'go', npmPackage: 'tree-sitter-go', version: '0.25.0', files: ['tree-sitter-go.wasm'] },
+  {
+    lang: 'java',
+    npmPackage: 'tree-sitter-java',
+    version: '0.23.5',
+    files: ['tree-sitter-java.wasm'],
+  },
+  {
+    lang: 'csharp',
+    npmPackage: 'tree-sitter-c-sharp',
+    version: '0.24.0',
+    files: ['tree-sitter-c_sharp.wasm'],
+  },
 ];
 
 const root = resolve(import.meta.dirname, '..');

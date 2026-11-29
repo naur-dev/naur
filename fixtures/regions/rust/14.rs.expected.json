@@ -1,0 +1,23 @@
+[
+  {
+    "kind": "function",
+    "name": "compute_total",
+    "qualifiedName": "compute_total",
+    "startLine": 3,
+    "endLine": 7
+  },
+  {
+    "kind": "method",
+    "name": "fmt",
+    "qualifiedName": "Money.fmt",
+    "startLine": 16,
+    "endLine": 19
+  },
+  {
+    "kind": "method",
+    "name": "fmt",
+    "qualifiedName": "Money.fmt",
+    "startLine": 23,
+    "endLine": 26
+  }
+]

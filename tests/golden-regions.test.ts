@@ -1,8 +1,12 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import type { RegionExtractor } from '@naur/core';
+import { createCSharpExtractor } from '@naur/lang-csharp';
+import { createGoExtractor } from '@naur/lang-go';
+import { createJavaExtractor } from '@naur/lang-java';
 import { createJavaScriptExtractor } from '@naur/lang-js';
 import { createPythonExtractor } from '@naur/lang-python';
+import { createRustExtractor } from '@naur/lang-rust';
 import { createTypeScriptExtractor } from '@naur/lang-ts';
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
@@ -12,16 +16,20 @@ import {
   type FixtureLang,
 } from '../fixtures/make-fixtures.ts';
 
-// Phase 1 acceptance: 100% of expected regions found and no false regions on every golden
-// fixture (spec section 7.1: at least 20 fixture files per language).
+// Phase 1 and 2 acceptance: 100% of expected regions found and no false regions on every
+// golden fixture (spec section 7.1: at least 20 fixture files per language).
 const fixturesDir = resolve(import.meta.dirname, '..', 'fixtures', 'regions');
-const LANGS: readonly FixtureLang[] = ['ts', 'js', 'python'];
+const LANGS: readonly FixtureLang[] = ['ts', 'js', 'python', 'rust', 'go', 'java', 'csharp'];
 
 const extractors = new Map<FixtureLang, RegionExtractor>();
 beforeAll(async () => {
   extractors.set('ts', await createTypeScriptExtractor());
   extractors.set('js', await createJavaScriptExtractor());
   extractors.set('python', await createPythonExtractor());
+  extractors.set('rust', await createRustExtractor());
+  extractors.set('go', await createGoExtractor());
+  extractors.set('java', await createJavaExtractor());
+  extractors.set('csharp', await createCSharpExtractor());
 });
 
 const committed = (lang: FixtureLang) =>

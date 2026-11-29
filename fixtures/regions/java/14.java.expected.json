@@ -1,0 +1,37 @@
+[
+  {
+    "kind": "constructor",
+    "name": "Point",
+    "qualifiedName": "Point.Point",
+    "startLine": 6,
+    "endLine": 9
+  },
+  {
+    "kind": "method",
+    "name": "distance",
+    "qualifiedName": "Point.distance",
+    "startLine": 11,
+    "endLine": 14
+  },
+  {
+    "kind": "method",
+    "name": "toString",
+    "qualifiedName": "UserService.toString",
+    "startLine": 19,
+    "endLine": 23
+  },
+  {
+    "kind": "method",
+    "name": "apply",
+    "qualifiedName": "Op.apply",
+    "startLine": 32,
+    "endLine": 35
+  },
+  {
+    "kind": "method",
+    "name": "parse",
+    "qualifiedName": "Op.parse",
+    "startLine": 40,
+    "endLine": 43
+  }
+]

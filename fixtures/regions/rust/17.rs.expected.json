@@ -1,0 +1,37 @@
+[
+  {
+    "kind": "method",
+    "name": "describe",
+    "qualifiedName": "Shape.describe",
+    "startLine": 5,
+    "endLine": 8
+  },
+  {
+    "kind": "method",
+    "name": "new",
+    "qualifiedName": "Cart.new",
+    "startLine": 16,
+    "endLine": 19
+  },
+  {
+    "kind": "method",
+    "name": "add",
+    "qualifiedName": "Cart.add",
+    "startLine": 21,
+    "endLine": 25
+  },
+  {
+    "kind": "method",
+    "name": "from",
+    "qualifiedName": "Stack.from",
+    "startLine": 31,
+    "endLine": 35
+  },
+  {
+    "kind": "function",
+    "name": "raw_copy",
+    "qualifiedName": "raw_copy",
+    "startLine": 38,
+    "endLine": 42
+  }
+]

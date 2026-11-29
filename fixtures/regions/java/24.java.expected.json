@@ -1,0 +1,37 @@
+[
+  {
+    "kind": "method",
+    "name": "work",
+    "qualifiedName": "Outer.Inner.work",
+    "startLine": 7,
+    "endLine": 10
+  },
+  {
+    "kind": "method",
+    "name": "start",
+    "qualifiedName": "Outer.start",
+    "startLine": 18,
+    "endLine": 26
+  },
+  {
+    "kind": "method",
+    "name": "run",
+    "qualifiedName": "Outer.start.run",
+    "startLine": 20,
+    "endLine": 23
+  },
+  {
+    "kind": "method",
+    "name": "findOrThrow",
+    "qualifiedName": "Repository.findOrThrow",
+    "startLine": 32,
+    "endLine": 36
+  },
+  {
+    "kind": "method",
+    "name": "toString",
+    "qualifiedName": "UserService.toString",
+    "startLine": 46,
+    "endLine": 50
+  }
+]

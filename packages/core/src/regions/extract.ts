@@ -14,14 +14,22 @@ export interface ExtractOptions {
   minRegionLoc?: number;
 }
 
-/** The stable region ID: sha1(file + qualifiedName + ordinal), joined with NUL separators. */
-export function regionId(file: string, qualifiedName: string, ordinal: number): string {
+/**
+ * The stable region ID: sha1(file + qualifiedName + ordinal), joined with NUL separators.
+ * The ordinal is a number for languages without overloads, and "signature:n" for those with.
+ */
+export function regionId(file: string, qualifiedName: string, ordinal: number | string): string {
   return sha1(`${toPosixPath(file)}\0${qualifiedName}\0${ordinal}`);
 }
 
 /** Qualified name: the scope names of all enclosing nodes, outermost first, then the name. */
-function qualifiedNameOf(node: Node, name: string, syntax: RegionSyntax): string {
-  const parts = [name];
+function qualifiedNameOf(
+  node: Node,
+  name: string,
+  prefix: readonly string[],
+  syntax: RegionSyntax,
+): string {
+  const parts = [...prefix, name];
   for (let p = node.parent; p; p = p.parent) {
     const scope = syntax.scopeName(p);
     if (scope) parts.unshift(scope);
@@ -47,7 +55,12 @@ export function extractRegionsFromTree(input: {
   const lines = splitLines(input.source);
 
   const seen = new Set<number>();
-  const found: { start: number; end: number; region: Omit<Region, 'id'> }[] = [];
+  const found: {
+    start: number;
+    end: number;
+    signature: string | undefined;
+    region: Omit<Region, 'id'>;
+  }[] = [];
   for (const capture of input.query.captures(input.tree.rootNode)) {
     if (capture.name !== 'region' || seen.has(capture.node.id)) continue;
     seen.add(capture.node.id);
@@ -65,12 +78,18 @@ export function extractRegionsFromTree(input: {
     found.push({
       start: candidate.spanStart.startIndex,
       end: candidate.spanEnd.endIndex,
+      signature: candidate.signature,
       region: {
         file,
         lang: input.lang,
         kind: candidate.kind,
         name: candidate.name,
-        qualifiedName: qualifiedNameOf(capture.node, candidate.name, input.syntax),
+        qualifiedName: qualifiedNameOf(
+          capture.node,
+          candidate.name,
+          candidate.prefix ?? [],
+          input.syntax,
+        ),
         startLine,
         endLine,
         contentHash: sha1(normaliseBody(body)),
@@ -80,10 +99,14 @@ export function extractRegionsFromTree(input: {
   }
 
   found.sort((a, b) => a.start - b.start || b.end - a.end);
+  // Ordinals count regions with the same qualified name (and signature, if any) in order.
   const ordinals = new Map<string, number>();
-  return found.map(({ region }) => {
-    const ordinal = ordinals.get(region.qualifiedName) ?? 0;
-    ordinals.set(region.qualifiedName, ordinal + 1);
+  return found.map(({ region, signature }) => {
+    const key =
+      signature === undefined ? region.qualifiedName : `${region.qualifiedName}\0${signature}`;
+    const n = ordinals.get(key) ?? 0;
+    ordinals.set(key, n + 1);
+    const ordinal = signature === undefined ? n : `${signature}:${n}`;
     return { id: regionId(file, region.qualifiedName, ordinal), ...region };
   });
 }
@@ -164,4 +187,37 @@ export class RegionExtractor {
       tree.delete();
     }
   }
+
+  /**
+   * Runs another query of the plugin (for example `callQuery`) on a file and returns its
+   * captures in document order. Used by the call graph (spec section 10.3).
+   */
+  captures(file: string, source: string, querySource: string): QueryCaptureInfo[] {
+    const grammar = this.plugin.grammarFor(file);
+    const loaded = this.parsers.get(grammar);
+    if (!loaded) throw new GrammarNotLoadedError(grammar, file, [...this.parsers.keys()]);
+    const language = loaded.parser.language;
+    if (!language) throw new GrammarNotLoadedError(grammar, file, []);
+    const tree = loaded.parser.parse(source);
+    if (!tree) throw new ParseFailedError(file);
+    const query = new Query(language, querySource);
+    try {
+      return query.captures(tree.rootNode).map((c) => ({
+        name: c.name,
+        text: c.node.text,
+        line: c.node.startPosition.row + 1,
+      }));
+    } finally {
+      query.delete();
+      tree.delete();
+    }
+  }
+}
+
+/** One capture of a query, without tree-sitter objects (they are freed after the query). */
+export interface QueryCaptureInfo {
+  name: string;
+  text: string;
+  /** 1-based line where the captured node starts. */
+  line: number;
 }

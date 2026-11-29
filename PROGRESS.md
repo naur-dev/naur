@@ -2,6 +2,71 @@
 
 One entry per build phase (spec section 22, Appendix B). Newest first.
 
+## Phase 2: Language layer: Rust, Go, Java, C# (29 November 2026)
+
+### Built
+
+- **Four language packages** with the same structure as Phase 1: checksum-verified
+  grammar, region and call queries, region rules, test-file globs and test-runner detection.
+  - `@naur/lang-rust`: tree-sitter-rust 0.24.0
+  - `@naur/lang-go`: tree-sitter-go 0.25.0
+  - `@naur/lang-java`: tree-sitter-java 0.23.5
+  - `@naur/lang-csharp`: tree-sitter-c-sharp 0.24.0
+- **Signature-based IDs for overloads** (core). A `RegionCandidate` can carry a
+  `signature`, and its ID then uses `"signature:n"` as the ordinal, so reordering
+  overloads never changes an ID.
+  - Java and C#: parameter types, including `ref`/`out`/`params`, generic arity, and
+    `static` for static constructors.
+  - Rust: the impl's `Trait for Type`.
+  - Languages without a signature keep their numeric ordinals, so TS/JS/Python IDs are
+    unchanged from Phase 1 (tested).
+- `RegionCandidate.prefix` adds qualified-name parts that are not enclosing nodes. It is
+  used for Go receivers: `func (s *Server) Handle` becomes `Server.Handle`.
+- `RegionExtractor.captures(file, source, query)` runs another query, such as
+  `callQuery`, for the call graph in Phase 8. Every language's call query is tested.
+- Golden fixtures: 24 files for each new language (168 in total across 7 languages). They
+  cover overloads, nested functions, generics, test modules, annotations and attributes,
+  anonymous classes, file-scoped namespaces, CRLF, and trap snippets.
+
+### Region rules (approved before the build)
+
+| Language | Regions | Not regions |
+|---|---|---|
+| Rust | `fn` items; in `impl` or trait default -> method, else function (no constructors: `fn new` is a method) | bodiless trait signatures, closures, `extern` declarations, test code (`#[test]`, `#[x::test]`, anything in `#[cfg(test)] mod`) |
+| Go | `func` -> function; methods -> method, named by receiver base type | function literals |
+| Java | methods with a body -> method; constructors and compact record constructors -> constructor (also enum, record, nested, anonymous-class and interface `default` methods) | bodiless methods, lambdas, initializer blocks |
+| C# | methods (block or expression body) -> method; constructors -> constructor; local functions -> function; block and file-scoped namespaces qualify names | properties and accessors, operators, destructors, bodiless interface members |
+
+Attributes and annotations belong to the span but not to the size, as in Phase 1.
+
+### Acceptance criteria
+
+| Criterion | Status |
+|---|---|
+| Same gates as Phase 1 for each language | **Passed:** 24 golden files per language, exact match (344 expected regions across the four languages). |
+| Overloads in Java and C# get distinct stable IDs | **Passed:** `tests/languages.test.ts` reverses Java method and constructor overloads, C# `ref`/`out`/generic overloads and static vs instance constructors, and Rust trait impls. Every ID stays the same and all are distinct. |
+
+### Test runners detected (naur builds the command)
+
+| | Detected from | Command |
+|---|---|---|
+| Rust | `Cargo.toml` | `cargo test` |
+| Go | `go.mod` | `go test -json ./...`; related: `./<pkg>/...` |
+| Java | `pom.xml`, else `build.gradle(.kts)` / `settings.gradle(.kts)` | `mvn -q test` / `gradle test` |
+| C# | `*.sln`, `*.slnx`, `*.csproj` in the root | `dotnet test --logger trx` |
+
+### Review
+
+- **Pending.** The independent review subagent was stopped when the usage limit was reached.
+  Run it before merging this phase (Appendix A.1 prompt, focused on the four new languages).
+
+### Risks and things to watch
+
+- The C# grammar is 7.2 MB, the largest file in the published packages. It is loaded only
+  when a repository has C# files.
+- Gradle projects with a wrapper (`./gradlew`) are run with `gradle`. Revisit when test
+  runs are built in Phase 7.
+
 ## Phase 1: Language layer: TS, JS, Python (29 November 2026)
 
 ### Built
@@ -61,7 +126,7 @@ Also not regions under these rules (by design, for the owner to know):
 |---|---|
 | 100% of expected regions found and no false regions on all golden fixtures | **Passed:** `tests/golden-regions.test.ts`, 72 files (24 per language), exact match of kind, name, qualified name and lines. |
 | Region IDs stay the same when a function is moved within its file | **Passed:** move tests in `lang-ts.test.ts` and `lang-python.test.ts` (ID and content hash unchanged; also unchanged when only indentation or line endings change). |
-| Parsing a 50,000-line TypeScript repository takes under 5 s on CI | **Passed locally in 0.86 s** (Windows, Node 26). CI runs the same test on all 6 jobs. It times parsing and extraction; loading the grammar (once per process) is not included. |
+| Parsing a 50,000-line TypeScript repository takes under 5 s on CI | **Passed on CI** (PR #3: all 13 checks green, all 6 matrix jobs; 0.86 s locally on Windows, Node 26). It times parsing and extraction; loading the grammar (once per process) is not included. |
 
 ### Facts verified
 

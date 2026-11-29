@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "method",
+    "name": "from",
+    "qualifiedName": "Stack.from",
+    "startLine": 4,
+    "endLine": 8
+  },
+  {
+    "kind": "function",
+    "name": "raw_copy",
+    "qualifiedName": "raw_copy",
+    "startLine": 11,
+    "endLine": 15
+  },
+  {
+    "kind": "function",
+    "name": "record",
+    "qualifiedName": "record",
+    "startLine": 17,
+    "endLine": 22
+  },
+  {
+    "kind": "function",
+    "name": "fetch_all",
+    "qualifiedName": "fetch_all",
+    "startLine": 24,
+    "endLine": 31
+  }
+]

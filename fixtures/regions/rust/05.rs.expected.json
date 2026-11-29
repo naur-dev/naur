@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "function",
+    "name": "parse",
+    "qualifiedName": "parser.parse",
+    "startLine": 4,
+    "endLine": 11
+  },
+  {
+    "kind": "function",
+    "name": "digit",
+    "qualifiedName": "parser.parse.digit",
+    "startLine": 5,
+    "endLine": 8
+  },
+  {
+    "kind": "method",
+    "name": "fmt",
+    "qualifiedName": "Money.fmt",
+    "startLine": 15,
+    "endLine": 18
+  },
+  {
+    "kind": "method",
+    "name": "fmt",
+    "qualifiedName": "Money.fmt",
+    "startLine": 22,
+    "endLine": 25
+  }
+]

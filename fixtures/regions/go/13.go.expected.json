@@ -1,0 +1,30 @@
+[
+  {
+    "kind": "function",
+    "name": "Map",
+    "qualifiedName": "Map",
+    "startLine": 5,
+    "endLine": 11
+  },
+  {
+    "kind": "function",
+    "name": "ComputeTotal",
+    "qualifiedName": "ComputeTotal",
+    "startLine": 13,
+    "endLine": 19
+  },
+  {
+    "kind": "function",
+    "name": "init",
+    "qualifiedName": "init",
+    "startLine": 21,
+    "endLine": 24
+  },
+  {
+    "kind": "function",
+    "name": "init",
+    "qualifiedName": "init",
+    "startLine": 26,
+    "endLine": 29
+  }
+]

@@ -1,0 +1,16 @@
+[
+  {
+    "kind": "function",
+    "name": "Load",
+    "qualifiedName": "Load",
+    "startLine": 6,
+    "endLine": 12
+  },
+  {
+    "kind": "method",
+    "name": "Close",
+    "qualifiedName": "Server.Close",
+    "startLine": 26,
+    "endLine": 29
+  }
+]

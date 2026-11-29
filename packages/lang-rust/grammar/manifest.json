@@ -1,0 +1,12 @@
+{
+  "schemaVersion": 1,
+  "npmPackage": "tree-sitter-rust",
+  "version": "0.24.0",
+  "npmIntegrity": "sha512-NWemUDf629Tfc90Y0Z55zuwPCAHkLxWnMf2RznYu4iBkkrQl2o/CHGB7Cr52TyN5F1DAx8FmUnDtCy9iUkXZEQ==",
+  "grammars": [
+    {
+      "file": "tree-sitter-rust.wasm",
+      "sha256": "f65f354215611fd94ad34134b3427eb3d58cbb745df7b6509ba722184db73d57"
+    }
+  ]
+}
