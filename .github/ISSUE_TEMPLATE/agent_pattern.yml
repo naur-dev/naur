@@ -1,0 +1,17 @@
+name: New coding agent or trailer pattern
+description: Help naur recognise code written by another coding agent.
+labels: [enhancement, good first issue]
+body:
+  - type: input
+    id: agent
+    attributes:
+      label: Agent or tool name
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Commit trailer, bot author or session log location
+      description: An example trailer line, bot e-mail, or where the tool stores sessions. Link to its documentation.
+    validations:
+      required: true

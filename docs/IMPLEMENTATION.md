@@ -883,7 +883,7 @@ jobs:
 | Runtime | Node.js 22 LTS or newer | Older LTS lines have reached end of life; 22 and 24 are the CI targets |
 | Language | TypeScript (strict), ES modules | TypeScript is the most-used language on GitHub; one language for every front end |
 | Monorepo | pnpm workspaces, TypeScript project references | Fast, strict dependency isolation |
-| Build | tsup (libraries, CLI); esbuild or ncc (action, extension) | Single-file bundles where needed |
+| Build | tsdown (libraries, CLI); tsdown, esbuild or ncc (action, extension) | Single-file bundles where needed. tsdown replaced tsup in Phase 0 because tsup is no longer maintained |
 | Tests | vitest; @vscode/test-electron for the extension | Fast, TypeScript-native |
 | Parsing | web-tree-sitter with prebuilt WASM grammars | No native build; works with npx everywhere |
 | Git | The git binary via execa | Exact behaviour, handles huge repos |
@@ -1049,7 +1049,7 @@ Seventeen phases, in order. Each has a goal, the sections to read, tasks, accept
 
 **Tasks**
 
-- pnpm workspace with all packages from section 19 as empty shells; strict TypeScript project references; tsup builds.
+- pnpm workspace with all packages from section 19 as empty shells; strict TypeScript project references; tsdown builds.
 
 - Lint and format (ESLint + Prettier, or Biome), typecheck, test (vitest) scripts at the root.
 

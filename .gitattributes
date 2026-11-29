@@ -1,0 +1,6 @@
+# Keep LF everywhere so output is byte-identical on every OS (CLAUDE.md rule 9).
+* text=auto eol=lf
+*.wasm binary
+*.png binary
+*.tgz binary
+*.docx binary

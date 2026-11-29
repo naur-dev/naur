@@ -1,0 +1,98 @@
+name: ci
+
+on:
+  push:
+    branches: [main, "phase/**"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event_name }}-${{ github.ref }}
+  # Never cancel runs on main, so every commit on main gets a result.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+permissions:
+  contents: read
+
+env:
+  # Pushes to phase branches run Linux only, to save private-repo Actions minutes
+  # (macOS minutes count 10x, Windows 2x). Pull requests, main and manual runs use the
+  # full 3-OS x 2-Node matrix (spec section 23).
+  LINUX_ONLY: ${{ github.event_name == 'push' && github.ref != 'refs/heads/main' }}
+
+jobs:
+  plan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      os: ${{ steps.pick.outputs.os }}
+    steps:
+      - id: pick
+        shell: bash
+        run: |
+          if [[ "$LINUX_ONLY" == "true" ]]; then
+            echo 'os=["ubuntu-latest"]' >> "$GITHUB_OUTPUT"
+          else
+            echo 'os=["ubuntu-latest","macos-latest","windows-latest"]' >> "$GITHUB_OUTPUT"
+          fi
+
+  test:
+    needs: plan
+    name: test (${{ matrix.os }}, node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.plan.outputs.os) }}
+        node: [22, 24]
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: ${{ matrix.node }}
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm -w lint
+      - run: pnpm -w typecheck
+      - run: pnpm -w test
+      - name: Run the CLI from source
+        run: test "$(pnpm --silent naur --version)" = "$(node -p "require('./packages/cli/package.json').version")"
+      - run: pnpm -w build
+      - name: Pack, install and run the CLI bin (Phase 0 acceptance)
+        run: pnpm -w test:e2e
+      - name: npx the packed tarball (Phase 0 acceptance)
+        working-directory: packages/cli
+        run: |
+          expected="$(node -p "require('./package.json').version")"
+          out="$RUNNER_TEMP/naur-pack"
+          mkdir -p "$out"
+          pnpm pack --pack-destination "$out"
+          cd "$out"
+          actual="$(npx --yes "./naur-$expected.tgz" --version)"
+          echo "naur --version printed: $actual"
+          test "$actual" = "$expected"
+
+  # The branch ruleset requires this check by name, so adding or removing matrix entries
+  # never breaks branch protection. Linux-only runs report under another name, so they
+  # can never satisfy the required check on a pull request.
+  ci-required:
+    name: ${{ (github.event_name == 'push' && github.ref != 'refs/heads/main') && 'ci-linux-only' || 'ci-required' }}
+    if: ${{ !cancelled() }}
+    needs: [plan, test]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: All CI jobs passed
+        shell: bash
+        env:
+          PLAN: ${{ needs.plan.result }}
+          TEST: ${{ needs.test.result }}
+        run: |
+          echo "plan: $PLAN, test: $TEST"
+          [[ "$PLAN" == "success" && "$TEST" == "success" ]]

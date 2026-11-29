@@ -1,0 +1,31 @@
+{
+  "name": "@naur/vscode",
+  "version": "0.0.0",
+  "description": "VS Code extension for naur.",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://naur.run",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/naur-dev/naur.git",
+    "directory": "integrations/vscode"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "default": "./dist/index.mjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "!dist/**/*.map"
+  ],
+  "scripts": {
+    "build": "tsdown"
+  }
+}
