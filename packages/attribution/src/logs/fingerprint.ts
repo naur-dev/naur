@@ -60,6 +60,10 @@ export function lineFingerprints(
 
 /** All fingerprints of the lines an event added. */
 export function eventFingerprints(event: WriteEvent): Set<string> {
+  // Tools that record line hashes (Cursor) are matched by those, in their own namespace.
+  if (event.lineHashes) {
+    return new Set(event.lineHashes.hashes.map((hash) => `${event.lineHashes?.scheme}:${hash}`));
+  }
   const context = event.context ?? {
     lines: event.addedLines,
     added: event.addedLines.map((_, i) => i),
@@ -91,4 +95,4 @@ export function singleLineFingerprint(normalised: string): string {
  * Version of the event-to-fingerprint algorithm (normalisation, fingerprints, adapters' event
  * extraction). Caches of parsed logs built with another version are thrown away.
  */
-export const FINGERPRINT_ALGORITHM_VERSION = 2;
+export const FINGERPRINT_ALGORITHM_VERSION = 3;

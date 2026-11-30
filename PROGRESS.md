@@ -2,6 +2,127 @@
 
 One entry per build phase (spec section 22, Appendix B). Newest first.
 
+## Phase 5: Agent logs: Cursor, Gemini CLI, OpenCode, Copilot CLI (30 November 2026)
+
+### Built
+
+- **Real captures first** (`fixtures/logs/`). Each tool was installed into a scratch folder
+  (`E:\naur\agent-tools`), with no global install and no PATH change. Each got the same
+  scripted task in its own scratch repository. The sessions were then anonymised:
+  - **Copilot CLI 1.0.117:** `copilot -p … --allow-all-tools`; one `apply_patch` call, which
+    wrote a new file with CRLF line endings.
+  - **OpenCode 1.19.6:** `opencode run` with a free model, using its own data folder; `write`
+    and `edit` tool calls. Your existing `opencode.db` was not touched: it has a newer
+    schema that 1.19.6 refuses to open.
+  - **Cursor agent CLI 2026.11.22:** `cursor-agent -p --trust --force`. Cursor's installer
+    script was read first, then its package was unzipped instead, because the script would
+    have added a folder to your user PATH.
+  - **Gemini CLI 0.71.1:** installed but not captured (see "Gemini CLI" below).
+- **`openSqlite` (`src/logs/sqlite.ts`)** reads SQLite through sql.js (WASM, no native code),
+  read-only and in memory.
+  - It applies the committed frames of the `-wal` file itself, because agents keep recent
+    rows there.
+  - A committed fixture (`fixtures/logs/sqlite/wal.db` and `.db-wal`) proves the WAL rows are
+    read and that neither file is changed.
+- **`copilotCliAdapter`** reads `~/.copilot/session-state/<id>/events.jsonl`:
+  - `apply_patch` calls, which use the same patch format as Codex (the parser is shared);
+  - an edit counts only when its completion says `success: true`;
+  - the cwd comes from `session.start` and `session.context_changed`.
+- **`opencodeAdapter`** reads `opencode.db`:
+  - **Tool parts.** `write` and `edit`, using the edit's unified diff with context.
+  - **Newer layout.** Stores with the newer layout (`session_v2`) are found but read as
+    **session detection only**, with a warning.
+- **`cursorAdapter`** reads `~/.cursor/ai-tracking/ai-code-tracking.db`. Cursor stores one hash
+  per line it wrote.
+  - **The recipe.** I worked it out from the Cursor agent CLI's own code:
+    `murmur3_32(relpath + ":+" + normalise(line))`, with Cursor's line normaliser.
+  - **Ported and verified.** The recipe is ported to `src/logs/cursor-hash.ts` and verified
+    on every agent line of the captured file.
+  - **Matching.** naur hashes current lines the same way to match them (`lineHashes` on
+    `WriteEvent`, `hashedLines` on `SessionEvent`).
+- **`capability: 'lines' | 'sessions-only'`** on every adapter, for `doctor` (Phase 6).
+- **`packages/attribution/FORMATS.md`:** every tool's location, record shapes, version checked
+  and limits.
+- **Anonymisers:**
+  - **Shared rules.** `fixtures/logs/scrub.ts` holds the rules, with per-agent allow-lists.
+    The Phase 4 fixtures come out byte-identical.
+  - **SQLite stores.** `anonymise-sqlite.ts` copies only the tables and rows an adapter reads,
+    scrubbed column by column.
+  - **Checks.** Every committed fixture was checked for user names, paths and emails.
+- **`FINGERPRINT_ALGORITHM_VERSION` is 3**, so session-event caches are rebuilt.
+
+### Acceptance criteria
+
+| Criterion | Status |
+|---|---|
+| Each adapter has a real captured fixture and at least 95% accuracy on it | **Passed for Copilot CLI (54/54), OpenCode (59/59) and Cursor (71/71): 100% each.** `tests/session-logs-phase5.test.ts` builds one repository per tool from its capture and scores every non-blank line against hand labels (`expected-labels.json`). Each scenario: the agent's work committed without a trailer, with a line a person changed before committing; a later human commit editing an agent line (for Cursor, also adding a function that reuses one of the agent's lines); an uncommitted human edit. Without the logs each scores below 95% (tested). **Gemini CLI: not met. There is no capture, so there is no adapter** (see below). |
+| A tool that does not store enough to attribute lines ships as "session detection only", and doctor says so | **Partly done:** every adapter reports a `capability`, which doctor shows in Phase 6. All three captured tools store enough for line attribution. OpenCode's newer store layout is session detection only until it is captured (tested). |
+
+### Gemini CLI (blocked)
+
+Gemini CLI 0.71.1 was installed, but signing in with a Google account failed: "This client is
+no longer supported for Gemini Code Assist for individuals", pointing to Antigravity. You chose
+to skip it rather than use an API key. The criterion says not to ship an adapter without a real
+capture, so there is no Gemini CLI adapter, and `adaptersFor` returns nothing for `gemini-cli`.
+
+**Proposed owner:** pick up when a Gemini API key is available (about an hour's work, following
+the same pattern).
+
+Google Antigravity, which you already use, keeps its data in `~/.gemini/antigravity/` as
+protobuf files. It is not among the tools the spec lists, so supporting it would be a new
+decision.
+
+### Review (subagent) and fixes
+
+The review found 13 issues. All are fixed or recorded. The tests are in
+`src/logs/phase5-review.test.ts` and `src/logs/sqlite.test.ts`, plus the acceptance tests.
+
+| # | Finding | Fix |
+|---|---|---|
+| 1 | A WAL commit that shrinks the database (VACUUM) made reading fail silently, dropping every WAL row | Pages past each commit's size are dropped. A real shrink fixture now gives the same rows as SQLite itself. |
+| 2 | WAL checksums were not checked; a torn frame or a WAL restart between the two reads could mix generations | Cumulative checksums are checked (both byte orders), and so is the page size. The WAL is read before and after the main file, with a retry if it was restarted. Covered by tests for a bad checksum, stale salts, a torn tail and 64 KiB pages. |
+| 3 | The session-events cache ignored the `-wal` file, so new rows in a running store were missed | The cache key includes the `-wal` size and mtime (cache schema 2) |
+| 4 | Cursor matched short and duplicated lines by hash alone, so a person's later copy of `let total = 0;` was taken for the agent's | Short lines use the same-commit fill. A duplicated line needs a matching neighbour. A new fixture case covers it. |
+| 5 | Cursor hashes were computed with git's path spelling, not Cursor's | Hashed with the path as Cursor recorded it, plus its suffixes (the subfolder-root case). Which root Cursor uses is unverified (recorded). |
+| 6 | An OpenCode edit without a recorded diff counted every line of `newString` | Only lines not in `oldString` count |
+| 7 | Edit tools other than the captured ones were skipped silently | Tools whose names look like file writes are reported once per log as not read (Copilot, OpenCode) |
+| 8 | "Session detection only" was not visible on the adapter; a store with both OpenCode layouts ignored the newer one silently | `capabilityOf(file)` gives a per-store capability; a warning when both layouts are present |
+| 9 | Cursor read every row of its shared database, for every project | Rows are filtered to the repository in SQL (both separators, any ASCII case) |
+| 10 | Weak WAL tests | Replaced with exact-row tests generated by real SQLite (`make_wal_fixtures.py`) |
+| 11 | Copilot found a session only from its first 20 records | Every `session.context_changed` is read |
+| 12 | **Privacy:** opaque reasoning blobs and one tool-call ID passed the Copilot fixture scrub | Dropped whole, and the ID rewritten. The other fixtures are still byte-identical. |
+| 13 | Lint false positives; an empty Copilot session ID | `biome-ignore` with reasons; the session folder name is used as a fallback |
+
+### Deferred
+
+- **Gemini CLI adapter:** blocked on an API key (see above).
+- **OpenCode's newer store layout** (`session_v2`): session detection only until a capture
+  from the build that writes it.
+- **Other edit tools:** Copilot CLI tools other than `apply_patch`, and OpenCode tools other
+  than `write`/`edit`. They are reported as not read; capture them with another model
+  or build.
+- **Wiring into commands:** `collectSessionEvents` still runs from no command, so the
+  config's agents, sources and tolerance take effect in Phase 6 (`status`, `doctor`).
+  `doctor` will show each adapter's capability then.
+- **Cursor's hash root:** whether Cursor hashes relative to the git root or the workspace
+  folder is unverified; naur tries the path's suffixes.
+
+### Risks and things to watch
+
+- **Copied blocks:** Cursor's line hashes carry no neighbours. A person's copy of a whole
+  block of agent code in the same file, made after the session, cannot be told apart from the
+  agent's. Single copied lines are handled.
+- **Format churn:** every tool here changed its storage within months (Codex twice; OpenCode
+  has two layouts in the wild). The fixtures pin today's formats; `FORMATS.md` lists what to
+  recapture.
+- **Installed tools to remove:** `E:
+auragent-tools` (the CLIs, Cursor's package, OpenCode's
+  scratch data) and `E:
+aurcaptures` can be deleted. The Copilot and Cursor sign-ins stay
+  in their tools' own settings until you sign out.
+- **One capture per tool:** each capture is a single session from one model; another model can
+  use different tools (finding 7).
+
 ## Phase 4: Agent logs: Claude Code and Codex (30 November 2026)
 
 ### Built

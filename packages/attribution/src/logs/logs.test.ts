@@ -299,10 +299,10 @@ describe('collecting events', () => {
 
 describe('adapters from config', () => {
   it('builds the configured adapters that exist, once each, in config order', () => {
-    expect(adaptersFor(['codex', 'cursor', 'claude-code', 'codex']).map((a) => a.id)).toEqual([
-      'codex',
-      'claude-code',
-    ]);
+    expect(
+      adaptersFor(['codex', 'gemini-cli', 'cursor', 'claude-code', 'codex']).map((a) => a.id),
+    ).toEqual(['codex', 'cursor', 'claude-code']);
+    expect(adaptersFor(['copilot', 'opencode']).map((a) => a.id)).toEqual(['copilot', 'opencode']);
     expect(adaptersFor([])).toEqual([]);
   });
 });

@@ -84,6 +84,11 @@ export interface WriteEvent {
    * indexes of the lines the agent introduced. Without it, addedLines are their own context.
    */
   context?: { lines: string[]; added: number[]; complete: boolean };
+  /**
+   * naur extension: for tools that store hashes of the lines they wrote instead of the text
+   * (Cursor's ai-code-tracking), the hashes and the scheme that makes them.
+   */
+  lineHashes?: { scheme: 'cursor-murmur3'; hashes: string[] };
 }
 
 /** naur extension: a problem in a log that was skipped (a malformed or truncated line). */
@@ -205,11 +210,26 @@ export interface LanguagePlugin {
 
 export interface AgentAdapter {
   id: AgentId;
+  /**
+   * naur extension: "lines" when the tool's logs show which lines it wrote; "sessions-only"
+   * when they only show that sessions happened (doctor says so, spec section 22, Phase 5).
+   */
+  capability?: 'lines' | 'sessions-only';
   /** Log files for this repository. */
   locate(repoRoot: string): Promise<string[]>;
   /**
    * Write events of one log file. naur extension: lines that cannot be read are skipped and
    * reported through `onWarning`; a log never makes parsing fail.
    */
-  parse(file: string, onWarning?: (warning: LogWarning) => void): AsyncIterable<WriteEvent>;
+  parse(
+    file: string,
+    onWarning?: (warning: LogWarning) => void,
+    /** naur extension: the repository being attributed, so a shared store can be filtered. */
+    scope?: { repoRoot: string },
+  ): AsyncIterable<WriteEvent>;
+  /**
+   * naur extension: the capability of one located log or store, when it differs from the
+   * adapter's (an OpenCode store in a layout naur cannot read yet is "sessions-only").
+   */
+  capabilityOf?(file: string): Promise<'lines' | 'sessions-only'>;
 }

@@ -266,6 +266,7 @@ export function claudeCodeAdapter(options: ClaudeCodeAdapterOptions = {}): Agent
     options.configDir ?? process.env.CLAUDE_CONFIG_DIR ?? join(homedir(), '.claude');
   return {
     id: 'claude-code',
+    capability: 'lines',
     async locate(repoRoot) {
       // Folder names encode the session's cwd. Candidates are the repository's own folder, its
       // parents' and its subfolders' (agents are often started one level up); the cwd recorded

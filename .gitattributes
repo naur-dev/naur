@@ -10,3 +10,5 @@ fixtures/regions/** -text
 # Captured agent logs and the files they edited: byte-exact (Phase 4)
 fixtures/logs/*/repo/** -text
 fixtures/logs/**/*.jsonl -text
+fixtures/logs/**/*.db binary
+fixtures/logs/**/*.db-wal binary
