@@ -1,5 +1,6 @@
 // Line attribution for a whole repository, with the blob-keyed cache (spec sections 6.3–6.5).
 import { readFile, stat } from 'node:fs/promises';
+import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
 import { type AttributionSource, type LineLabel, sha1, splitLines } from '@naur/core';
 import {
@@ -54,9 +55,30 @@ export interface AttributeOptions {
   toleranceMinutes?: number;
 }
 
+/** How many git blame processes run at once: one per CPU core, between 4 and 16. */
+const BLAME_CONCURRENCY = Math.min(16, Math.max(4, availableParallelism()));
+
+/** Runs `task` for every item, at most `limit` at a time. */
+export async function forEachLimit<T>(
+  items: readonly T[],
+  limit: number,
+  task: (item: T) => Promise<void>,
+): Promise<void> {
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const item = items[next++] as T;
+      await task(item);
+    }
+  };
+  await Promise.all(Array.from({ length: Math.min(limit, items.length) }, worker));
+}
+
 export interface AttributeResult {
   /** Line labels per file, sorted by path; one label per line. */
   files: Map<string, LineLabel[]>;
+  /** Each line's blame commit and commit time (0 for uncommitted), per file. */
+  origins: Map<string, LineOrigin[]>;
   /** How many files came from the cache and how many were blamed or read. */
   stats: { cached: number; computed: number };
 }
@@ -171,7 +193,8 @@ export async function attributeFiles(options: AttributeOptions): Promise<Attribu
   const stale = present.filter((f) => !isFresh(f));
   const blamed = new Map<string, BlameLine[]>();
   const untracked = new Map<string, number>();
-  for (const file of stale) {
+  // Blame several files at once: each git blame is its own process (spec section 21.2 budgets).
+  await forEachLimit(stale, BLAME_CONCURRENCY, async (file) => {
     const renamedFrom = status.renames.get(file);
     if (tracked(file)) {
       blamed.set(file, await blameFile(git, file));
@@ -180,7 +203,7 @@ export async function attributeFiles(options: AttributeOptions): Promise<Attribu
     } else {
       untracked.set(file, lineCount(await readFile(join(git.root, file), 'utf8')));
     }
-  }
+  });
 
   const commitShas = new Set<string>();
   for (const lines of blamed.values()) {
@@ -276,8 +299,10 @@ export async function attributeFiles(options: AttributeOptions): Promise<Attribu
     }
     result.set(file, applyMarks(file, labels, marks));
   }
+  const origins = new Map(present.map((file) => [file, cache.files.get(file)?.origins ?? []]));
   return {
     files: result,
+    origins,
     stats: { cached: present.length - stale.length, computed: stale.length },
   };
 }

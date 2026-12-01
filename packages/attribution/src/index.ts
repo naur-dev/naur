@@ -4,6 +4,7 @@ export {
   type AttributeResult,
   attributeFiles,
   eventLookup,
+  forEachLimit,
 } from './attribute.ts';
 export {
   ATTRIBUTION_CACHE_FILE,

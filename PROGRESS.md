@@ -2,6 +2,185 @@
 
 One entry per build phase (spec section 22, Appendix B). Newest first.
 
+## Phase 6: Risk, coverage, status and doctor (1 December 2026)
+
+### Built
+
+- **Formulas in `@naur/core`** (pure, no I/O):
+  - `risk.ts`: `riskWeight` = log2(1+loc)·(1+a·churn)·(1+b·fanIn)·(1+c·testGap), with the
+    weights from `[risk]`.
+    - `churnNorms` divides by the nearest-rank 95th percentile and caps at 1. When the 95th
+      percentile is 0 (fewer than 5% of regions changed), a changed region gets the cap.
+    - `fanInNorms` is log2(1+n) over the repository maximum.
+  - `retrievability.ts`: the FSRS power curve R = (1 + 19/81·t/S)^-0.5, so R(S, S) = 0.9.
+  - `coverage.ts`:
+    - coverage and human baseline (null, never 0, when there is nothing to measure);
+    - agent share and high-confidence share;
+    - hotspots ranked by w·share·(1−R), with ties broken by code-unit order (not the
+      locale);
+    - breakdowns by file and by directory.
+  - `store.ts`: zod schemas for the `cards`, `reviews`, `sessions` and `coverage` JSONL
+    records.
+    - Every record has `schemaVersion`; times must be ISO 8601 with a zone.
+    - Migrations run step by step, and a record from a newer naur is refused (exit 2).
+    - Unreadable lines are reported, never fatal.
+    - Keys are written in sorted order.
+  - `stringifyConfig`, which round-trips through `parseConfig`.
+  - `RegionExtractor.analyse`: regions and another query's captures from one parse, with
+    compiled queries cached.
+- **Measuring a repository** (`packages/cli/src/measure/`):
+  - **Scanning.** Vendored and built folders are excluded at any depth: `node_modules`,
+    `dist`, `build`, `target`, `vendor` and `*.min.js` (section 7.1). This applies on top of
+    `[scan].ignore`. Generated files (`@generated` or `DO NOT EDIT` in the first 10 lines)
+    have no regions. Test files are excluded from the measured regions, but their calls count
+    for the test gap.
+  - **Regions and calls** for all seven languages, cached in `.naur/cache/regions.json`. The
+    cache is keyed by content hash and by a fingerprint of the naur version, the queries and
+    `min_region_loc`.
+  - **Attribution** with every `[attribution]` setting wired in.
+  - **Churn.** One `git log --first-parent -p -U0 --since=<90 days>` call, with fixed `a/` and
+    `b/` prefixes, so `diff.noprefix` and `diff.mnemonicPrefix` cannot break parsing.
+    - Each hunk is carried forward through later commits and uncommitted changes to today's
+      line numbers.
+    - Renames are followed.
+    - A pure deletion counts only for the region it lies inside.
+    - The parsed history is cached per HEAD in `.naur/cache/churn.json`.
+  - **Fan-in and test gap**, simple version (see Deviations).
+  - **Retrievability** from `cards.jsonl`, or from the authoring prior (section 9.2):
+    - It applies to a human region where the `git config user.email` user authored at least
+      half the non-blank lines.
+    - The card starts at the latest git **author** time (kept by rebases), with
+      `author_prior_stability_days`.
+    - Uncommitted lines count as the user's, written now.
+  - **Speed.** Parsing (in-process) and git blame (child processes, one per core, between 4
+    and 16 at once) run in parallel. `.naur/cache/.gitignore` (`*`) keeps the caches out of
+    commits even before `naur init`. `naur status --verbose` prints each step's time.
+- **The git runner uses `node:child_process`** instead of execa. This saves about 250 ms of
+  start-up on every command, and execa is no longer a dependency.
+- **Personal stores** (`packages/cli/src/stores.ts`) live in `<data-dir>/naur/<repo-id>/*.jsonl`.
+  A migrated file is backed up as `<file>.v<n>.bak` before it is rewritten.
+- **Commands:**
+  - `naur status`:
+    - text as in section 15.1, and `--json`;
+    - `--min` exits 3 when coverage is below it, and says on stderr when there was no
+      agent-written code to check;
+    - `--path` is resolved through symlinks, short names and letter case; risk is still
+      normalised over the whole repository;
+    - exit 5 when there is nothing to measure, exit 4 outside a repository;
+    - a coverage snapshot at most once an hour, never for `--path` views;
+    - streak in local days, which stays alive until a whole day passes without a session;
+    - weekly change against the latest snapshot at least 7 days old;
+    - `NAUR_NOW` fixes the time.
+  - `naur init`:
+    - detects languages, test commands and agent logs;
+    - writes `.naur/config.toml` and adds `.naur/cache/` to `.gitignore`, after
+      confirmation;
+    - the question goes to stderr;
+    - `--yes` skips the question; with no terminal and no `--yes` it exits 2 and writes
+      nothing;
+    - an existing config is kept;
+    - if git already ignores the folder through any rule (`git check-ignore`), `.gitignore` is
+      left alone.
+  - `naur doctor`:
+    - shows the repository, config state, whether the cache is ignored, and the data folder;
+    - shows each attribution source: session logs per agent, with their count and capability
+      (lines or sessions only);
+    - shows agent lines per evidence source and the high-confidence share;
+    - shows test command health: detected, and whether the program can be started (PATH and
+      PATHEXT). Tests are never run;
+    - lists problems;
+    - `--fix` only adds the `.gitignore` entry; an invalid config exits 2 after the report.
+  - `naur config get [key]` and `naur config set <key> <value>`:
+    - dotted keys, own keys only;
+    - values as JSON or a comma list;
+    - `set` validates the whole file before writing `.naur/config.toml`.
+- **Packaging.** The CLI depends on all seven language packages. The e2e test packs them and
+  runs the installed `naur status --json` on a Python repository.
+
+### Acceptance criteria
+
+| Criterion | Proven by |
+|---|---|
+| Formula unit tests with hand-calculated values, including both worked examples in section 8 | `packages/core/src/scoring.test.ts` covers: 16.876289 → "16.9" and 2.584963 → "2.6"; p95 normalisation, including p95 = 0; fan-in; R(S, S) = 0.9; coverage 11/18; baseline 0.6; hotspots and breakdowns. `phase6.test.ts` checks real weights by hand (11.632333 and 9). |
+| Same input gives byte-identical `--json` | `phase6.test.ts` "gives byte-identical --json…": cold, warm, and cold again after deleting `.naur/cache`, all with `NAUR_NOW`. The performance test compares cold and warm on 59,250 lines. |
+| `naur status` on 50,000 lines: under 10 s cold, under 2 s warm | `tests/status-performance.test.ts`, timed on the Linux CI runner (the standard runner in section 21.2). It runs the real CLI as its own process on 59,250 lines in 250 files with 153 commits in the churn window. **Not yet seen passing on Linux; the first CI run is the proof.** On the maintainer's Windows machine (`NAUR_PERF=1`), warm is 1.8 s but cold is 14.6 s. A single git process costs about 130 ms to start there, and git blame takes 12.9 s of the cold run. |
+
+### Deviations, and why
+
+- **Fan-in and test gap match calls by name**, because the call graph arrives in Phase 8 (the
+  phase asks for a temporary simple version).
+  - Fan-in is the number of distinct calling regions (or a file's top-level code) outside test
+    files that call the region's name. A constructor is called by its class name.
+  - Test gap is 0 if a test file calls the name. It is 0.5 if a test file has the same stem as
+    the region's file (`invoice.ts` and `invoice.test.ts`, `test_invoice.py`,
+    `InvoiceTest.java`). Otherwise it is 1.
+  - Common names (`get`, `run`) therefore over-count.
+- **Churn counts first-parent commits.** A merged branch counts as one change, its merge diff.
+  This keeps the line mapping exact, and dividing by the 95th percentile cancels the scale.
+- **The human baseline weighs regions by w·(1−share)**, the human counterpart of w·share. For
+  purely human regions, applying the coverage formula literally would give 0/0.
+- **Authoring-prior cards stay in memory**, so `naur status` never writes `cards.jsonl`.
+  Phase 9 decides whether the scheduler stores them.
+- **`naur init --agents-snippet` is deferred to Phase 12**, which builds the snippet. Until
+  then, commander rejects the flag (exit 2).
+- **Status tells the user to run `naur drill`**, as section 15.1 shows. That command arrives in
+  Phase 9.
+
+### Review (subagent) and fixes
+
+The review found 22 issues. They are fixed and tested unless the table says otherwise.
+
+| # | Finding | Fix |
+|---|---|---|
+| 1 | Churn was dropped whenever p95 = 0 (most repositories) | A changed region gets the cap, 1. Test in scoring.test.ts. |
+| 2 | `--path` failed when the working folder's spelling differs from git's top level (macOS /private, Windows short names, links) | Both sides go through `canonicalPath` |
+| 3 | Generated and vendored code was not excluded (section 7.1) | `VENDORED_GLOBS` and `isGenerated` |
+| 4 | Performance timed in-process, with three commits | Now times the CLI process, with 153 commits. See Acceptance criteria for the Linux caveat. |
+| 5 | `diff.mnemonicPrefix` and `diff.noprefix` broke churn parsing | `--src-prefix=a/ --dst-prefix=b/`. Tested with both settings on. |
+| 6 | A store from a newer naur exited 1 | `StoreVersionError` now exits 2 |
+| 7 | `doctor --fix` writes `.gitignore`, which section 13.5 does not allow | Kept: the owner decided `--fix` may add the line (1 December 2026, see Risks) |
+| 8 | The regions cache was not tied to naur or query versions | Fingerprint of version, queries, `min_region_loc` and the name rules |
+| 9 | An invalid `lastReview` gave NaN coverage | ISO 8601 times in every store schema |
+| 10 | The prior used committer time | Uses git author time |
+| 11 | The init question went to stdout, which breaks `--json` | Now on stderr |
+| 12 | Caches showed as untracked files before init | `.naur/cache/.gitignore` with `*` |
+| 13 | Only five literal `.gitignore` lines were recognised | `git check-ignore -q .naur/cache` (any rule, but not naur's own nested file) |
+| 14 | `--path` was case-sensitive on case-insensitive file systems | The on-disk case, through `canonicalPath` |
+| 15 | Locale-sensitive hotspot ties | Code-unit order. The streak uses the local time zone on purpose (days as the user lives them). |
+| 16 | The second worked example has fan-in ≈ 0, which `fanInNorms` gives only approximately | Recorded; the spec states it with "≈" |
+| 17 | Public functions without tests | `phase6-units.test.ts` adds tests for the store backup path, `canRun`, `authoringTime`, caches, config keys and more |
+| 18 | `config get constructor` printed "undefined" | Own keys only |
+| 19 | The regions cache rewrote itself on every run when a file was unreadable | Rewritten only when an entry changes or goes away |
+| 20 | `--min` passed silently with no agent-written code | Still exits 0, with a note on stderr |
+| 21 | `--repo` at a missing path exits 2, not 4 | Kept: `naur mark` does the same, and a mistyped path is a usage error |
+| 22 | The FSRS curve may change in Phase 9 | Recorded under Risks |
+
+### Deferred
+
+- `--agents-snippet` (Phase 12).
+- Fan-in from the call graph, and direct-test detection (Phase 8).
+- Storing prior cards, and ts-fsrs scheduling (Phase 9).
+- Team coverage (Phase 11).
+
+### Risks and things to watch
+
+- **Spec conflict, decided by the owner (1 December 2026).** Section 14 lists
+  `naur doctor --fix`, but section 13.5 and CLAUDE.md rule 1 allow `.gitignore` writes only
+  during init. Decision: keep `--fix` as it is. It writes only the cache line, and only when
+  the user passes the flag, which counts as their confirmation. Section 13.5 and rule 1 should
+  name `doctor --fix` as a second allowed writer when the spec is next revised (Phase 16
+  security review).
+- **The cold-run budget depends on git blame speed.** It is unproven on Linux until CI runs,
+  and it fails on Windows (14.6 s). If Linux also misses it, the next step is to blame only
+  files whose blob changed since a shared cache (for example `naur prepare`), or to reuse
+  blame across clones.
+- **Phase 9 will replace the forgetting curve.** The curve here is FSRS-4.5 (decay −0.5).
+  Current ts-fsrs uses FSRS-6, with a trainable decay of about 0.15. When Phase 9 switches,
+  every R and all coverage.jsonl history shift. Check this then, and consider recording the
+  curve in each snapshot.
+- **Streaks use the local time zone**, so the same stores can give a different `streakDays`
+  on machines in other time zones. This is deliberate.
+
 ## Phase 5: Agent logs: Cursor, Gemini CLI, OpenCode, Copilot CLI (30 November 2026)
 
 ### Built

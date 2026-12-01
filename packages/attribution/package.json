@@ -34,7 +34,6 @@
   },
   "dependencies": {
     "@naur/core": "workspace:*",
-    "execa": "10.2.1",
     "smol-toml": "1.9.1",
     "sql.js": "1.17.0",
     "zod": "4.6.7"

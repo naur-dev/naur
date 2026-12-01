@@ -1,6 +1,8 @@
 // The only place naur starts git. Every command is local and read-only: naur never
 // fetches, and GIT_OPTIONAL_LOCKS=0 stops `git status` from refreshing the index.
-import { execa } from 'execa';
+// node:child_process rather than a wrapper library: it loads instantly, which matters for the
+// start-up of every naur command.
+import { spawn } from 'node:child_process';
 
 export interface GitRunOptions {
   /** Written to git's stdin (for --stdin and --stdin-paths). */
@@ -77,28 +79,60 @@ export class BlameIgnoreRevsError extends Error {
   }
 }
 
+/** Runs a program without a shell; resolves with its exit code, stdout and stderr (UTF-8). */
+function runProcess(
+  program: string,
+  args: readonly string[],
+  input: string,
+  env: NodeJS.ProcessEnv,
+): Promise<{ exitCode: number; stdout: string; stderr: string }> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(program, args, { env, stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true });
+    const out: Buffer[] = [];
+    const err: Buffer[] = [];
+    child.stdout.on('data', (chunk: Buffer) => out.push(chunk));
+    child.stderr.on('data', (chunk: Buffer) => err.push(chunk));
+    child.on('error', reject);
+    child.on('close', (code) =>
+      resolve({
+        exitCode: code ?? -1,
+        stdout: Buffer.concat(out).toString('utf8'),
+        stderr: Buffer.concat(err).toString('utf8'),
+      }),
+    );
+    // git may exit before reading all of stdin (for example on a bad argument).
+    child.stdin.on('error', () => {});
+    child.stdin.end(input);
+  });
+}
+
 /**
- * A GitRunner that runs the git binary with execa. `root` must be the repository's top level,
- * because git prints status paths relative to it; use openRepository for any folder inside.
+ * A GitRunner that runs the git binary. `root` must be the repository's top level, because
+ * git prints status paths relative to it; use openRepository for any folder inside.
  */
 export function createGitRunner(root: string): GitRunner {
   const config = GIT_CONFIG_OVERRIDES.flatMap((setting) => ['-c', setting]);
+  const env = { ...process.env, LC_ALL: 'C', GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0' };
   return {
     root,
     async run(args, options = {}) {
-      const result = await execa('git', ['-C', root, ...config, ...args], {
-        input: options.input ?? '',
-        reject: false,
-        stripFinalNewline: false,
-        maxBuffer: 1024 * 1024 * 1024,
-        env: { LC_ALL: 'C', GIT_OPTIONAL_LOCKS: '0', GIT_TERMINAL_PROMPT: '0' },
-      });
-      if ((result as { code?: string }).code === 'ENOENT') throw new GitNotFoundError();
-      const exitCode = result.exitCode ?? -1;
-      if (exitCode === 0 || options.allowExitCodes?.includes(exitCode)) {
-        return { stdout: String(result.stdout), exitCode };
+      let result: { exitCode: number; stdout: string; stderr: string };
+      try {
+        result = await runProcess(
+          'git',
+          ['-C', root, ...config, ...args],
+          options.input ?? '',
+          env,
+        );
+      } catch (error) {
+        if ((error as NodeJS.ErrnoException).code === 'ENOENT') throw new GitNotFoundError();
+        throw error;
       }
-      const stderr = String(result.stderr);
+      const { exitCode } = result;
+      if (exitCode === 0 || options.allowExitCodes?.includes(exitCode)) {
+        return { stdout: result.stdout, exitCode };
+      }
+      const stderr = result.stderr;
       if (/not a git repository|cannot change to/i.test(stderr)) {
         throw new NotAGitRepositoryError(root);
       }

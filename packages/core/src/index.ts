@@ -9,6 +9,7 @@ export {
   DEFAULT_CONFIG,
   type NaurConfig,
   parseConfig,
+  stringifyConfig,
 } from './config.ts';
 export { globToRegExp, matchesAnyGlob, toPosixPath } from './glob.ts';
 export { sha1, sha256 } from './hash.ts';
@@ -45,3 +46,41 @@ export type * from './types.ts';
 
 /** npm name of this package. */
 export const packageName = '@naur/core';
+export {
+  baselineOf,
+  breakdown,
+  type CoverageRegion,
+  type CoverageSummary,
+  coverageOf,
+  coverageSummary,
+  directoryOf,
+  type Hotspot,
+  hotspots,
+} from './coverage.ts';
+export { DESIRED_RETENTION_AT_STABILITY, daysBetween, retrievability } from './retrievability.ts';
+export {
+  churnNorms,
+  DEFAULT_RISK_WEIGHTS,
+  fanInNorms,
+  percentile,
+  type RiskWeights,
+  riskWeight,
+} from './risk.ts';
+export {
+  type Card,
+  CardSchema,
+  type CoverageSnapshot,
+  CoverageSnapshotSchema,
+  MIGRATIONS,
+  type Migration,
+  type ParsedStore,
+  parseStore,
+  type ReviewRecord,
+  ReviewSchema,
+  type SessionRecord,
+  SessionSchema,
+  STORES,
+  type StoreName,
+  StoreVersionError,
+  serialiseRecord,
+} from './store.ts';

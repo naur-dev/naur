@@ -12,6 +12,27 @@
     },
     {
       "path": "../attribution"
+    },
+    {
+      "path": "../lang-csharp"
+    },
+    {
+      "path": "../lang-go"
+    },
+    {
+      "path": "../lang-java"
+    },
+    {
+      "path": "../lang-js"
+    },
+    {
+      "path": "../lang-python"
+    },
+    {
+      "path": "../lang-rust"
+    },
+    {
+      "path": "../lang-ts"
     }
   ]
 }
