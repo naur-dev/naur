@@ -138,7 +138,7 @@ The review found 22 issues. They are fixed and tested unless the table says othe
 | 4 | Performance timed in-process, with three commits | Now times the CLI process, with 153 commits. See Acceptance criteria for the Linux caveat. |
 | 5 | `diff.mnemonicPrefix` and `diff.noprefix` broke churn parsing | `--src-prefix=a/ --dst-prefix=b/`. Tested with both settings on. |
 | 6 | A store from a newer naur exited 1 | `StoreVersionError` now exits 2 |
-| 7 | `doctor --fix` writes `.gitignore`, which section 13.5 does not allow | **Open: a spec conflict for the owner** (see Risks) |
+| 7 | `doctor --fix` writes `.gitignore`, which section 13.5 does not allow | Kept: the owner decided `--fix` may add the line (1 December 2026, see Risks) |
 | 8 | The regions cache was not tied to naur or query versions | Fingerprint of version, queries, `min_region_loc` and the name rules |
 | 9 | An invalid `lastReview` gave NaN coverage | ISO 8601 times in every store schema |
 | 10 | The prior used committer time | Uses git author time |
@@ -164,10 +164,12 @@ The review found 22 issues. They are fixed and tested unless the table says othe
 
 ### Risks and things to watch
 
-- **Spec conflict, for the owner to decide.** Section 14 lists `naur doctor --fix`, but
-  section 13.5 and CLAUDE.md rule 1 allow `.gitignore` writes only during init. `--fix`
-  writes only the cache line, and only when asked. If that is not wanted, `--fix` can print
-  the `naur init` step instead.
+- **Spec conflict, decided by the owner (1 December 2026).** Section 14 lists
+  `naur doctor --fix`, but section 13.5 and CLAUDE.md rule 1 allow `.gitignore` writes only
+  during init. Decision: keep `--fix` as it is. It writes only the cache line, and only when
+  the user passes the flag, which counts as their confirmation. Section 13.5 and rule 1 should
+  name `doctor --fix` as a second allowed writer when the spec is next revised (Phase 16
+  security review).
 - **The cold-run budget depends on git blame speed.** It is unproven on Linux until CI runs,
   and it fails on Windows (14.6 s). If Linux also misses it, the next step is to blame only
   files whose blob changed since a shared cache (for example `naur prepare`), or to reuse
