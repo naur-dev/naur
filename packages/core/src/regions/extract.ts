@@ -166,26 +166,31 @@ export class RegionExtractor {
     return extractor;
   }
 
-  /** Regions of one file. `file` is repo-relative; its extension picks the grammar. */
-  extract(file: string, source: string, options: ExtractOptions = {}): Region[] {
+  /** Compiled extra queries (for example `callQuery`), per grammar and query text. */
+  private readonly queries = new Map<string, Query>();
+
+  private loadedFor(file: string): { parser: Parser; query: Query; grammar: string } {
     const grammar = this.plugin.grammarFor(file);
     const loaded = this.parsers.get(grammar);
     if (!loaded) throw new GrammarNotLoadedError(grammar, file, [...this.parsers.keys()]);
-    const tree = loaded.parser.parse(source);
-    if (!tree) throw new ParseFailedError(file);
-    try {
-      return extractRegionsFromTree({
-        file,
-        lang: this.plugin.id,
-        source,
-        tree,
-        query: loaded.query,
-        syntax: this.plugin.syntax,
-        ...(options.minRegionLoc === undefined ? {} : { minRegionLoc: options.minRegionLoc }),
-      });
-    } finally {
-      tree.delete();
+    return { ...loaded, grammar };
+  }
+
+  private queryFor(grammar: string, parser: Parser, file: string, querySource: string): Query {
+    const key = `${grammar}\0${querySource}`;
+    let query = this.queries.get(key);
+    if (!query) {
+      const language = parser.language;
+      if (!language) throw new GrammarNotLoadedError(grammar, file, []);
+      query = new Query(language, querySource);
+      this.queries.set(key, query);
     }
+    return query;
+  }
+
+  /** Regions of one file. `file` is repo-relative; its extension picks the grammar. */
+  extract(file: string, source: string, options: ExtractOptions = {}): Region[] {
+    return this.analyse(file, source, undefined, options).regions;
   }
 
   /**
@@ -193,22 +198,48 @@ export class RegionExtractor {
    * captures in document order. Used by the call graph (spec section 10.3).
    */
   captures(file: string, source: string, querySource: string): QueryCaptureInfo[] {
-    const grammar = this.plugin.grammarFor(file);
-    const loaded = this.parsers.get(grammar);
-    if (!loaded) throw new GrammarNotLoadedError(grammar, file, [...this.parsers.keys()]);
-    const language = loaded.parser.language;
-    if (!language) throw new GrammarNotLoadedError(grammar, file, []);
+    return this.analyse(file, source, querySource, {}, false).captures;
+  }
+
+  /**
+   * Regions and the captures of another query, from one parse of the file. Compiled queries
+   * are kept, so analysing many files compiles each query once.
+   */
+  analyse(
+    file: string,
+    source: string,
+    querySource: string | undefined,
+    options: ExtractOptions = {},
+    withRegions = true,
+  ): { regions: Region[]; captures: QueryCaptureInfo[] } {
+    const loaded = this.loadedFor(file);
+    const extra =
+      querySource === undefined
+        ? undefined
+        : this.queryFor(loaded.grammar, loaded.parser, file, querySource);
     const tree = loaded.parser.parse(source);
     if (!tree) throw new ParseFailedError(file);
-    const query = new Query(language, querySource);
     try {
-      return query.captures(tree.rootNode).map((c) => ({
-        name: c.name,
-        text: c.node.text,
-        line: c.node.startPosition.row + 1,
-      }));
+      const regions = withRegions
+        ? extractRegionsFromTree({
+            file,
+            lang: this.plugin.id,
+            source,
+            tree,
+            query: loaded.query,
+            syntax: this.plugin.syntax,
+            ...(options.minRegionLoc === undefined ? {} : { minRegionLoc: options.minRegionLoc }),
+          })
+        : [];
+      const captures = extra
+        ? extra.captures(tree.rootNode).map((c) => ({
+            name: c.name,
+            text: c.node.text,
+            line: c.node.startPosition.row + 1,
+          }))
+        : [];
+      return { regions, captures };
     } finally {
-      query.delete();
       tree.delete();
     }
   }

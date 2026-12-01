@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AGENT_IDS, AgentIdSchema, isAgentId } from './agents.ts';
-import { ConfigError, DEFAULT_CONFIG, parseConfig } from './config.ts';
+import { ConfigError, DEFAULT_CONFIG, parseConfig, stringifyConfig } from './config.ts';
 
 describe('agent IDs', () => {
   it('lists every agent from spec section 5.3', () => {
@@ -99,5 +99,15 @@ metric = "self"
     expect(() => parseConfig('[scan')).toThrow(ConfigError);
     expect(() => parseConfig('[scan]\n')).toThrow(/schema_version/);
     expect(() => parseConfig('schema_version = 99\n')).toThrow(/newer version of naur/);
+  });
+});
+
+describe('stringifyConfig', () => {
+  it('writes TOML that parses back to the same settings', () => {
+    const config = parseConfig('schema_version = 1\n[scan]\nlanguages = ["ts", "python"]\n');
+    const text = stringifyConfig(config);
+    expect(text.startsWith('# naur settings')).toBe(true);
+    expect(parseConfig(text)).toEqual(config);
+    expect(parseConfig(stringifyConfig(DEFAULT_CONFIG))).toEqual(DEFAULT_CONFIG);
   });
 });

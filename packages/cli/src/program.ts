@@ -1,6 +1,10 @@
 import { Command } from 'commander';
 import packageJson from '../package.json' with { type: 'json' };
+import { registerConfigCommands } from './commands/config-command.ts';
+import { registerDoctorCommand } from './commands/doctor.ts';
+import { registerInitCommand } from './commands/init.ts';
 import { registerMarkCommands } from './commands/mark.ts';
+import { registerStatusCommand } from './commands/status.ts';
 import { ExitCode } from './exit-codes.ts';
 import { type CliIo, processIo } from './io.ts';
 
@@ -29,7 +33,11 @@ export function createProgram(io: CliIo = processIo()): Command {
     throw error;
   });
 
+  registerInitCommand(program, io);
+  registerStatusCommand(program, io);
   registerMarkCommands(program, io);
+  registerDoctorCommand(program, io);
+  registerConfigCommands(program, io);
 
   return program;
 }

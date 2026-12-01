@@ -1,7 +1,7 @@
 // .naur/config.toml (spec section 12.2). Keys keep their TOML (snake_case) names, so the
 // file and the parsed object read the same. Unknown keys are errors, so typos are caught.
 // Pure: reading the file is done at the edge (the CLI's loadConfig).
-import { parse as parseToml } from 'smol-toml';
+import { parse as parseToml, stringify as stringifyToml } from 'smol-toml';
 import { z } from 'zod';
 import { AgentIdSchema } from './agents.ts';
 
@@ -135,4 +135,9 @@ export function parseConfig(text: string, where = 'config.toml'): NaurConfig {
     throw new ConfigError(`${where} is invalid: ${describeIssues(parsed.error)}`);
   }
   return parsed.data;
+}
+
+/** config.toml text for a configuration; parseConfig(stringifyConfig(c)) gives c back. */
+export function stringifyConfig(config: NaurConfig): string {
+  return `# naur settings for this repository (spec section 12.2). Commit this file.\n${stringifyToml(config)}\n`;
 }
