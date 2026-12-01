@@ -33,7 +33,7 @@
     "@naur/lang-python": "workspace:*",
     "@naur/lang-rust": "workspace:*",
     "@naur/lang-ts": "workspace:*",
-    "@types/node": "22.20.7",
+    "@types/node": "26.6.11",
     "@vitest/coverage-v8": "5.1.2",
     "naur": "workspace:*",
     "tsdown": "0.23.7",
