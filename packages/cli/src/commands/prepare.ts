@@ -5,10 +5,19 @@
 import { readFile } from 'node:fs/promises';
 import { availableParallelism } from 'node:os';
 import { join } from 'node:path';
-import type { LangId, NaurConfig, Region, RegionExtractor, TestCommand } from '@naur/core';
+import { lsFiles } from '@naur/attribution';
+import type {
+  CallGraph,
+  LangId,
+  NaurConfig,
+  Region,
+  RegionExtractor,
+  TestCommand,
+} from '@naur/core';
 import {
   cleanupStaleWorktrees,
   isFresh,
+  type PrepareAssertion,
   type PrepareRegion,
   prepareDrills,
   type RegionOutcome,
@@ -20,9 +29,10 @@ import type { Command } from 'commander';
 import { CliError } from '../errors.ts';
 import { ExitCode } from '../exit-codes.ts';
 import type { CliIo } from '../io.ts';
-import { gitUserEmail, measureRepo } from '../measure/index.ts';
+import { repoCallGraph } from '../measure/callgraph.ts';
+import { gitUserEmail, measureRepo, scanFiles } from '../measure/index.ts';
 import { LANGUAGES } from '../measure/languages.ts';
-import { extractAll } from '../measure/regions.ts';
+import { extractAll, type FileRegions } from '../measure/regions.ts';
 import { readStore } from '../stores.ts';
 import { type Globals, repoContext } from './context.ts';
 
@@ -37,6 +47,35 @@ export const RUNNER_LANGUAGES: Record<TestCommand['runner'], readonly LangId[]> 
   gradle: ['java'],
   dotnet: ['csharp'],
 };
+
+/**
+ * The literal assertions that call each region: a test file's assertion whose call the call
+ * graph resolved to exactly that region (section 10.3), keyed by region ID.
+ */
+export function regionAssertions(
+  scanned: readonly { file: string; lang: LangId; isTest: boolean }[],
+  extracted: ReadonlyMap<string, FileRegions>,
+  graph: Pick<CallGraph, 'calls'>,
+): Map<string, PrepareAssertion[]> {
+  // Resolved calls by file, line and name: one pass over the graph, not one per assertion.
+  const resolved = new Map<string, string>();
+  for (const c of graph.calls) {
+    const key = `${c.file}\0${c.line}\0${c.name}`;
+    if (c.callee && !resolved.has(key)) resolved.set(key, c.callee);
+  }
+  const byRegion = new Map<string, PrepareAssertion[]>();
+  for (const { file, lang, isTest } of scanned) {
+    if (!isTest) continue;
+    for (const a of extracted.get(file)?.assertions ?? []) {
+      const callee = resolved.get(`${file}\0${a.line}\0${a.callee.name}`);
+      if (!callee) continue;
+      const list = byRegion.get(callee) ?? [];
+      list.push({ key: `${file}:${a.line}`, test: a.test, expected: a.expected, lang });
+      byRegion.set(callee, list);
+    }
+  }
+  return byRegion;
+}
 
 /** The text of UTF-8 bytes, or undefined when they are not valid UTF-8. */
 export function decodeUtf8(bytes: Uint8Array): string | undefined {
@@ -140,11 +179,16 @@ export function registerPrepareCommand(program: Command, io: CliIo): void {
         .sort((a, b) => b.debt - a.debt || (a.r.id < b.r.id ? -1 : 1))
         .map(({ r }) => r);
 
-      const files = [...new Set(byDebt.map((r) => r.file))].map((file) => ({
-        file,
-        lang: (byDebt.find((r) => r.file === file) as { lang: LangId }).lang,
-      }));
-      const extracted = await extractAll({ root, files, minRegionLoc: config.scan.min_region_loc });
+      // Every source and test file (from the regions cache), and the call graph, to find the
+      // test assertions that call each region (predict-output decoys, section 10.2).
+      const scanned = scanFiles(await lsFiles(git), config);
+      const extracted = await extractAll({
+        root,
+        files: scanned,
+        minRegionLoc: config.scan.min_region_loc,
+      });
+      const graph = await repoCallGraph(root, scanned, extracted);
+      const assertionsOf = regionAssertions(scanned, extracted, graph);
       const extractors = new Map<LangId, Promise<RegionExtractor>>();
       // A configured command serves the languages of its runner; the others use detection.
       const configured =
@@ -205,6 +249,7 @@ export function registerPrepareCommand(program: Command, io: CliIo): void {
           plugin: LANGUAGES[measured.lang].plugin,
           extractor: await extractor,
           command: await commandFor(measured.lang),
+          assertions: assertionsOf.get(region.id) ?? [],
         });
       }
 

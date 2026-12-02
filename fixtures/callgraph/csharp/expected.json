@@ -1,0 +1,24 @@
+{
+  "description": "Every call site, keyed file:line:name. A value is the called region (qualifiedName@file); \"drop\" means the call must not become an edge (external, or ambiguous). System.Math.Round must not become a call to Money.Round; double.Parse not to Formatter.Parse.",
+  "calls": {
+    "Util.cs:7:ToString": "drop",
+    "Util.cs:12:Parse": "drop",
+    "Store.cs:7:WriteLine": "drop",
+    "Money.cs:9:Round": "Shop.Billing.Money.Round@Money.cs",
+    "Money.cs:14:Round": "drop",
+    "Money.cs:19:Money": "drop",
+    "Money.cs:20:Add": "drop",
+    "Money.cs:21:Format": "Shop.Util.Formatter.Format@Util.cs",
+    "Money.cs:21:Parse": "Shop.Util.Formatter.Parse@Util.cs",
+    "Money.cs:26:Total": "Shop.Billing.Money.Total@Money.cs",
+    "Money.cs:26:List": "drop",
+    "Report.cs:9:Total": "Shop.Billing.Money.Total@Money.cs",
+    "Report.cs:10:Save": "drop",
+    "Report.cs:11:Helper": "Shop.Reports.Report.Helper@Report.cs",
+    "Report.cs:17:List": "drop",
+    "Report.cs:18:Round": "drop",
+    "Child.cs:7:Round": "drop",
+    "Child.cs:18:Helper": "drop",
+    "Money.cs:20:Add#2": "drop"
+  }
+}

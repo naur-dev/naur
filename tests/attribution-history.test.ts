@@ -12,7 +12,7 @@ import {
   loadAgentPatterns,
 } from '@naur/attribution';
 import type { LineLabel } from '@naur/core';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterAll, describe, expect, it, vi } from 'vitest';
 import {
   ALICE,
   type Expected,
@@ -22,6 +22,10 @@ import {
   trailer,
 } from '../fixtures/repos/make-repos.ts';
 import agentsJson from '../packages/attribution/data/agents.json' with { type: 'json' };
+
+// Every test here runs many git commands; where starting git is slow (Windows) and the whole
+// suite runs at once, one can pass vitest's 5 s default.
+vi.setConfig({ testTimeout: 30_000 });
 
 const work = mkdtempSync(join(tmpdir(), 'naur-history-'));
 afterAll(() => rmSync(work, { recursive: true, force: true }));
@@ -154,10 +158,7 @@ describe('working-tree states', () => {
     expect(files.get('kept.ts')).toHaveLength(3);
   });
 
-  // Many git calls (it builds a submodule); slow where starting git is slow (Windows).
-  it('skips untracked nested repositories and submodules instead of failing', {
-    timeout: 30_000,
-  }, async () => {
+  it('skips untracked nested repositories and submodules instead of failing', async () => {
     const sub = newRepo();
     sub.write('lib.ts', linesOf('lib', 3), HUMAN);
     sub.commit(ALICE, 'lib');

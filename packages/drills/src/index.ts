@@ -24,11 +24,14 @@ export {
   zeroValue,
 } from './mutate/engine.ts';
 export {
+  isTestNamed,
+  type PrepareAssertion,
   type PrepareOptions,
   type PrepareRegion,
   prepareDrills,
   type RegionOutcome,
   type RegionStatus,
+  receivedValues,
   tryOrder,
 } from './prepare.ts';
 export {
@@ -83,3 +86,24 @@ export {
 
 /** npm name of this package. */
 export const packageName = '@naur/drills';
+export {
+  BRANCH_QUERIES,
+  type CallPathAnswer,
+  type CallPathDrill,
+  type CallPathRegion,
+  generateBranchDrill,
+  generateCallersDrill,
+  RESOLUTION_THRESHOLD,
+  resolutionShare,
+  scoreCallPath,
+} from './call-path.ts';
+export {
+  generatePredictOutput,
+  isCorrectOption,
+  nearMisses,
+  PREDICT_QUESTION,
+  type PredictOutputAnswer,
+  type PredictOutputDrill,
+  receivedFor,
+  receivedFromMessage,
+} from './predict-output.ts';

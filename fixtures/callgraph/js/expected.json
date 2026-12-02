@@ -1,0 +1,28 @@
+{
+  "description": "Every call site, keyed file:line:name. A value is the called region (qualifiedName@file); \"drop\" means the call must not become an edge (external, or ambiguous).",
+  "calls": {
+    "src/util.js:2:toFixed": "drop",
+    "src/util.js:6:Number": "drop",
+    "src/store.js:2:log": "drop",
+    "src/money.js:1:require": "drop",
+    "src/money.js:2:require": "drop",
+    "src/money.js:6:round": "Money.round@src/money.js",
+    "src/money.js:10:round": "drop",
+    "src/money.js:15:Money": "drop",
+    "src/money.js:16:push": "drop",
+    "src/money.js:16:add": "drop",
+    "src/money.js:17:fmt": "format@src/util.js",
+    "src/money.js:17:parse": "parse@src/util.js",
+    "src/money.js:21:total": "total@src/money.js",
+    "src/report.js:4:total": "total@src/money.js",
+    "src/report.js:5:save": "drop",
+    "src/report.js:6:forEach": "drop",
+    "src/report.js:6:helper": "helper@src/report.js",
+    "src/report.js:12:round": "drop",
+    "src/traps.js:8:helper": "drop",
+    "src/traps.js:12:fallback": "drop",
+    "src/traps.js:16:next": "drop",
+    "src/traps.js:20:parse": "parse@src/util.js",
+    "src/traps.js:20:parse#2": "parse@src/util.js"
+  }
+}

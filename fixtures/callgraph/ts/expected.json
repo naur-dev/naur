@@ -1,0 +1,29 @@
+{
+  "description": "Every call site, keyed file:line:name. A value is the called region (qualifiedName@file); \"drop\" means the call must not become an edge (external, or ambiguous).",
+  "calls": {
+    "src/util.ts:2:toFixed": "drop",
+    "src/util.ts:6:Number": "drop",
+    "src/store.ts:2:log": "drop",
+    "src/money.ts:6:round": "Money.round@src/money.ts",
+    "src/money.ts:10:round": "drop",
+    "src/money.ts:15:Money": "drop",
+    "src/money.ts:16:push": "drop",
+    "src/money.ts:16:add": "drop",
+    "src/money.ts:17:fmt": "format@src/util.ts",
+    "src/money.ts:17:parse": "parse@src/util.ts",
+    "src/money.ts:21:total": "total@src/money.ts",
+    "src/report.ts:4:total": "total@src/money.ts",
+    "src/report.ts:5:save": "drop",
+    "src/report.ts:6:forEach": "drop",
+    "src/report.ts:6:helper": "helper@src/report.ts",
+    "src/report.ts:12:round": "drop",
+    "src/traps.ts:9:helper": "drop",
+    "src/traps.ts:14:round": "drop",
+    "src/traps.ts:19:fallback": "drop",
+    "src/traps.ts:23:from": "drop",
+    "src/traps.ts:27:next": "drop",
+    "src/traps.ts:31:parse": "parse@src/util.ts",
+    "src/traps.ts:31:String": "drop",
+    "src/traps.ts:31:parse#2": "parse@src/util.ts"
+  }
+}

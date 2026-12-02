@@ -1,0 +1,23 @@
+{
+  "description": "Every call site, keyed file:line:name. A value is the called region (qualifiedName@file); \"drop\" means the call must not become an edge (external, or ambiguous). String.format must not become a call to Util.format; Math.round not to Money.round.",
+  "calls": {
+    "src/main/java/shop/util/Util.java:5:format": "drop",
+    "src/main/java/shop/util/Util.java:9:parseDouble": "drop",
+    "src/main/java/shop/store/Store.java:5:println": "drop",
+    "src/main/java/shop/money/Money.java:9:round": "Money.round@src/main/java/shop/money/Money.java",
+    "src/main/java/shop/money/Money.java:13:round": "drop",
+    "src/main/java/shop/money/Money.java:17:Money": "drop",
+    "src/main/java/shop/money/Money.java:18:add": "drop",
+    "src/main/java/shop/money/Money.java:19:format": "Util.format@src/main/java/shop/util/Util.java",
+    "src/main/java/shop/money/Money.java:19:parse": "Util.parse@src/main/java/shop/util/Util.java",
+    "src/main/java/shop/money/Money.java:23:total": "Money.total@src/main/java/shop/money/Money.java",
+    "src/main/java/shop/money/Money.java:23:ArrayList": "drop",
+    "src/main/java/shop/report/Report.java:7:total": "Money.total@src/main/java/shop/money/Money.java",
+    "src/main/java/shop/report/Report.java:8:save": "drop",
+    "src/main/java/shop/report/Report.java:9:helper": "Report.helper@src/main/java/shop/report/Report.java",
+    "src/main/java/shop/report/Report.java:14:ArrayList": "drop",
+    "src/main/java/shop/report/Report.java:15:round": "drop",
+    "src/main/java/shop/money/Child.java:6:round": "drop",
+    "src/main/java/shop/money/Money.java:18:add#2": "drop"
+  }
+}

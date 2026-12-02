@@ -244,11 +244,29 @@ export class RegionExtractor {
     options: ExtractOptions = {},
     withRegions = true,
   ): { regions: Region[]; captures: QueryCaptureInfo[] } {
+    const result = this.analyseAll(
+      file,
+      source,
+      querySource === undefined ? [] : [querySource],
+      options,
+      withRegions,
+    );
+    return { regions: result.regions, captures: result.captures[0] ?? [] };
+  }
+
+  /**
+   * Regions and the captures of several other queries (calls, imports), from one parse.
+   * `captures[i]` belongs to `queries[i]`.
+   */
+  analyseAll(
+    file: string,
+    source: string,
+    queries: readonly string[],
+    options: ExtractOptions = {},
+    withRegions = true,
+  ): { regions: Region[]; captures: QueryCaptureInfo[][] } {
     const loaded = this.loadedFor(file);
-    const extra =
-      querySource === undefined
-        ? undefined
-        : this.queryFor(loaded.grammar, loaded.parser, file, querySource);
+    const extras = queries.map((q) => this.queryFor(loaded.grammar, loaded.parser, file, q));
     const tree = loaded.parser.parse(source);
     if (!tree) throw new ParseFailedError(file);
     try {
@@ -263,13 +281,13 @@ export class RegionExtractor {
             ...(options.minRegionLoc === undefined ? {} : { minRegionLoc: options.minRegionLoc }),
           })
         : [];
-      const captures = extra
-        ? extra.captures(tree.rootNode).map((c) => ({
-            name: c.name,
-            text: c.node.text,
-            line: c.node.startPosition.row + 1,
-          }))
-        : [];
+      const captures = extras.map((extra) =>
+        extra.captures(tree.rootNode).map((c) => ({
+          name: c.name,
+          text: c.node.text,
+          line: c.node.startPosition.row + 1,
+        })),
+      );
       return { regions, captures };
     } finally {
       tree.delete();

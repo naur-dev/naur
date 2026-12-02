@@ -14,3 +14,6 @@ fixtures/logs/**/*.db binary
 fixtures/logs/**/*.db-wal binary
 # Captured test-runner output: byte-exact (Phase 7)
 fixtures/test-results/** -text
+# Call-graph and mutation fixtures: byte-exact (their line numbers are labelled)
+fixtures/callgraph/** -text
+fixtures/mutation/** -text

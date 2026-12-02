@@ -204,6 +204,16 @@ export interface LanguagePlugin {
    * @condition, @bound, @check, and @try with @try.operand. Names starting with "_" are helpers.
    */
   mutationQuery: string;
+  /**
+   * naur extension: tree-sitter query for call resolution (spec section 10.3). @import captures
+   * whole import statements; @namespace the package or namespace a file declares (Java, C#).
+   */
+  importQuery: string;
+  /**
+   * naur extension: tree-sitter query whose @local captures are parameter and local variable
+   * names. A call to such a name inside its function is not a call to a function (section 10.3).
+   */
+  scopeQuery: string;
   /** Queries for literal test assertions (Phase 8). */
   literalAssertQueries: string[];
   /** Mutation operators (Phase 7). */

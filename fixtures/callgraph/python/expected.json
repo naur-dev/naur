@@ -1,0 +1,30 @@
+{
+  "description": "Every call site, keyed file:line:name. A value is the called region (qualifiedName@file); \"drop\" means the call must not become an edge (external, or ambiguous). The built-in round(x) in Money.round must not become a call to the Money.round method.",
+  "calls": {
+    "pkg/util.py:2:str": "drop",
+    "pkg/util.py:6:float": "drop",
+    "pkg/store.py:2:print": "drop",
+    "pkg/money.py:7:round": "Money.round@pkg/money.py",
+    "pkg/money.py:10:round": "drop",
+    "pkg/money.py:14:Money": "drop",
+    "pkg/money.py:15:append": "drop",
+    "pkg/money.py:15:add": "drop",
+    "pkg/money.py:16:fmt": "format_money@pkg/util.py",
+    "pkg/money.py:16:parse": "parse@pkg/util.py",
+    "pkg/money.py:20:total": "total@pkg/money.py",
+    "pkg/report.py:5:total": "total@pkg/money.py",
+    "pkg/report.py:6:save": "drop",
+    "pkg/report.py:8:helper": "helper@pkg/report.py",
+    "pkg/report.py:14:round": "drop",
+    "pkg/models.py:4:cls": "drop",
+    "pkg/sub/use.py:5:parse": "parse@pkg/sub/util.py",
+    "pkg/sub/util.py:2:strip": "drop",
+    "pkg/traps.py:9:save": "drop",
+    "pkg/traps.py:16:inner": "outer.inner@pkg/traps.py",
+    "pkg/traps.py:20:inner": "drop",
+    "pkg/traps.py:24:compile": "drop",
+    "pkg/traps.py:28:create": "drop",
+    "pkg/traps.py:33:round": "drop",
+    "pkg/traps.py:33:super": "drop"
+  }
+}

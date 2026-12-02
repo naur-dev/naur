@@ -294,8 +294,10 @@ describe.each(FIXTURES)('naur prepare on the $lang fixture', (fixture) => {
     const plugin = fixture.plugin();
     const cacheDir = join(root, '.naur', 'cache', 'mutants');
     const needles = new Set<string>();
+    let receivedValues = 0;
     for (const file of readdirSync(cacheDir)) {
       const entry = JSON.parse(readFileSync(join(cacheDir, file), 'utf8')) as RegionMutants;
+      for (const m of entry.mutants) receivedValues += Object.keys(m.received ?? {}).length;
       const source = readFileSync(join(root, entry.file), 'utf8');
       const region = extractor.extract(entry.file, source).find((r) => r.id === entry.regionId);
       expect(region).toBeDefined();
@@ -316,6 +318,11 @@ describe.each(FIXTURES)('naur prepare on the $lang fixture', (fixture) => {
       }
     }
     expect(needles.size).toBeGreaterThan(0);
+    // Phase 8: vitest and pytest print what a failing call returned; killed mutants record it as
+    // a decoy for predict-output drills (section 10.2).
+    if (['ts', 'js', 'python'].includes(fixture.lang)) {
+      expect(receivedValues, 'received values for predict-output decoys').toBeGreaterThan(0);
+    }
     // Every file in the repository (with .git and .naur) and the data folder's home, and every
     // file in the OS temp folder written since this test started (worktrees, runner caches such
     // as jest_*, go-build or .vite-temp, report files).
