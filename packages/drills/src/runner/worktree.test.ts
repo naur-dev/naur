@@ -17,7 +17,7 @@ import { join } from 'node:path';
 import { openRepository } from '@naur/attribution';
 import type { TestCommand } from '@naur/core';
 import { afterAll, describe, expect, it } from 'vitest';
-import { classify, TestSession } from './verify.ts';
+import { classify, TestSession, worktreeFolder } from './verify.ts';
 import {
   cleanupStaleWorktrees,
   createWorktree,
@@ -64,7 +64,8 @@ describe('temporary worktrees', () => {
     const statusBefore = git(root, 'status', '--porcelain');
     const worktree = await createWorktree(runner);
     expect(worktree.path.split(/[\\/]/).at(-1)?.startsWith(WORKTREE_PREFIX)).toBe(true);
-    expect(worktree.path.startsWith(join(work, '..'))).toBe(true);
+    // Real paths: the temp folder may be reached through a symlink or a Windows short name.
+    expect(worktree.path.startsWith(join(realpathSync.native(work), '..'))).toBe(true);
     expect(readFileSync(join(worktree.path, 'src', 'a.js'), 'utf8')).toBe('export const a = 2;\n');
     expect(readFileSync(join(worktree.path, 'src', 'new.js'), 'utf8')).toBe(
       'export const n = 3;\n',
@@ -120,11 +121,11 @@ describe('temporary worktrees', () => {
       writeFileSync(join(worktree.path, 'node_modules', '.vite-temp'), 'cache');
       expect(existsSync(join(root, 'node_modules', '.vite-temp'))).toBe(false);
       // Third-party packages are the user's; the workspace package is the worktree's copy.
-      expect(realpathSync(join(worktree.path, 'node_modules', 'dep'))).toBe(
-        realpathSync(join(root, 'node_modules', 'dep')),
+      expect(realpathSync.native(join(worktree.path, 'node_modules', 'dep'))).toBe(
+        realpathSync.native(join(root, 'node_modules', 'dep')),
       );
-      expect(realpathSync(join(worktree.path, 'node_modules', '@me', 'lib'))).toBe(
-        realpathSync(join(worktree.path, 'packages', 'lib')),
+      expect(realpathSync.native(join(worktree.path, 'node_modules', '@me', 'lib'))).toBe(
+        realpathSync.native(join(worktree.path, 'packages', 'lib')),
       );
     } finally {
       await removeWorktree(runner, worktree);
@@ -157,6 +158,20 @@ describe('temporary worktrees', () => {
     mkdirSync(root);
     git(root, 'init', '--quiet');
     await expect(createWorktree(await openRepository(root))).rejects.toThrow(NoCommitsError);
+  });
+});
+
+describe('worktreeFolder', () => {
+  it('maps a folder into the worktree whatever its spelling, and never outside it', async () => {
+    const real = join(work, 'spelled');
+    mkdirSync(join(real, 'pkg'), { recursive: true });
+    const alias = join(work, 'alias');
+    symlinkSync(real, alias, 'junction');
+    // The repository named through a link, its folder through the real path (macOS /var).
+    expect(await worktreeFolder(alias, join(real, 'pkg'), '/wt')).toBe(join('/wt', 'pkg'));
+    expect(await worktreeFolder(real, real, '/wt')).toBe('/wt');
+    // A folder outside the repository falls back to the worktree root.
+    expect(await worktreeFolder(real, work, '/wt')).toBe('/wt');
   });
 });
 

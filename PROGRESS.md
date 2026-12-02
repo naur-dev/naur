@@ -180,6 +180,8 @@ The review found 20 issues. Each is fixed and tested unless the table says other
 | 19 | Captured outputs showed the time-zone offset | Offsets replaced. The cargo layout shown is cargo 1.100's real output, and the README says so. |
 | 20 | Test-name order varied between runs | Names are sorted before caching |
 
+The first CI run (PR #10) then found a bug on macOS. When the test command's folder and the repository root were spelled differently (`/var` and `/private/var`), naur mapped the folder outside the worktree and ran the tests in the user's own files, so mutants went unseen. Both paths are now compared as real paths (`worktreeFolder`), and a folder outside the repository maps to the worktree root, never the user's tree. On Windows the same tests compared short (`RUNNER~1`) and long path spellings; they now compare real paths.
+
 ### Deferred
 
 - The drill terminal UI and `active-drill.lock` (Phase 9).

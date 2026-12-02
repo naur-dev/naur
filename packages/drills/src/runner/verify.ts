@@ -5,9 +5,9 @@
 //   survived every test passes
 // The mutant is written only into the worktree's copy of the file, and the original is put
 // back after each run. The worktree is removed when the session closes.
-import { mkdir, readdir, readFile, rm, utimes, writeFile } from 'node:fs/promises';
+import { mkdir, readdir, readFile, realpath, rm, utimes, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
-import { join, relative, sep } from 'node:path';
+import { isAbsolute, join, relative, sep } from 'node:path';
 import type { GitRunner } from '@naur/attribution';
 import type { TestCommand } from '@naur/core';
 import { findProgram, nodePackageBin, runProcess } from './process.ts';
@@ -270,6 +270,23 @@ async function pythonFor(root: string, env: NodeJS.ProcessEnv): Promise<string> 
   return found;
 }
 
+/**
+ * The worktree folder matching `folder` in the repository. Both are compared as real paths,
+ * because one spelling may go through a symlink (/var → /private/var on macOS) or a Windows
+ * short name (RUNNER~1). A folder outside the repository maps to the worktree's root: tests
+ * must never run in the user's own files.
+ */
+export async function worktreeFolder(
+  root: string,
+  folder: string,
+  worktree: string,
+): Promise<string> {
+  const real = async (p: string) => realpath(p).catch(() => p);
+  const rel = relative(await real(root), await real(folder));
+  if (rel === '' || rel.startsWith('..') || isAbsolute(rel)) return worktree;
+  return join(worktree, rel);
+}
+
 export interface SessionOptions {
   git: GitRunner;
   command: TestCommand;
@@ -310,7 +327,7 @@ export class TestSession {
   async run(files?: readonly string[]): Promise<RunOutcome> {
     const { git, command, timeoutMs, signal } = this.options;
     const env = testEnv(this.options.env ?? process.env, this.worktree.path);
-    const cwd = join(this.worktree.path, relative(git.root, command.cwd));
+    const cwd = await worktreeFolder(git.root, command.cwd, this.worktree.path);
     const related = this.options.relatedOnly === false ? undefined : files;
     const call = await invocation(command, git.root, this.worktree.path, related, env);
     const options = { cwd, env, timeoutMs, ...(signal ? { signal } : {}) };

@@ -57,6 +57,7 @@ export {
   TestSession,
   testEnv,
   type Verdict,
+  worktreeFolder,
 } from './runner/verify.ts';
 export {
   cleanupStaleWorktrees,
