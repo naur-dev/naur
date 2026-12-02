@@ -1,0 +1,81 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<TestRun id="981fdea7-00b3-48cb-ac83-867b0c93db62" name="user@HOST 2026-12-02 00:11:10" runUser="HOST\user" xmlns="http://microsoft.com/schemas/VisualStudio/TeamTest/2010">
+  <Times creation="2026-12-02T00:11:10.6173156+00:00" queuing="2026-12-02T00:11:10.6173160+00:00" start="2026-12-02T00:11:09.4778302+00:00" finish="2026-12-02T00:11:10.6241225+00:00" />
+  <TestSettings name="default" id="84944148-1e1f-4220-b639-c6a7b4d0aae8">
+    <Deployment runDeploymentRoot="user_HOST_2026-12-02_00_11_10" />
+  </TestSettings>
+  <Results>
+    <UnitTestResult executionId="78ebaf69-ac1c-4ac3-b32b-7fd8ebfbb24a" testId="df766a4e-16c9-7b27-b53c-3b3beb1b895c" testName="NaurFixture.CalcTests.IsZeroForNoPrices" computerName="HOST" duration="00:00:00.0011247" startTime="2026-12-02T00:11:10.4813750+00:00" endTime="2026-12-02T00:11:10.4813753+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="78ebaf69-ac1c-4ac3-b32b-7fd8ebfbb24a" />
+    <UnitTestResult executionId="4a7a0ce6-7a77-41a7-b59e-03f0660716b7" testId="2eaa613d-8d95-6d8e-20d7-547800257522" testName="NaurFixture.CalcTests.LowersValuesAboveTheRange" computerName="HOST" duration="00:00:00.0000779" startTime="2026-12-02T00:11:10.4819291+00:00" endTime="2026-12-02T00:11:10.4819292+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="4a7a0ce6-7a77-41a7-b59e-03f0660716b7" />
+    <UnitTestResult executionId="c1a5a7fc-8584-49e9-ae6a-7a7ed24a73da" testId="1e66b2c4-7e5c-4e87-60d3-7eb42eb016b9" testName="NaurFixture.CalcTests.RaisesValuesBelowTheRange" computerName="HOST" duration="00:00:00.0000693" startTime="2026-12-02T00:11:10.4819897+00:00" endTime="2026-12-02T00:11:10.4819898+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="c1a5a7fc-8584-49e9-ae6a-7a7ed24a73da" />
+    <UnitTestResult executionId="af6d4c90-0784-4e57-9330-4626f5b1e900" testId="9288f193-1a4c-23cc-5798-c711de01c02d" testName="NaurFixture.CalcTests.AddsPrices" computerName="HOST" duration="00:00:00.0112019" startTime="2026-12-02T00:11:10.4767688+00:00" endTime="2026-12-02T00:11:10.4768009+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Failed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="af6d4c90-0784-4e57-9330-4626f5b1e900">
+      <Output>
+        <ErrorInfo>
+          <Message>Assert.Equal() Failure: Values differ&#xD;
+Expected: 6&#xD;
+Actual:   -6</Message>
+          <StackTrace>   at NaurFixture.CalcTests.AddsPrices() in /work\csharp\CalcTests.cs:line 17&#xD;
+   at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)&#xD;
+   at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)</StackTrace>
+        </ErrorInfo>
+      </Output>
+    </UnitTestResult>
+    <UnitTestResult executionId="531bc1a7-8214-4da5-a5ad-c6fe4aa0307c" testId="5aaf42f1-0dda-cb45-4353-f8265f2489a7" testName="NaurFixture.CalcTests.KeepsValuesInsideTheRange" computerName="HOST" duration="00:00:00.0001756" startTime="2026-12-02T00:11:10.4815890+00:00" endTime="2026-12-02T00:11:10.4815894+00:00" testType="13cdc9d9-ddb5-4fa4-a97d-d965ccfc6d4b" outcome="Passed" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" relativeResultsDirectory="531bc1a7-8214-4da5-a5ad-c6fe4aa0307c" />
+  </Results>
+  <TestDefinitions>
+    <UnitTest name="NaurFixture.CalcTests.RaisesValuesBelowTheRange" storage="/work\csharp\bin\debug\net9.0\naurfixture.dll" id="1e66b2c4-7e5c-4e87-60d3-7eb42eb016b9">
+      <Execution id="c1a5a7fc-8584-49e9-ae6a-7a7ed24a73da" />
+      <TestMethod codeBase="/work\csharp\bin\Debug\net9.0\NaurFixture.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="NaurFixture.CalcTests" name="RaisesValuesBelowTheRange" />
+    </UnitTest>
+    <UnitTest name="NaurFixture.CalcTests.LowersValuesAboveTheRange" storage="/work\csharp\bin\debug\net9.0\naurfixture.dll" id="2eaa613d-8d95-6d8e-20d7-547800257522">
+      <Execution id="4a7a0ce6-7a77-41a7-b59e-03f0660716b7" />
+      <TestMethod codeBase="/work\csharp\bin\Debug\net9.0\NaurFixture.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="NaurFixture.CalcTests" name="LowersValuesAboveTheRange" />
+    </UnitTest>
+    <UnitTest name="NaurFixture.CalcTests.IsZeroForNoPrices" storage="/work\csharp\bin\debug\net9.0\naurfixture.dll" id="df766a4e-16c9-7b27-b53c-3b3beb1b895c">
+      <Execution id="78ebaf69-ac1c-4ac3-b32b-7fd8ebfbb24a" />
+      <TestMethod codeBase="/work\csharp\bin\Debug\net9.0\NaurFixture.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="NaurFixture.CalcTests" name="IsZeroForNoPrices" />
+    </UnitTest>
+    <UnitTest name="NaurFixture.CalcTests.AddsPrices" storage="/work\csharp\bin\debug\net9.0\naurfixture.dll" id="9288f193-1a4c-23cc-5798-c711de01c02d">
+      <Execution id="af6d4c90-0784-4e57-9330-4626f5b1e900" />
+      <TestMethod codeBase="/work\csharp\bin\Debug\net9.0\NaurFixture.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="NaurFixture.CalcTests" name="AddsPrices" />
+    </UnitTest>
+    <UnitTest name="NaurFixture.CalcTests.KeepsValuesInsideTheRange" storage="/work\csharp\bin\debug\net9.0\naurfixture.dll" id="5aaf42f1-0dda-cb45-4353-f8265f2489a7">
+      <Execution id="531bc1a7-8214-4da5-a5ad-c6fe4aa0307c" />
+      <TestMethod codeBase="/work\csharp\bin\Debug\net9.0\NaurFixture.dll" adapterTypeName="executor://xunit/VsTestRunner2/netcoreapp" className="NaurFixture.CalcTests" name="KeepsValuesInsideTheRange" />
+    </UnitTest>
+  </TestDefinitions>
+  <TestEntries>
+    <TestEntry testId="df766a4e-16c9-7b27-b53c-3b3beb1b895c" executionId="78ebaf69-ac1c-4ac3-b32b-7fd8ebfbb24a" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="2eaa613d-8d95-6d8e-20d7-547800257522" executionId="4a7a0ce6-7a77-41a7-b59e-03f0660716b7" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="1e66b2c4-7e5c-4e87-60d3-7eb42eb016b9" executionId="c1a5a7fc-8584-49e9-ae6a-7a7ed24a73da" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="9288f193-1a4c-23cc-5798-c711de01c02d" executionId="af6d4c90-0784-4e57-9330-4626f5b1e900" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestEntry testId="5aaf42f1-0dda-cb45-4353-f8265f2489a7" executionId="531bc1a7-8214-4da5-a5ad-c6fe4aa0307c" testListId="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+  </TestEntries>
+  <TestLists>
+    <TestList name="Results Not in a List" id="8c84fa94-04c1-424b-9868-57a2d4851a1d" />
+    <TestList name="All Loaded Results" id="19431567-8539-422a-85d7-44ee4e166bda" />
+  </TestLists>
+  <ResultSummary outcome="Failed">
+    <Counters total="5" executed="5" passed="4" failed="1" error="0" timeout="0" aborted="0" inconclusive="0" passedButRunAborted="0" notRunnable="0" notExecuted="0" disconnected="0" warning="0" completed="0" inProgress="0" pending="0" />
+    <Output>
+      <StdOut>[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 9.0.23)&#xD;
+[xUnit.net 00:00:00.11]   Discovering: NaurFixture&#xD;
+[xUnit.net 00:00:00.15]   Discovered:  NaurFixture&#xD;
+[xUnit.net 00:00:00.16]   Starting:    NaurFixture&#xD;
+[xUnit.net 00:00:00.27]       Assert.Equal() Failure: Values differ&#xD;
+[xUnit.net 00:00:00.27]       Expected: 6&#xD;
+[xUnit.net 00:00:00.27]       Actual:   -6&#xD;
+[xUnit.net 00:00:00.27]       Stack Trace:&#xD;
+[xUnit.net 00:00:00.27]         /work\csharp\CalcTests.cs(17,0): at NaurFixture.CalcTests.AddsPrices()&#xD;
+[xUnit.net 00:00:00.27]            at System.RuntimeMethodHandle.InvokeMethod(Object target, Void** arguments, Signature sig, Boolean isConstructor)&#xD;
+[xUnit.net 00:00:00.27]            at System.Reflection.MethodBaseInvoker.InvokeWithNoArgs(Object obj, BindingFlags invokeAttr)&#xD;
+[xUnit.net 00:00:00.28]   Finished:    NaurFixture&#xD;
+</StdOut>
+    </Output>
+    <RunInfos>
+      <RunInfo computerName="HOST" outcome="Error" timestamp="2026-12-02T00:11:10.4725655+00:00">
+        <Text>[xUnit.net 00:00:00.27]     NaurFixture.CalcTests.AddsPrices [FAIL]</Text>
+      </RunInfo>
+    </RunInfos>
+  </ResultSummary>
+</TestRun>

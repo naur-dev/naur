@@ -1,0 +1,7 @@
+[project]
+name = "naur-fixture-python"
+version = "0.0.0"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]

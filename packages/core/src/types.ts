@@ -197,6 +197,13 @@ export interface LanguagePlugin {
   regionQuery: string;
   /** Tree-sitter query whose `@call` captures are calls (`@callee` is the called expression). */
   callQuery: string;
+  /**
+   * naur extension: tree-sitter query whose captures are mutation targets (spec section 10.1).
+   * Capture names are operator classes: @relational, @equality, @connector, @arithmetic,
+   * @negation with @negation.operand, @literal, @return, @call with @call.callee, @arguments,
+   * @condition, @bound, @check, and @try with @try.operand. Names starting with "_" are helpers.
+   */
+  mutationQuery: string;
   /** Queries for literal test assertions (Phase 8). */
   literalAssertQueries: string[];
   /** Mutation operators (Phase 7). */

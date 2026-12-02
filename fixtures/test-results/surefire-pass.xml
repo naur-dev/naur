@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="calc.CalcTest" time="0.089" tests="5" errors="0" skipped="0" failures="0">
+  <properties/>
+  <testcase name="keepsValuesInsideTheRange" classname="calc.CalcTest" time="0.04"/>
+  <testcase name="raisesValuesBelowTheRange" classname="calc.CalcTest" time="0.002"/>
+  <testcase name="lowersValuesAboveTheRange" classname="calc.CalcTest" time="0.003"/>
+  <testcase name="addsPrices" classname="calc.CalcTest" time="0.002"/>
+  <testcase name="isZeroForNoPrices" classname="calc.CalcTest" time="0.001"/>
+</testsuite>

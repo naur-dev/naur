@@ -1,4 +1,4 @@
-export type { Node, Tree } from 'web-tree-sitter';
+export type { Node, QueryMatch, Tree } from 'web-tree-sitter';
 export { AGENT_IDS, AgentIdSchema, isAgentId } from './agents.ts';
 export {
   type AttributionSource,
@@ -57,6 +57,12 @@ export {
   type Hotspot,
   hotspots,
 } from './coverage.ts';
+export {
+  COMMON_OPERATORS,
+  MUTATION_OPERATORS,
+  type MutationOperatorId,
+  mutatorsFor,
+} from './mutation.ts';
 export { DESIRED_RETENTION_AT_STABILITY, daysBetween, retrievability } from './retrievability.ts';
 export {
   churnNorms,

@@ -12,3 +12,5 @@ fixtures/logs/*/repo/** -text
 fixtures/logs/**/*.jsonl -text
 fixtures/logs/**/*.db binary
 fixtures/logs/**/*.db-wal binary
+# Captured test-runner output: byte-exact (Phase 7)
+fixtures/test-results/** -text

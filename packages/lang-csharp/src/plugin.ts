@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import { grammarSourcesFromManifest, type LanguagePlugin, RegionExtractor } from '@naur/core';
+import {
+  COMMON_OPERATORS,
+  grammarSourcesFromManifest,
+  type LanguagePlugin,
+  mutatorsFor,
+  RegionExtractor,
+} from '@naur/core';
 import { csharpSyntax } from './syntax.ts';
 import { detectCsharpTestCommand } from './test-command.ts';
 
@@ -22,8 +28,9 @@ export function csharpPlugin(): LanguagePlugin {
     grammarFor: () => GRAMMAR,
     regionQuery: readFileSync(new URL('queries/regions.scm', packageRoot), 'utf8'),
     callQuery: readFileSync(new URL('queries/calls.scm', packageRoot), 'utf8'),
+    mutationQuery: readFileSync(new URL('queries/mutations.scm', packageRoot), 'utf8'),
     literalAssertQueries: [],
-    mutators: [],
+    mutators: mutatorsFor(COMMON_OPERATORS),
     testFileGlobs: CSHARP_TEST_FILE_GLOBS,
     syntax: csharpSyntax,
     detectTestCommand: detectCsharpTestCommand,

@@ -27,14 +27,19 @@ jobs:
     timeout-minutes: 5
     outputs:
       os: ${{ steps.pick.outputs.os }}
+      mutation_os: ${{ steps.pick.outputs.mutation_os }}
     steps:
       - id: pick
         shell: bash
         run: |
           if [[ "$LINUX_ONLY" == "true" ]]; then
             echo 'os=["ubuntu-latest"]' >> "$GITHUB_OUTPUT"
+            echo 'mutation_os=["ubuntu-latest"]' >> "$GITHUB_OUTPUT"
           else
             echo 'os=["ubuntu-latest","macos-latest","windows-latest"]' >> "$GITHUB_OUTPUT"
+            # Windows runs the junction, cmd.exe and taskkill paths for real; macOS is skipped
+            # (10x minutes) as its paths match Linux.
+            echo 'mutation_os=["ubuntu-latest","windows-latest"]' >> "$GITHUB_OUTPUT"
           fi
 
   test:
@@ -96,13 +101,62 @@ jobs:
           echo "naur --version printed: $actual"
           test "$actual" = "$expected"
 
+  # Phase 7 acceptance: naur prepare on fixture projects in all seven languages, with their
+  # real test runners. NAUR_REQUIRE_TOOLCHAINS makes a missing toolchain fail, not skip.
+  mutation-fixtures:
+    needs: plan
+    name: mutation-fixtures (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        os: ${{ fromJSON(needs.plan.outputs.mutation_os) }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-go@v7
+        with:
+          go-version: stable
+          cache: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: "9.0.x"
+      - run: pnpm install --frozen-lockfile
+      - name: Install pytest
+        run: python -m pip install pytest==9.0.3
+      - name: Download fixture dependencies (naur's test runs are offline)
+        run: |
+          mvn -q -f fixtures/mutation/java/pom.xml test
+          dotnet restore fixtures/mutation/csharp
+          cargo fetch --manifest-path fixtures/mutation/rust/Cargo.toml
+      - name: naur prepare on all seven languages
+        env:
+          NAUR_REQUIRE_TOOLCHAINS: "1"
+        run: pnpm -w test:mutation
+
   # The branch ruleset requires this check by name, so adding or removing matrix entries
   # never breaks branch protection. Linux-only runs report under another name, so they
   # can never satisfy the required check on a pull request.
   ci-required:
     name: ${{ (github.event_name == 'push' && github.ref != 'refs/heads/main') && 'ci-linux-only' || 'ci-required' }}
     if: ${{ !cancelled() }}
-    needs: [plan, test]
+    needs: [plan, test, mutation-fixtures]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -111,6 +165,7 @@ jobs:
         env:
           PLAN: ${{ needs.plan.result }}
           TEST: ${{ needs.test.result }}
+          MUTATION: ${{ needs.mutation-fixtures.result }}
         run: |
-          echo "plan: $PLAN, test: $TEST"
-          [[ "$PLAN" == "success" && "$TEST" == "success" ]]
+          echo "plan: $PLAN, test: $TEST, mutation-fixtures: $MUTATION"
+          [[ "$PLAN" == "success" && "$TEST" == "success" && "$MUTATION" == "success" ]]

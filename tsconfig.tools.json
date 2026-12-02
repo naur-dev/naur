@@ -8,6 +8,7 @@
   "include": [
     "vitest.config.ts",
     "vitest.e2e.config.ts",
+    "vitest.mutation.config.ts",
     "packages/*/tsdown.config.ts",
     "integrations/*/tsdown.config.ts"
   ]

@@ -1,0 +1,25 @@
+{"Time":"2026-12-02T00:10:54.070574+00:00","Action":"start","Package":"example.com/calc"}
+{"Time":"2026-12-02T00:10:54.9988004+00:00","Action":"run","Package":"example.com/calc","Test":"TestKeepsValuesInsideTheRange"}
+{"Time":"2026-12-02T00:10:54.9988004+00:00","Action":"output","Package":"example.com/calc","Test":"TestKeepsValuesInsideTheRange","Output":"=== RUN   TestKeepsValuesInsideTheRange\n","OutputType":"frame"}
+{"Time":"2026-12-02T00:10:54.9993406+00:00","Action":"output","Package":"example.com/calc","Test":"TestKeepsValuesInsideTheRange","Output":"--- PASS: TestKeepsValuesInsideTheRange (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-02T00:10:54.9993406+00:00","Action":"pass","Package":"example.com/calc","Test":"TestKeepsValuesInsideTheRange","Elapsed":0}
+{"Time":"2026-12-02T00:10:54.9993406+00:00","Action":"run","Package":"example.com/calc","Test":"TestRaisesValuesBelowTheRange"}
+{"Time":"2026-12-02T00:10:54.9993406+00:00","Action":"output","Package":"example.com/calc","Test":"TestRaisesValuesBelowTheRange","Output":"=== RUN   TestRaisesValuesBelowTheRange\n","OutputType":"frame"}
+{"Time":"2026-12-02T00:10:54.9993406+00:00","Action":"output","Package":"example.com/calc","Test":"TestRaisesValuesBelowTheRange","Output":"--- PASS: TestRaisesValuesBelowTheRange (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-02T00:10:54.9993406+00:00","Action":"pass","Package":"example.com/calc","Test":"TestRaisesValuesBelowTheRange","Elapsed":0}
+{"Time":"2026-12-02T00:10:54.9993406+00:00","Action":"run","Package":"example.com/calc","Test":"TestLowersValuesAboveTheRange"}
+{"Time":"2026-12-02T00:10:54.9993406+00:00","Action":"output","Package":"example.com/calc","Test":"TestLowersValuesAboveTheRange","Output":"=== RUN   TestLowersValuesAboveTheRange\n","OutputType":"frame"}
+{"Time":"2026-12-02T00:10:54.9993406+00:00","Action":"output","Package":"example.com/calc","Test":"TestLowersValuesAboveTheRange","Output":"--- PASS: TestLowersValuesAboveTheRange (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-02T00:10:54.9993406+00:00","Action":"pass","Package":"example.com/calc","Test":"TestLowersValuesAboveTheRange","Elapsed":0}
+{"Time":"2026-12-02T00:10:54.9993406+00:00","Action":"run","Package":"example.com/calc","Test":"TestAddsPrices"}
+{"Time":"2026-12-02T00:10:54.9993406+00:00","Action":"output","Package":"example.com/calc","Test":"TestAddsPrices","Output":"=== RUN   TestAddsPrices\n","OutputType":"frame"}
+{"Time":"2026-12-02T00:10:54.9993406+00:00","Action":"output","Package":"example.com/calc","Test":"TestAddsPrices","Output":"    calc_test.go:25: Total = -6, want 6\n","OutputType":"error"}
+{"Time":"2026-12-02T00:10:54.9998971+00:00","Action":"output","Package":"example.com/calc","Test":"TestAddsPrices","Output":"--- FAIL: TestAddsPrices (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-02T00:10:54.9998971+00:00","Action":"fail","Package":"example.com/calc","Test":"TestAddsPrices","Elapsed":0}
+{"Time":"2026-12-02T00:10:54.9998971+00:00","Action":"run","Package":"example.com/calc","Test":"TestIsZeroForNoPrices"}
+{"Time":"2026-12-02T00:10:54.9998971+00:00","Action":"output","Package":"example.com/calc","Test":"TestIsZeroForNoPrices","Output":"=== RUN   TestIsZeroForNoPrices\n","OutputType":"frame"}
+{"Time":"2026-12-02T00:10:54.9998971+00:00","Action":"output","Package":"example.com/calc","Test":"TestIsZeroForNoPrices","Output":"--- PASS: TestIsZeroForNoPrices (0.00s)\n","OutputType":"frame"}
+{"Time":"2026-12-02T00:10:54.9998971+00:00","Action":"pass","Package":"example.com/calc","Test":"TestIsZeroForNoPrices","Elapsed":0}
+{"Time":"2026-12-02T00:10:54.9998971+00:00","Action":"output","Package":"example.com/calc","Output":"FAIL\n","OutputType":"frame"}
+{"Time":"2026-12-02T00:10:55.0023319+00:00","Action":"output","Package":"example.com/calc","Output":"FAIL\texample.com/calc\t0.931s\n","OutputType":"frame"}
+{"Time":"2026-12-02T00:10:55.0023319+00:00","Action":"fail","Package":"example.com/calc","Elapsed":0.932}

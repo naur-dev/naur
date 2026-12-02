@@ -197,6 +197,9 @@ importers:
       '@naur/core':
         specifier: workspace:*
         version: link:packages/core
+      '@naur/drills':
+        specifier: workspace:*
+        version: link:packages/drills
       '@naur/lang-csharp':
         specifier: workspace:*
         version: link:packages/lang-csharp
@@ -272,6 +275,9 @@ importers:
       '@naur/core':
         specifier: workspace:*
         version: link:../core
+      '@naur/drills':
+        specifier: workspace:*
+        version: link:../drills
       '@naur/lang-csharp':
         specifier: workspace:*
         version: link:../lang-csharp
@@ -315,7 +321,39 @@ importers:
         specifier: 4.6.7
         version: 4.6.7
 
-  packages/drills: {}
+  packages/drills:
+    dependencies:
+      '@naur/attribution':
+        specifier: workspace:*
+        version: link:../attribution
+      '@naur/core':
+        specifier: workspace:*
+        version: link:../core
+      zod:
+        specifier: 4.6.7
+        version: 4.6.7
+    devDependencies:
+      '@naur/lang-csharp':
+        specifier: workspace:*
+        version: link:../lang-csharp
+      '@naur/lang-go':
+        specifier: workspace:*
+        version: link:../lang-go
+      '@naur/lang-java':
+        specifier: workspace:*
+        version: link:../lang-java
+      '@naur/lang-js':
+        specifier: workspace:*
+        version: link:../lang-js
+      '@naur/lang-python':
+        specifier: workspace:*
+        version: link:../lang-python
+      '@naur/lang-rust':
+        specifier: workspace:*
+        version: link:../lang-rust
+      '@naur/lang-ts':
+        specifier: workspace:*
+        version: link:../lang-ts
 
   packages/lang-csharp:
     dependencies:

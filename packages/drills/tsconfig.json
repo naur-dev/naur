@@ -5,5 +5,34 @@
     "outDir": ".tsbuild",
     "tsBuildInfoFile": ".tsbuild/tsconfig.tsbuildinfo"
   },
-  "include": ["src"]
+  "include": ["src"],
+  "references": [
+    {
+      "path": "../core"
+    },
+    {
+      "path": "../attribution"
+    },
+    {
+      "path": "../lang-ts"
+    },
+    {
+      "path": "../lang-js"
+    },
+    {
+      "path": "../lang-python"
+    },
+    {
+      "path": "../lang-rust"
+    },
+    {
+      "path": "../lang-go"
+    },
+    {
+      "path": "../lang-java"
+    },
+    {
+      "path": "../lang-csharp"
+    }
+  ]
 }

@@ -21,7 +21,8 @@ export default defineConfig({
       'integrations/*/src/**/*.test.ts',
       'tests/**/*.test.ts',
     ],
-    exclude: ['**/node_modules/**', '**/dist/**', '**/e2e/**'],
+    // tests/mutation runs real toolchains and is slow: pnpm -w test:mutation.
+    exclude: ['**/node_modules/**', '**/dist/**', '**/e2e/**', 'tests/mutation/**'],
     coverage: {
       provider: 'v8',
       include: ['packages/*/src/**/*.ts', 'integrations/*/src/**/*.ts'],

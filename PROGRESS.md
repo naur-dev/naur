@@ -2,6 +2,207 @@
 
 One entry per build phase (spec section 22, Appendix B). Newest first.
 
+## Phase 7: Mutation engine and spot-the-bug drill (2 December 2026)
+
+### Built
+
+- **Operators** (`packages/core/src/mutation.ts`): the twelve operators of section 10.1, each
+  with an ID, class and difficulty.
+  - Every language has the eleven common operators.
+  - Go and Rust also have the error-handling check flip: Go's `err != nil` flips, and Rust's
+    `?` is removed.
+- **Where operators apply.** Each `packages/lang-*/queries/mutations.scm` is a tree-sitter
+  query whose capture names are operator classes. The node and field names were checked
+  against each grammar's real syntax tree. Plugins now fill `mutators` and the new
+  `mutationQuery`.
+- **Mutation engine** (`packages/drills/src/mutate/engine.ts`): every single-change mutant of
+  a region, in source order.
+  - **Exclusions.** No mutant is made inside:
+    - logging calls (`console.*`, `logger.*`, `System.out.*`, `fmt.Print*`, `println!` and
+      others);
+    - assertions (`assert*`, `expect(...)` chains, `assert_eq!`, Python `assert`);
+    - strings or comments.
+  - **Mutants read like code a person would write,** so their look gives nothing away:
+    - a removed call takes its whole line with it; Python gets `pass` only when its block
+      would otherwise be empty;
+    - an off-by-one change adds parentheses only when precedence needs them;
+    - returned zero values are written the natural way: `0`, `""`, `false`, `nil` and
+      `None`; in Rust also `String::new()`, `Vec::new()` and `None`. When there is no
+      natural form, Go falls back to `*new(T)` and Rust to `Default::default()`.
+  - **Validity.** Mutants that would not parse are dropped.
+  - **IDs** are `operator:start:end:variant`, relative to the region. They hold no source
+    text.
+- **Runner** (`packages/drills/src/runner/`):
+  - **`worktree.ts`.** `git worktree add --detach` into `<OS temp>/naur-wt-*`.
+    - Repository hooks and Git LFS downloads are switched off for the checkout.
+    - Uncommitted and untracked files are copied in, and deleted files removed.
+    - Installed dependencies are made available without exposing the user's folders to
+      writes:
+      - every `node_modules` (at the root and next to each tracked `package.json`) becomes a
+        real folder holding one link per package, so tool caches (Vite's `.vite-temp`) land
+        in the worktree;
+      - workspace packages link to the worktree's own copy, so tests import the mutant;
+      - `.venv` and `venv` are linked whole.
+    - Every link is recorded in the worktree and removed before
+      `git worktree remove --force`, so the folders behind the links are never followed.
+    - The worktree record also holds its owner's PID. `prepare` first removes worktrees whose
+      owner has exited (crash cleanup), but never those of a run that is still going.
+  - **`process.ts`.**
+    - Programs are found on PATH (PATHEXT on Windows).
+    - `.cmd` and `.bat` tools run through `cmd.exe`; an argument cmd.exe would interpret
+      (quotes, `%`, `&`, `|`…) is refused.
+    - Node runners run as `node <package bin>` from the project's own `node_modules`, with
+      the manifest validated by zod.
+    - Output is decoded as a stream.
+    - A timeout or Ctrl+C kills the whole process tree.
+  - **`results.ts`.** Parsers for every format:
+    - JUnit XML (vitest, pytest, Maven surefire, Gradle);
+    - jest `--json`;
+    - `go test -json`;
+    - TRX;
+    - cargo's text output.
+
+    Golden tests use real captured output (`fixtures/test-results`, scrubbed). A pytest
+    `<error>` (a fixture or collection error) rejects a mutant; an error in other runners is
+    an exception thrown in the test, which kills it.
+  - **`verify.ts`.** `TestSession` runs the related tests with structured output. It writes
+    nothing outside the worktree and makes no network requests (rule 4):
+    - vitest runs without its caches;
+    - jest keeps its cache in the worktree;
+    - pytest runs with `-p no:cacheprovider` and `PYTHONDONTWRITEBYTECODE`;
+    - Cargo builds into the worktree's `target` (a `CARGO_TARGET_DIR` the user set is
+      overridden);
+    - Maven runs `-o`, Gradle `--offline --no-daemon`, Cargo `--offline`, and Go uses
+      `GOPROXY=off` with `-count=1`;
+    - .NET restores once from the local NuGet cache only (`--source <global packages>`, with
+      NuGet's audit off), then runs `dotnet test --no-restore`, without reusing build nodes
+      or the shared compiler.
+  - **`runMutant`** writes the mutant over the worktree copy and puts the original back in a
+    `finally`. Each write gets a strictly later modification time, so an incremental build
+    always recompiles.
+  - **Classification:**
+    - **killed** when a test fails;
+    - **rejected** for a build or collection error, a test that could not run, or a timeout;
+    - **survived** when every test passes;
+    - plus **no-tests** when the run ran none.
+- **Mutant cache** (`.naur/cache/mutants/<region>.json`, zod-validated).
+  - It is keyed by a hash of the region's exact text, because mutation IDs are offsets into
+    it.
+  - It holds the baseline result, the sorted passing test names (for decoys) and, per tried
+    mutant, its ID, verdict and sorted failing tests. It never holds mutated text; the mutant
+    is rebuilt from the original source when needed.
+  - Failed or empty baselines are retried after a day, and regions where no mutant was caught
+    after a week.
+- **Spot the bug** (`packages/drills/src/spot-bug.ts`):
+  - **Prompt.** The mutated region with no diff, and the question "One line in this function
+    is wrong. Which one?".
+  - **Answer key.** Kept in memory: the changed lines, the original and mutated lines, the
+    tests that caught the bug, and the follow-up "Which test would catch it?". The follow-up
+    has the real failing test and three passing tests from the same suite.
+  - **A removed line** counts as found when the user points at a line on either side of the
+    gap.
+  - **Difficulty** follows card stability (new cards get easy operators).
+  - **Unverified drills** come only for untested regions, only with
+    `drills.allow_unverified`, and they say so.
+  - **Drill IDs** are random.
+- **`naur prepare`** (`--sessions`, default 3; `--jobs`, default half the cores; `--json`):
+  - takes agent and mixed regions by debt, `session_minutes` drills per session;
+  - skips regions already prepared for the same text, regions no test reaches, and files
+    that are not valid UTF-8;
+  - runs baselines, then up to 8 mutants per region until 3 are killed;
+  - follows `[tests].related_only`;
+  - uses `[tests].command` only for the languages of the runner it names; other languages
+    use detection;
+  - on Ctrl+C, stops the runs and removes every worktree.
+- **Rust test calls.** The Rust call query also finds calls inside macro arguments
+  (`assert_eq!(clamp(...), 1)`). Without it, every Rust function looked untested, because
+  tree-sitter keeps macro arguments as plain tokens.
+- **CI.** A new `mutation-fixtures` job runs `pnpm -w test:mutation` with
+  `NAUR_REQUIRE_TOOLCHAINS=1`.
+  - It sets up Python with pytest, Go, Java 21 with Maven, .NET 9 and Rust, and downloads the
+    fixtures' dependencies first.
+  - It runs on Ubuntu for every run, and also on Windows for pull requests and `main`.
+  - `ci-required` now needs it.
+
+### Acceptance criteria
+
+| Criterion | Proven by |
+|---|---|
+| Every operator has tests per applicable language showing it produces exactly one change | `packages/drills/src/mutate/engine.test.ts`, 21 tests. For each language, one snippet uses every operator the language supports. The test checks: the exact expected changes; that every mutant differs from the original token by token in one contiguous run inside its span and its region; and that the mutant parses. Exclusion snippets show that logging calls, strings, comments and assertions get no mutants. |
+| The user's working tree is byte-identical before and after prepare | `tests/mutation/prepare.test.ts`, for all 7 languages. It compares, before and after: the sha256 of every file outside `.git/` and `.naur/` (links recorded, not followed); `git status --porcelain`; and the list of entries in the linked `node_modules`, which must gain no `.vite-temp` (the TS fixture has a `vitest.config.ts`). `worktree.test.ts` also proves the folders behind links survive removal, and that repository hooks never run. |
+| No mutated source text appears on disk after prepare | The same test rebuilds every tried mutant in memory and searches for its changed line with the neighbouring lines. It searches the repository (with `.git` and `.naur`), the data folder's home, and every file in the OS temp folder written since the test started (worktrees, `jest_*`, `go-build`, reports). It also checks that no worktree is left, in git's records or on disk. |
+| At least one killed mutant per tested region, all 7 languages | The same test covers TypeScript and JavaScript (vitest), Python (pytest), Rust (cargo), Go, Java (Maven, JUnit 5) and C# (xunit). Every tested region ends `verified`. The TS fixture has two source files, so two jobs run at once. The test passed on the maintainer's Windows machine in 214 to 271 s, with Go 1.27.4, Rust 1.100.1, Maven 3.9.16 on JDK 21, .NET 9.0.321, and Python 3.11 with pytest 9.0.3. In CI it runs in `mutation-fixtures`. |
+
+### Deviations, and why
+
+- **One worktree per job, not per mutant** (approved before the build).
+  - The job creates its worktree once, restores the original file after each mutant, and
+    removes the worktree when the job ends.
+  - A fresh checkout and cold build per mutant would make Rust, .NET and Java drills take
+    minutes each.
+  - Mutated text is still only ever inside the temp worktree.
+  - Risk: files a test writes (snapshots) carry over between mutants.
+- **A small XML scanner instead of fast-xml-parser.** It avoids six transitive dependencies.
+  Golden tests on real output cover it.
+- **jest `--json` instead of jest-junit.** No extra package is needed in the user's project.
+- **Argument swap.** Types are not known, so it swaps two literals of the same kind, or two
+  plain names. Typed languages reject a wrong swap when they compile it.
+- **Related tests.** vitest, jest and go run related tests only. pytest, Maven, Gradle, dotnet
+  and cargo run the full suite, as section 10.1 allows.
+- **TypeScript mutants are not type-checked.** vitest does not type-check, so a mutant that
+  would not compile under `tsc` can still be "killed" at runtime (section 10.1 says type
+  errors reject). **Open question for the owner.**
+
+### Review (subagent) and fixes
+
+The review found 20 issues. Each is fixed and tested unless the table says otherwise.
+
+| # | Finding | Fix |
+|---|---|---|
+| 1 | jest's transform cache kept mutated modules in OS temp | `--no-cache` and a cache folder in the worktree |
+| 2 | Tools wrote into the user's `node_modules` through the link (Vite's `.vite-temp`); workspace packages pointed at the user's unmutated code; nested `node_modules` were missing | `node_modules` is mirrored per package; workspace packages link to the worktree; every `package.json` folder gets its `node_modules`. Test with a `vitest.config.ts` fixture. |
+| 3 | dotnet restored from the network | Offline restore from the local NuGet cache, audit off, then `--no-restore` |
+| 4 | `git worktree add` ran repository hooks and LFS downloads | `core.hooksPath` to an empty path, LFS filters off. Tested with a `post-checkout` hook. |
+| 5 | The "no mutant on disk" search missed most of temp | Searches every temp entry written during the test, with a context window |
+| 6 | Parallel jobs, Windows and `process.ts` were untested | Two-file TS fixture; Windows in the CI matrix; `process.test.ts` (PATH, PATHEXT, tree kill, cancel, streamed UTF-8, cmd.exe quoting) and helper tests |
+| 7 | The mutant cache holds operator and location, which section 10.1 allows but section 10.6 warns about; drill IDs could be traced back | Drill IDs are now random. **The cache format is an open question for the owner.** |
+| 8 | Unnatural mutant text gave the answer away | Natural removals, zero values and `+ 1` (see Built). TypeScript type-checking is open (see Deviations). |
+| 9 | The cache key ignored whitespace while IDs are offsets; failed baselines blocked a region forever | Exact-text hash; retry after a day or a week |
+| 10 | Gradle daemons and MSBuild nodes stayed running; one failed close skipped the others; Ctrl+C left runs going | `--no-daemon`, no node reuse, closes run in parallel with errors kept, and Ctrl+C cancels and cleans up |
+| 11 | One failed job abandoned the others; a second `prepare` could delete a live worktree | `Promise.allSettled`; owner PIDs |
+| 12 | One configured command was used for every language; `related_only` was ignored; cmd.exe quoting was unsafe | The command applies only to its runner's languages; `related_only` is honoured; unsafe arguments are refused. **Open: config arguments such as `go test -exec` can start programs (rule 6 allows config).** |
+| 13 | A user-set `CARGO_TARGET_DIR` sent mutated builds outside the worktree | Overridden to the worktree's `target` |
+| 14 | Report discovery could pick up committed XML files | Only `target/surefire-reports/TEST-*.xml` and `build/test-results/*/TEST-*.xml` |
+| 15 | Parser edge cases: split UTF-8, out-of-range entities, `>` in attributes, pytest errors, jest exiting 1 with no related tests | All fixed; `--passWithNoTests` for jest and vitest |
+| 16 | Files that are not UTF-8 would be rewritten lossily | Strict decoding; such files are skipped and reported |
+| 17 | `nodePackageBin` read JSON without zod | zod schema |
+| 18 | Coarse file timestamps could hide a mutant from incremental builds | Strictly increasing modification times |
+| 19 | Captured outputs showed the time-zone offset | Offsets replaced. The cargo layout shown is cargo 1.100's real output, and the README says so. |
+| 20 | Test-name order varied between runs | Names are sorted before caching |
+
+The first CI run (PR #10) then found a bug on macOS. When the test command's folder and the repository root were spelled differently (`/var` and `/private/var`), naur mapped the folder outside the worktree and ran the tests in the user's own files, so mutants went unseen. Both paths are now compared as real paths (`worktreeFolder`), and a folder outside the repository maps to the worktree root, never the user's tree. On Windows the same tests compared short (`RUNNER~1`) and long path spellings; they now compare real paths.
+
+### Deferred
+
+- The drill terminal UI and `active-drill.lock` (Phase 9).
+- Predict-output decoys from killed mutants (Phase 8).
+- The scheduler queue: `prepare` orders regions by debt until Phase 9 adds due cards.
+- A network-stubbed test for `prepare` (section 13, rule 1), with the Phase 16 security
+  review.
+
+### Risks and things to watch
+
+- **Offline runs need cached dependencies.** naur never fetches (rule 4). If a project's
+  Maven, Gradle, Cargo or NuGet dependencies are not in the local cache yet, its runs are
+  rejected and its regions end as "tests fail without any change". `naur doctor` should
+  explain this (Phase 16).
+- **Python editable installs** (`pip install -e`, src layout) point the linked `.venv` at the
+  user's source. Tests then import the unmutated code, so mutants survive. naur writes
+  nothing there, but such regions get no verified drills.
+- **pytest and jest plugins** can still make network requests on their own.
+- **Windows builds are slow.** The Rust and .NET fixture runs take most of the 214 to 271 s.
+- **The Windows CI leg is new.** Watch its first run.
+
 ## Phase 6: Risk, coverage, status and doctor (1 December 2026)
 
 ### Built

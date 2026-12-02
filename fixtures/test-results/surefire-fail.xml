@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:noNamespaceSchemaLocation="https://maven.apache.org/surefire/maven-surefire-plugin/xsd/surefire-test-report.xsd" version="3.0.2" name="calc.CalcTest" time="0.107" tests="5" errors="0" skipped="0" failures="1">
+  <properties/>
+  <testcase name="keepsValuesInsideTheRange" classname="calc.CalcTest" time="0.042"/>
+  <testcase name="raisesValuesBelowTheRange" classname="calc.CalcTest" time="0.001"/>
+  <testcase name="lowersValuesAboveTheRange" classname="calc.CalcTest" time="0.001"/>
+  <testcase name="addsPrices" classname="calc.CalcTest" time="0.013">
+    <failure message="expected: &lt;6&gt; but was: &lt;-6&gt;" type="org.opentest4j.AssertionFailedError"><![CDATA[org.opentest4j.AssertionFailedError: expected: <6> but was: <-6>
+	at org.junit.jupiter.api.AssertionFailureBuilder.build(AssertionFailureBuilder.java:151)
+	at org.junit.jupiter.api.AssertionFailureBuilder.buildAndThrow(AssertionFailureBuilder.java:132)
+	at org.junit.jupiter.api.AssertEquals.failNotEqual(AssertEquals.java:197)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:150)
+	at org.junit.jupiter.api.AssertEquals.assertEquals(AssertEquals.java:145)
+	at org.junit.jupiter.api.Assertions.assertEquals(Assertions.java:531)
+	at calc.CalcTest.addsPrices(CalcTest.java:25)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+	at java.base/java.util.ArrayList.forEach(ArrayList.java:1596)
+]]></failure>
+  </testcase>
+  <testcase name="isZeroForNoPrices" classname="calc.CalcTest" time="0.001"/>
+</testsuite>

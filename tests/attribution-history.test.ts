@@ -154,7 +154,10 @@ describe('working-tree states', () => {
     expect(files.get('kept.ts')).toHaveLength(3);
   });
 
-  it('skips untracked nested repositories and submodules instead of failing', async () => {
+  // Many git calls (it builds a submodule); slow where starting git is slow (Windows).
+  it('skips untracked nested repositories and submodules instead of failing', {
+    timeout: 30_000,
+  }, async () => {
     const sub = newRepo();
     sub.write('lib.ts', linesOf('lib', 3), HUMAN);
     sub.commit(ALICE, 'lib');

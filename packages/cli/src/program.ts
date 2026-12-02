@@ -4,6 +4,7 @@ import { registerConfigCommands } from './commands/config-command.ts';
 import { registerDoctorCommand } from './commands/doctor.ts';
 import { registerInitCommand } from './commands/init.ts';
 import { registerMarkCommands } from './commands/mark.ts';
+import { registerPrepareCommand } from './commands/prepare.ts';
 import { registerStatusCommand } from './commands/status.ts';
 import { ExitCode } from './exit-codes.ts';
 import { type CliIo, processIo } from './io.ts';
@@ -35,6 +36,7 @@ export function createProgram(io: CliIo = processIo()): Command {
 
   registerInitCommand(program, io);
   registerStatusCommand(program, io);
+  registerPrepareCommand(program, io);
   registerMarkCommands(program, io);
   registerDoctorCommand(program, io);
   registerConfigCommands(program, io);

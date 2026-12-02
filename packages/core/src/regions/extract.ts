@@ -1,4 +1,4 @@
-import type { Node, Tree } from 'web-tree-sitter';
+import type { Node, QueryMatch, Tree } from 'web-tree-sitter';
 import { Parser, Query } from 'web-tree-sitter';
 import { toPosixPath } from '../glob.ts';
 import { sha1 } from '../hash.ts';
@@ -199,6 +199,38 @@ export class RegionExtractor {
    */
   captures(file: string, source: string, querySource: string): QueryCaptureInfo[] {
     return this.analyse(file, source, querySource, {}, false).captures;
+  }
+
+  /** True if the file has a syntax error (an ERROR or MISSING node anywhere in its tree). */
+  hasSyntaxError(file: string, source: string): boolean {
+    const tree = this.loadedFor(file).parser.parse(source);
+    if (!tree) throw new ParseFailedError(file);
+    try {
+      return tree.rootNode.hasError;
+    } finally {
+      tree.delete();
+    }
+  }
+
+  /**
+   * Runs another query of the plugin on a file and hands its matches, with live syntax nodes,
+   * to `use`. The tree is freed when `use` returns, so nodes must not escape it.
+   */
+  matches<T>(
+    file: string,
+    source: string,
+    querySource: string,
+    use: (matches: QueryMatch[], tree: Tree) => T,
+  ): T {
+    const loaded = this.loadedFor(file);
+    const query = this.queryFor(loaded.grammar, loaded.parser, file, querySource);
+    const tree = loaded.parser.parse(source);
+    if (!tree) throw new ParseFailedError(file);
+    try {
+      return use(query.matches(tree.rootNode), tree);
+    } finally {
+      tree.delete();
+    }
   }
 
   /**
