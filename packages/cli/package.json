@@ -47,6 +47,7 @@
   "dependencies": {
     "@naur/attribution": "workspace:*",
     "@naur/core": "workspace:*",
+    "@naur/drills": "workspace:*",
     "@naur/lang-csharp": "workspace:*",
     "@naur/lang-go": "workspace:*",
     "@naur/lang-java": "workspace:*",

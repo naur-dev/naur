@@ -1,6 +1,12 @@
 import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
-import { grammarSourcesFromManifest, type LanguagePlugin, RegionExtractor } from '@naur/core';
+import {
+  COMMON_OPERATORS,
+  grammarSourcesFromManifest,
+  type LanguagePlugin,
+  mutatorsFor,
+  RegionExtractor,
+} from '@naur/core';
 import { detectJsTestCommand, JS_TEST_FILE_GLOBS, jsFamilySyntax } from '@naur/lang-js';
 
 /** The package root: grammar/ and queries/ sit next to src/ and dist/. */
@@ -19,8 +25,9 @@ export function typescriptPlugin(): LanguagePlugin {
     grammarFor: (file) => (file.toLowerCase().endsWith('.tsx') ? TSX : TYPESCRIPT),
     regionQuery: readFileSync(new URL('queries/regions.scm', packageRoot), 'utf8'),
     callQuery: readFileSync(new URL('queries/calls.scm', packageRoot), 'utf8'),
+    mutationQuery: readFileSync(new URL('queries/mutations.scm', packageRoot), 'utf8'),
     literalAssertQueries: [],
-    mutators: [],
+    mutators: mutatorsFor(COMMON_OPERATORS),
     testFileGlobs: JS_TEST_FILE_GLOBS,
     syntax: jsFamilySyntax,
     detectTestCommand: detectJsTestCommand,

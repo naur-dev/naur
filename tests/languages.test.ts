@@ -192,6 +192,27 @@ describe.each(PLUGINS)('%s plugin', (id, plugin, extractor, file, source, callee
   });
 });
 
+describe('Rust calls inside macros', () => {
+  it('finds calls in macro arguments, where tests assert (assert_eq!(f(x), y))', async () => {
+    const { createRustExtractor } = await import('@naur/lang-rust');
+    const extractor = await createRustExtractor();
+    const source = [
+      'fn t() {',
+      '    assert_eq!(clamp(5, 1, 10), 5);',
+      '    assert!(naur_fixture::total(&[1]) == 1);',
+      '    println!("{}", x);',
+      '}',
+    ].join('\n');
+    const callees = extractor
+      .captures('tests/t.rs', source, rustPlugin().callQuery)
+      .filter((c) => c.name === 'callee')
+      .map((c) => c.text);
+    expect(callees).toEqual(expect.arrayContaining(['assert_eq', 'clamp', 'total', 'assert']));
+    // A name not followed by an argument list is not a call.
+    expect(callees).not.toContain('x');
+  });
+});
+
 describe('test-file globs (spec section 7)', () => {
   it.each([
     [rustPlugin, 'tests/integration.rs', true],

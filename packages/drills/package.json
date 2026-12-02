@@ -31,5 +31,19 @@
   "publishConfig": {
     "access": "public",
     "provenance": true
+  },
+  "dependencies": {
+    "@naur/attribution": "workspace:*",
+    "@naur/core": "workspace:*",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@naur/lang-csharp": "workspace:*",
+    "@naur/lang-go": "workspace:*",
+    "@naur/lang-java": "workspace:*",
+    "@naur/lang-js": "workspace:*",
+    "@naur/lang-python": "workspace:*",
+    "@naur/lang-rust": "workspace:*",
+    "@naur/lang-ts": "workspace:*"
   }
 }

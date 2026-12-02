@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="5" failures="0" errors="0" time="0.0049327">
+    <testsuite name="src/calc.test.ts" timestamp="2026-12-01T18:41:55.217Z" hostname="HOST" tests="5" failures="0" errors="0" skipped="0" time="0.0049327">
+        <testcase classname="src/calc.test.ts" name="clamp &gt; keeps values inside the range" time="0.0020949">
+        </testcase>
+        <testcase classname="src/calc.test.ts" name="clamp &gt; raises values below the range" time="0.0002689">
+        </testcase>
+        <testcase classname="src/calc.test.ts" name="clamp &gt; lowers values above the range" time="0.0002003">
+        </testcase>
+        <testcase classname="src/calc.test.ts" name="total &gt; adds prices" time="0.0002558">
+        </testcase>
+        <testcase classname="src/calc.test.ts" name="total &gt; is zero for no prices" time="0.0001865">
+        </testcase>
+    </testsuite>
+</testsuites>

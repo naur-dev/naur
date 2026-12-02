@@ -1,0 +1,25 @@
+   Compiling naur_fixture v0.0.0 (/work\rust)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.54s
+     Running unittests src\lib.rs (target\debug\build\naur_fixture/2b861e1d45c792f7\out\naur_fixture-2b861e1d45c792f7.exe)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+     Running tests\calc.rs (target\debug\build\naur_fixture/0bc4579b589aacce\out\calc-0bc4579b589aacce.exe)
+
+running 5 tests
+test adds_prices ... ok
+test lowers_values_above_the_range ... ok
+test keeps_values_inside_the_range ... ok
+test is_zero_for_no_prices ... ok
+test raises_values_below_the_range ... ok
+
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests naur_fixture
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
