@@ -205,3 +205,86 @@ describe('buildCallGraph', () => {
     expect(graph.calls.find((c) => c.name === 'parseInt')?.status).toBe('external');
   });
 });
+
+describe('buildCallGraph: names unique in the whole repository (spec section 10.3)', () => {
+  const fn = (
+    id: string,
+    name: string,
+    line: number,
+    kind: 'function' | 'method' = 'function',
+  ) => ({
+    id,
+    kind,
+    name,
+    qualifiedName: kind === 'method' ? `C.${name}` : name,
+    startLine: line,
+    endLine: line + 2,
+  });
+  const file = (
+    path: string,
+    lang: GraphFile['lang'],
+    regions: GraphFile['regions'],
+    calls: GraphFile['calls'],
+  ): GraphFile => ({
+    file: path,
+    lang,
+    isTest: false,
+    regions,
+    calls,
+    imports: [],
+  });
+  const files: GraphFile[] = [
+    file(
+      'a/use.ts',
+      'ts',
+      [fn('caller', 'caller', 1)],
+      [
+        { name: 'unique', line: 2 },
+        { name: 'twice', line: 2 },
+        { name: 'parseInt', line: 2 },
+        { name: 'save', qualifier: 'this', line: 3 },
+      ],
+    ),
+    file(
+      'b/lib.ts',
+      'ts',
+      [
+        fn('unique', 'unique', 1),
+        fn('twice1', 'twice', 5),
+        fn('parseInt', 'parseInt', 9),
+        fn('save', 'save', 13, 'method'),
+      ],
+      [],
+    ),
+    file('c/other.ts', 'ts', [fn('twice2', 'twice', 1)], []),
+    // Python's unique() is not TypeScript's: languages never mix.
+    file('p/m.py', 'python', [fn('py', 'py_caller', 1)], [{ name: 'unique', line: 2 }]),
+    file(
+      'g/a.go',
+      'go',
+      [fn('ga', 'Run', 1)],
+      [
+        { name: 'helper', line: 2 },
+        { name: 'Exported', line: 2 },
+      ],
+    ),
+    file('h/b.go', 'go', [fn('gb', 'helper', 1), fn('gc', 'Exported', 5)], []),
+  ];
+  const graph = buildCallGraph(files, createModuleResolver(files.map((f) => f.file)));
+  const status = (from: string, name: string) =>
+    graph.calls.find((c) => c.file === from && c.name === name);
+
+  it('resolves a name defined once anywhere, and drops one defined twice', () => {
+    expect(status('a/use.ts', 'unique')).toMatchObject({ status: 'internal', callee: 'unique' });
+    expect(status('a/use.ts', 'twice')?.status).toBe('ambiguous');
+    // this.save(): the only method of that name in the repository.
+    expect(status('a/use.ts', 'save')).toMatchObject({ status: 'internal', callee: 'save' });
+  });
+
+  it('never matches a built-in, another language, or an unexported Go function', () => {
+    expect(status('a/use.ts', 'parseInt')?.status).toBe('external');
+    expect(status('p/m.py', 'unique')?.status).toBe('external');
+    expect(status('g/a.go', 'helper')?.status).toBe('external');
+    expect(status('g/a.go', 'Exported')).toMatchObject({ status: 'internal', callee: 'gc' });
+  });
+});

@@ -35,11 +35,17 @@ One entry per build phase (spec section 22, Appendix B). Newest first.
     - then a name imported by name (a default import is ambiguous: its local name says
       nothing about the export);
     - then the same package (Go and Java folders, C# namespaces), then glob imports;
-    - otherwise external, except that Java and C# may call an inherited method bare, so
-      there it is ambiguous when any method has the name.
+    - then a name unique in the whole repository: exactly one function of that name in the
+      same language (TS and JS count as one), not nested in another function; in Java and C#
+      a method too, since a bare call may reach an inherited one. Two or more: ambiguous.
+      Never for a name the language defines itself (Python built-ins such as `compile`, Go's
+      predeclared functions such as `max`, JS globals such as `parseInt`, Rust's prelude
+      such as `drop`), nor for a lowercase Go function in another package (unexported);
+    - otherwise external.
   - **Calls with a receiver:**
     - `this.f()` / `self.f()`: a method of the caller's own class in the same file;
-      otherwise ambiguous (it may be inherited);
+      otherwise the only method of that name in the repository (same language), else
+      ambiguous;
     - `super.f()`, `base.f()` and unknown receivers (`x.f()`) are always ambiguous, or
       external when no region has the name;
     - a qualifier bound by an import (`u.parse`, `Util.format`, `money.Total`) resolves in
@@ -102,15 +108,16 @@ One entry per build phase (spec section 22, Appendix B). Newest first.
 3. **No predict-output drill without 3 distinct decoys.** Received values come only from
    vitest, jest and pytest, the runners whose failure messages print them.
 
-### Spec conflict: globally unique names
+### Globally unique names (decided by the owner, 2 December 2026)
 
-Section 10.3 says resolution goes "same module first, then imported modules, then globally
-unique names". The last step is **not built**: in TS, JS, Python and Rust a name that is not
-defined or imported in a file cannot refer to another module's function, so a globally
-unique match is a wrong edge (a builtin `compile()`, a callback `next()`, a parameter). Go,
-Java and C# reach other files of their package through the same-package step. The fixtures
-hold these shapes and expect them dropped. **Raised with the owner; the spec needs an
-update, or this decision reverted.**
+Section 10.3 resolves names "same module first, then imported modules, then globally unique
+names". The review removed the last step because, in TS, JS, Python and Rust, a name that is
+neither defined nor imported in a file cannot refer to another module's function. The owner
+chose to keep all three steps, so the global step is built (see Built above). Built-ins are
+excluded, and so are unexported lowercase Go functions outside their package. Without that,
+the fixtures' Go `max(a, b)` and Python `compile(...)` would become wrong edges, Go's below
+95% precision. Only those two fixture calls changed with the step; every other label is the
+same.
 
 ### Acceptance criteria
 
@@ -138,7 +145,7 @@ The review found 23 issues; all are fixed.
 | # | Finding | Fix |
 |---|---|---|
 | 1 | Rust calls inside macros other than `assert_eq!(f(x), …)` were missed or misread | Macro argument text is captured whole and read by `callsInMacroArgs` |
-| 2 | The globally-unique step made wrong edges | Removed (spec conflict above) |
+| 2 | The globally-unique step made wrong edges | Removed, then restored by the owner's decision with built-ins excluded (see above) |
 | 3 | Parameters and locals named like a function made edges | `scope.scm` per language; nested functions handled |
 | 4 | `super.f()` / `base.f()` resolved to the parent's method by name | Always ambiguous |
 | 5 | A named import of a class matched any method of the module | Class filter on the imported name |
@@ -173,9 +180,11 @@ The review found 23 issues; all are fixed.
 - **Test gap for methods.** A method that tests call only through a receiver
   (`cart.total()`) is ambiguous, so it counts as untested and its risk rises. Phase 6 matched
   names and overcounted instead. Watch real repositories for methods flagged as untested.
-- **Fewer edges than before** in TS, JS, Python and Rust (the globally unique step is gone):
-  fan-in is lower for functions called without an import, which is only possible through
-  globals.
+- **The global step can still make wrong edges** in TS, JS, Python and Rust. When a file
+  calls a name it neither defines nor imports (a callback field, a global from a script tag,
+  a monkey-patched name), and the repository has exactly one function of that name, the
+  call links to it. Parameters, locals and built-ins are excluded; anything else is not.
+  Watch real repositories for drills that name a caller that cannot reach the function.
 - **Rust macro text** is read with a regex: a macro whose arguments are not Rust expressions
   (a DSL) can produce calls that resolve by name if a function of that name is in scope.
 

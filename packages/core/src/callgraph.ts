@@ -175,6 +175,30 @@ export function callsInMacroArgs(text: string, line: number): CallSite[] {
   return calls;
 }
 
+/**
+ * Functions each language defines itself, callable without an import. A plain call to one of
+ * these names is the built-in, never a repository function found by the global step.
+ */
+const BUILTINS: Partial<Record<LangId, ReadonlySet<string>>> = {
+  python: new Set(
+    'abs aiter all anext any ascii bin bool breakpoint bytearray bytes callable chr classmethod compile complex delattr dict dir divmod enumerate eval exec filter float format frozenset getattr globals hasattr hash help hex id input int isinstance issubclass iter len list locals map max memoryview min next object oct open ord pow print property range repr reversed round set setattr slice sorted staticmethod str sum super tuple type vars zip __import__'.split(
+      ' ',
+    ),
+  ),
+  go: new Set(
+    'append cap clear close complex copy delete imag len make max min new panic print println real recover'.split(
+      ' ',
+    ),
+  ),
+  // TS and JS share the "js" family.
+  js: new Set(
+    'Array ArrayBuffer BigInt Boolean Buffer DataView Date Error EvalError Function Intl JSON Map Math Number Object Promise Proxy RangeError ReferenceError Reflect RegExp Set String Symbol SyntaxError TypeError URIError URL URLSearchParams WeakMap WeakRef WeakSet atob btoa clearInterval clearTimeout decodeURI decodeURIComponent encodeURI encodeURIComponent eval fetch isFinite isNaN parseFloat parseInt queueMicrotask require setImmediate setInterval setTimeout structuredClone'.split(
+      ' ',
+    ),
+  ),
+  rust: new Set('Box Err None Ok Some String Vec drop'.split(' ')),
+};
+
 /** The map's value for `key`, made with `make` the first time. */
 function entry<K, V>(map: Map<K, V>, key: K, make: () => V): V {
   let value = map.get(key);
@@ -261,6 +285,9 @@ export function buildCallGraph(
   };
 
   type Pick = { status: CallStatus; callee?: string };
+  /** TS and JS call each other; every other language only itself. */
+  const family = (lang: LangId) => (lang === 'ts' || lang === 'js' ? 'js' : lang);
+  const sameLanguage = (a: GraphFile, b: GraphFile) => family(a.lang) === family(b.lang);
   const unique = (cands: readonly { region: GraphRegion }[]): Pick =>
     cands.length === 1
       ? { status: 'internal', callee: (cands[0] as { region: GraphRegion }).region.id }
@@ -347,7 +374,12 @@ export function buildCallGraph(
         );
         if (fns.length > 0) return unique(fns);
       }
-      // An inherited method, or one defined elsewhere: not decidable here.
+      // An inherited method, or one defined elsewhere: resolved only when the repository has
+      // exactly one method of that name in this language (spec section 10.3).
+      const methods = everywhere.filter(
+        (c) => sameLanguage(c.file, from) && c.region.kind === 'method',
+      );
+      if (methods.length > 0) return unique(methods);
       return everywhere.length === 0 ? { status: 'external' } : { status: 'ambiguous' };
     }
 
@@ -388,12 +420,26 @@ export function buildCallGraph(
       const glob = globFiles(from);
       const inGlob = everywhere.filter((c) => glob.has(c.file.file) && reachable(c));
       if (inGlob.length > 0) return unique(inGlob);
-      // Nothing in scope has the name. In Java and C# a method of the class's parent may still
-      // be called bare; elsewhere it is a built-in, a global or a callback: not ours.
+      // 4. A name unique in the whole repository (spec section 10.3, the owner's decision): one
+      // function of that name in the same language, outside any other function. In Java and
+      // C# a bare call may also reach a method (one inherited from a parent class).
       const javaLike = from.lang === 'java' || from.lang === 'csharp';
-      return javaLike && everywhere.some((c) => c.region.kind === 'method')
-        ? { status: 'ambiguous' }
-        : { status: 'external' };
+      // A name the language itself defines (compile, max, parseInt, drop) is that built-in,
+      // and a lowercase Go function is unexported: never reachable from another package.
+      if (BUILTINS[family(from.lang)]?.has(name)) return { status: 'external' };
+      const global = everywhere.filter(
+        (c) =>
+          sameLanguage(c.file, from) &&
+          !(
+            from.lang === 'go' &&
+            /^[a-z_]/.test(name) &&
+            dirOf(c.file.file) !== dirOf(from.file)
+          ) &&
+          (c.region.kind !== 'method' || javaLike) &&
+          (c.parent === undefined || c.parent.kind !== 'function'),
+      );
+      if (global.length > 0) return unique(global);
+      return { status: 'external' };
     }
 
     if (everywhere.length === 0) return { status: 'external' };
