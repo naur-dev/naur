@@ -2,19 +2,31 @@
 // (spec section 12.1), so a warm `naur status` does not parse unchanged files again.
 import { mkdir, readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { type LangId, type Region, type RegionExtractor, sha1 } from '@naur/core';
+import {
+  ASSERTION_LOGIC,
+  type CallSite,
+  callsInMacroArgs,
+  findLiteralAssertions,
+  IMPORT_LOGIC,
+  type ImportBinding,
+  type LangId,
+  type LiteralAssertion,
+  LiteralValueSchema,
+  type LocalBinding,
+  parseImport,
+  type Region,
+  type RegionExtractor,
+  sha1,
+  splitCallee,
+} from '@naur/core';
 import { z } from 'zod';
 import packageJson from '../../package.json' with { type: 'json' };
 import { LANGUAGES } from './languages.ts';
 
 export const REGIONS_CACHE_FILE = '.naur/cache/regions.json';
-const REGIONS_CACHE_VERSION = 2;
+const REGIONS_CACHE_VERSION = 4;
 
-/** A call in a file: the called name (last identifier of the callee) and its line. */
-export interface CallSite {
-  name: string;
-  line: number;
-}
+export type { CallSite };
 
 export interface FileRegions {
   hash: string;
@@ -23,6 +35,14 @@ export interface FileRegions {
   generated: boolean;
   regions: Region[];
   calls: CallSite[];
+  /** What the file imports, for call resolution (section 10.3). */
+  imports: ImportBinding[];
+  /** Parameters and locals by line, so a local never resolves to a function (section 10.3). */
+  locals: LocalBinding[];
+  /** The Java package or C# namespaces the file declares. */
+  namespaces: string[];
+  /** Literal assertions in a test file (section 10.2). */
+  assertions: LiteralAssertion[];
 }
 
 const RegionSchema = z.strictObject({
@@ -52,18 +72,37 @@ const CacheSchema = z.strictObject({
       lang: RegionSchema.shape.lang,
       generated: z.boolean(),
       regions: z.array(RegionSchema),
-      calls: z.array(z.strictObject({ name: z.string(), line: z.int() })),
+      calls: z.array(
+        z.strictObject({ name: z.string(), qualifier: z.string().optional(), line: z.int() }),
+      ),
+      imports: z.array(
+        z.strictObject({
+          local: z.string(),
+          imported: z.string().optional(),
+          kind: z.enum(['named', 'namespace']),
+          module: z.string(),
+        }),
+      ),
+      locals: z.array(z.strictObject({ name: z.string(), line: z.int() })),
+      namespaces: z.array(z.string()),
+      assertions: z.array(
+        z.strictObject({
+          line: z.int(),
+          test: z.string(),
+          call: z.string(),
+          callee: z.strictObject({ name: z.string(), qualifier: z.string().optional() }),
+          args: z.array(LiteralValueSchema),
+          expected: LiteralValueSchema,
+          expectedText: z.string(),
+        }),
+      ),
     }),
   ),
 });
 
 /** The called name of a callee expression: `this.repo.save` → save, `pkg::f` → f. */
 export function calleeName(text: string): string | undefined {
-  // Trailing generic arguments (List<int>, f::<T>) and a Rust macro's "!" are not part of the name.
-  const match = /([A-Za-z_$][\w$]*)\s*(?:(?:::)?<[^<>]*>)?\s*!?\s*$/.exec(
-    text.replace(/\?\.|!\./g, '.'),
-  );
-  return match?.[1];
+  return splitCallee(text)?.name;
 }
 
 /**
@@ -80,7 +119,14 @@ export function regionsFingerprint(minRegionLoc: number): string {
   const languages = Object.fromEntries(
     Object.entries(LANGUAGES).map(([id, { plugin }]) => [
       id,
-      { region: plugin.regionQuery, call: plugin.callQuery, syntax: plugin.syntax },
+      {
+        region: plugin.regionQuery,
+        call: plugin.callQuery,
+        imports: plugin.importQuery,
+        scope: plugin.scopeQuery,
+        asserts: plugin.literalAssertQueries,
+        syntax: plugin.syntax,
+      },
     ]),
   );
   return sha1(
@@ -88,7 +134,10 @@ export function regionsFingerprint(minRegionLoc: number): string {
       version: packageJson.version,
       minRegionLoc,
       languages,
-      callee: calleeName.toString(),
+      callee: splitCallee.toString(),
+      macroCalls: callsInMacroArgs.toString(),
+      imports: IMPORT_LOGIC,
+      assertions: ASSERTION_LOGIC,
       generated: isGenerated.toString(),
     }),
   );
@@ -97,7 +146,7 @@ export function regionsFingerprint(minRegionLoc: number): string {
 export interface RegionsOptions {
   root: string;
   /** Repo-relative files with their language. */
-  files: readonly { file: string; lang: LangId }[];
+  files: readonly { file: string; lang: LangId; isTest?: boolean }[];
   minRegionLoc: number;
   /** Read and write .naur/cache/regions.json (default true). */
   useCache?: boolean;
@@ -109,7 +158,8 @@ async function readCache(root: string, fingerprint: string): Promise<Map<string,
       JSON.parse(await readFile(join(root, REGIONS_CACHE_FILE), 'utf8')),
     );
     if (parsed.success && parsed.data.fingerprint === fingerprint) {
-      return new Map(Object.entries(parsed.data.files));
+      // JSON has no undefined, so zod's "optional" fields are absent, as FileRegions expects.
+      return new Map(Object.entries(parsed.data.files)) as unknown as Map<string, FileRegions>;
     }
   } catch {
     // missing or unreadable: rebuilt
@@ -134,7 +184,7 @@ export async function extractAll(options: RegionsOptions): Promise<Map<string, F
 
   const result = new Map<string, FileRegions>();
   let changed = false;
-  for (const { file, lang } of options.files) {
+  for (const { file, lang, isTest = false } of options.files) {
     let source: string;
     try {
       source = await readFile(join(options.root, file), 'utf8');
@@ -149,20 +199,62 @@ export async function extractAll(options: RegionsOptions): Promise<Map<string, F
     }
     changed = true;
     if (isGenerated(source)) {
-      result.set(file, { hash, lang, generated: true, regions: [], calls: [] });
+      result.set(file, {
+        hash,
+        lang,
+        generated: true,
+        regions: [],
+        calls: [],
+        imports: [],
+        locals: [],
+        namespaces: [],
+        assertions: [],
+      });
       continue;
     }
     const extractor = await extractorFor(lang);
-    const analysis = extractor.analyse(file, source, LANGUAGES[lang].plugin.callQuery, {
-      minRegionLoc: options.minRegionLoc,
-    });
+    const { plugin } = LANGUAGES[lang];
+    const analysis = extractor.analyseAll(
+      file,
+      source,
+      [plugin.callQuery, plugin.importQuery, plugin.scopeQuery],
+      {
+        minRegionLoc: options.minRegionLoc,
+      },
+    );
     const calls: CallSite[] = [];
-    for (const capture of analysis.captures) {
+    for (const capture of analysis.captures[0] ?? []) {
+      if (capture.name === 'macro.args') {
+        // Rust keeps a macro's arguments as plain tokens: find the calls in their text.
+        calls.push(...callsInMacroArgs(capture.text, capture.line));
+        continue;
+      }
       if (capture.name !== 'callee') continue;
-      const name = calleeName(capture.text);
-      if (name) calls.push({ name, line: capture.line });
+      const split = splitCallee(capture.text);
+      if (split) calls.push({ ...split, line: capture.line });
     }
-    result.set(file, { hash, lang, generated: false, regions: analysis.regions, calls });
+    const imports: ImportBinding[] = [];
+    const namespaces: string[] = [];
+    for (const capture of analysis.captures[1] ?? []) {
+      if (capture.name === 'import') imports.push(...parseImport(lang, capture.text));
+      else if (capture.name === 'namespace') namespaces.push(capture.text.replace(/\s+/g, ''));
+    }
+    const locals: LocalBinding[] = (analysis.captures[2] ?? [])
+      .filter((c) => c.name === 'local')
+      .map((c) => ({ name: c.text, line: c.line }));
+    // Literal assertions, for predict-output drills (section 10.2): in test files only.
+    const assertions = isTest ? findLiteralAssertions(extractor, plugin, file, source) : [];
+    result.set(file, {
+      hash,
+      lang,
+      generated: false,
+      regions: analysis.regions,
+      calls,
+      imports,
+      locals,
+      namespaces,
+      assertions,
+    });
   }
   // Files that are gone (or could not be read) drop out of the cache.
   if ([...cached.keys()].some((file) => !result.has(file))) changed = true;

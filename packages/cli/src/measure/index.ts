@@ -35,10 +35,11 @@ import {
   riskWeight,
   splitLines,
 } from '@naur/core';
+import { repoCallGraph } from './callgraph.ts';
 import { CHURN_DAYS, churnOf, readChurn } from './churn.ts';
 import { LANGUAGES, languageOf } from './languages.ts';
 import { extractAll } from './regions.ts';
-import { callersByName, callName, type SignalFile, testGapOf, testIndex } from './signals.ts';
+import { fanInOf, testGapOf, testStems } from './signals.ts';
 
 export interface MeasuredRegion extends CoverageRegion {
   lang: LangId;
@@ -260,14 +261,8 @@ export async function measureRepo(options: MeasureOptions): Promise<Measurement>
   const withRegions = sourceFiles.filter((f) => (extracted.get(f.file)?.regions.length ?? 0) > 0);
   const generated = (file: string) => extracted.get(file)?.generated === true;
 
-  const signalFiles: SignalFile[] = scanned.map((f) => ({
-    file: f.file,
-    regions: extracted.get(f.file)?.regions ?? [],
-    calls: extracted.get(f.file)?.calls ?? [],
-    isTest: f.isTest,
-  }));
-  const callers = callersByName(signalFiles);
-  const tests = testIndex(signalFiles);
+  const graph = await timed('call graph', repoCallGraph(root, scanned, extracted));
+  const stems = testStems(scanned);
 
   // Authors of the commits that last touched each line, for the authoring prior.
   const shas = new Set<string>();
@@ -358,8 +353,8 @@ export async function measureRepo(options: MeasureOptions): Promise<Measurement>
         agentLines,
         highConfidenceAgentLines: high,
         churn90d: churnOf(touches.get(file), region.startLine, region.endLine),
-        callers: callers.get(callName(region))?.size ?? 0,
-        testGap: testGapOf(region, tests),
+        callers: fanInOf(region.id, graph),
+        testGap: testGapOf(region, graph, stems),
         lines: counted,
       });
     }

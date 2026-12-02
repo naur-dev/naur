@@ -29,7 +29,11 @@ export function goPlugin(): LanguagePlugin {
     regionQuery: readFileSync(new URL('queries/regions.scm', packageRoot), 'utf8'),
     callQuery: readFileSync(new URL('queries/calls.scm', packageRoot), 'utf8'),
     mutationQuery: readFileSync(new URL('queries/mutations.scm', packageRoot), 'utf8'),
-    literalAssertQueries: [],
+    importQuery: readFileSync(new URL('queries/imports.scm', packageRoot), 'utf8'),
+    scopeQuery: readFileSync(new URL('queries/scope.scm', packageRoot), 'utf8'),
+    literalAssertQueries: [
+      readFileSync(new URL('queries/literal-asserts.scm', packageRoot), 'utf8'),
+    ],
     mutators: mutatorsFor([...COMMON_OPERATORS, 'check-flip']),
     testFileGlobs: GO_TEST_FILE_GLOBS,
     syntax: goSyntax,

@@ -10,7 +10,9 @@
       "!**/*.md",
       "!fixtures/regions",
       "!fixtures/logs/*/repo",
-      "!fixtures/logs/**/*.jsonl"
+      "!fixtures/logs/**/*.jsonl",
+      "!fixtures/callgraph",
+      "!fixtures/mutation"
     ]
   },
   "formatter": {

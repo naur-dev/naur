@@ -47,6 +47,25 @@ export type * from './types.ts';
 /** npm name of this package. */
 export const packageName = '@naur/core';
 export {
+  ASSERTION_LOGIC,
+  findLiteralAssertions,
+  type LiteralAssertion,
+  splitCall,
+} from './assertions.ts';
+export {
+  buildCallGraph,
+  type CallGraph,
+  type CallSite,
+  type CallStatus,
+  callNameOf,
+  callsInMacroArgs,
+  type GraphFile,
+  type GraphRegion,
+  type LocalBinding,
+  type ResolvedCall,
+  splitCallee,
+} from './callgraph.ts';
+export {
   baselineOf,
   breakdown,
   type CoverageRegion,
@@ -57,6 +76,22 @@ export {
   type Hotspot,
   hotspots,
 } from './coverage.ts';
+export {
+  createModuleResolver,
+  IMPORT_LOGIC,
+  type ImportBinding,
+  type ModuleResolver,
+  parseImport,
+} from './imports.ts';
+export {
+  formatLiteral,
+  LITERAL_LOGIC,
+  type LiteralValue,
+  LiteralValueSchema,
+  literalKey,
+  parseLiteral,
+  splitTopLevel,
+} from './literal.ts';
 export {
   COMMON_OPERATORS,
   MUTATION_OPERATORS,

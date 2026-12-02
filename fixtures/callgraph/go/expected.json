@@ -1,0 +1,21 @@
+{
+  "description": "Every call site, keyed file:line:name. A value is the called region (qualifiedName@file); \"drop\" means the call must not become an edge (external, or ambiguous). m.Round through a method receiver is dropped: naur does not track receiver variables.",
+  "calls": {
+    "util/util.go:9:Sprintf": "drop",
+    "util/util.go:13:ParseFloat": "drop",
+    "money/money.go:12:Round": "drop",
+    "money/money.go:21:TrimSpace": "drop",
+    "money/money.go:22:Add": "drop",
+    "money/money.go:23:Format": "Format@util/util.go",
+    "money/money.go:23:Parse": "Parse@util/util.go",
+    "money/money.go:27:Total": "Total@money/money.go",
+    "store/store.go:6:Println": "drop",
+    "report/report.go:6:Total": "Total@money/money.go",
+    "report/report.go:7:Save": "drop",
+    "report/report.go:8:helper": "helper@report/report.go",
+    "report/report.go:14:len": "drop",
+    "traps/traps.go:8:max": "drop",
+    "traps/traps.go:13:helper": "drop",
+    "traps/traps.go:17:helper": "drop"
+  }
+}

@@ -10,6 +10,8 @@ export interface TestResult {
    * could not run (a pytest fixture or collection error), which rejects a mutant.
    */
   status: 'passed' | 'failed' | 'error' | 'skipped';
+  /** The failure message, when the runner reports one ("expected -6 to be 6"). */
+  message?: string;
 }
 
 interface XmlElement {
@@ -82,19 +84,21 @@ export function parseJUnit(xml: string, options: { errorIsFailure?: boolean } = 
   for (const el of walk(parseXml(xml))) {
     if (el.name !== 'testcase') continue;
     const { classname, name } = el.attributes;
-    const failed = el.children.some((c) => c.name === 'failure');
+    const failure = el.children.find((c) => c.name === 'failure');
     const errored = el.children.some((c) => c.name === 'error');
     const skipped = el.children.some((c) => c.name === 'skipped');
+    const message = (failure ?? el.children.find((c) => c.name === 'error'))?.attributes.message;
     results.push({
       name: classname ? `${classname} > ${name ?? ''}` : (name ?? ''),
       status:
-        failed || (errored && errorIsFailure)
+        failure || (errored && errorIsFailure)
           ? 'failed'
           : errored
             ? 'error'
             : skipped
               ? 'skipped'
               : 'passed',
+      ...(message ? { message } : {}),
     });
   }
   return results;
@@ -128,10 +132,17 @@ export function parseJestJson(text: string): TestResult[] {
   for (const file of files) {
     const assertions = (file as { assertionResults?: unknown }).assertionResults;
     if (!Array.isArray(assertions)) continue;
-    for (const a of assertions as { fullName?: string; title?: string; status?: string }[]) {
+    for (const a of assertions as {
+      fullName?: string;
+      title?: string;
+      status?: string;
+      failureMessages?: unknown;
+    }[]) {
+      const message = Array.isArray(a.failureMessages) ? a.failureMessages.join('\n') : undefined;
       results.push({
         name: a.fullName ?? a.title ?? '',
         status: a.status === 'passed' ? 'passed' : a.status === 'failed' ? 'failed' : 'skipped',
+        ...(message ? { message } : {}),
       });
     }
   }

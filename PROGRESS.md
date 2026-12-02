@@ -2,6 +2,183 @@
 
 One entry per build phase (spec section 22, Appendix B). Newest first.
 
+## Phase 8: Call graph, call-path and predict-output drills (2 December 2026)
+
+### Built
+
+- **Imports** (`packages/core/src/imports.ts`, `packages/lang-*/queries/imports.scm`):
+  - `parseImport` reads one import statement per language:
+    - JS/TS `import` and `require`;
+    - Python `import` and `from … import`, relative ones included;
+    - Go imports with aliases;
+    - Rust `use` groups, aliases and globs, and `mod x;`;
+    - Java imports, `import static` and globs;
+    - C# `using`, `using static` and aliases.
+  - `createModuleResolver` maps a module to the repository files it names, or "external":
+    - JS/TS relative paths with extensions and `index` files;
+    - Python dotted and relative modules (also under `src/`);
+    - Go packages under the `go.mod` module path;
+    - Rust `crate::`, `self::`, `super::` and crate names. `crate::` is the crate the file
+      belongs to (its nearest `Cargo.toml`), so workspaces with several crates work.
+      Crate roots (`lib.rs`, `main.rs`, `tests/*.rs`, `src/bin/*.rs`) and `mod.rs` own their
+      folder for `mod x;`;
+    - Java classes and packages;
+    - C# namespaces, from the namespaces each file declares.
+  - Lookups use indexes built once, not a scan of every file.
+- **Call graph** (`packages/core/src/callgraph.ts`), section 10.3. Each call is resolved to
+  exactly one region, or marked external (certainly not ours) or ambiguous (dropped).
+  - **Plain calls** `f()`:
+    - a parameter or local of the caller named `f` shadows everything (new `scope.scm`
+      query per language);
+    - then the same file (a nested function only from inside its parent; a method only
+      from its own class, and only in Java and C#);
+    - then a name imported by name (a default import is ambiguous: its local name says
+      nothing about the export);
+    - then the same package (Go and Java folders, C# namespaces), then glob imports;
+    - otherwise external, except that Java and C# may call an inherited method bare, so
+      there it is ambiguous when any method has the name.
+  - **Calls with a receiver:**
+    - `this.f()` / `self.f()`: a method of the caller's own class in the same file;
+      otherwise ambiguous (it may be inherited);
+    - `super.f()`, `base.f()` and unknown receivers (`x.f()`) are always ambiguous, or
+      external when no region has the name;
+    - a qualifier bound by an import (`u.parse`, `Util.format`, `money.Total`) resolves in
+      that module, and for a class import, in that class only;
+    - a capitalised class (`Money.create`) only in this file, package or glob imports;
+    - Rust paths (`crate::util::f`, `super::f`, `self::f`, `shop::money::f`) through the
+      module resolver.
+  - **Rust macros.** tree-sitter keeps macro arguments as plain tokens, so the call query
+    captures the argument text and `callsInMacroArgs` reads the calls in it (strings
+    blanked; `x.trim()` has an unknown receiver; paths are kept).
+  - The graph records callers (outside tests), calls from tests, ordered callees and each
+    region's resolution share. It replaces Phase 6's temporary fan-in, and test-gap now uses
+    calls from test files.
+- **Literal assertions** (`packages/core/src/literal.ts`, `assertions.ts`,
+  `packages/lang-*/queries/literal-asserts.scm`):
+  - literals in every language: numbers with suffixes and `_`, strings (escapes, raw strings,
+    Go backticks, C# verbatim), booleans, null per language and lists;
+  - not read, so never asked: interpolated strings, Python triple-quoted strings, and
+    Go/Rust/Java/C# single-quoted literals (chars, runes, lifetimes);
+  - an assertion is a call with literal arguments compared with a literal (`expect(f(1)).toBe(2)`,
+    `assert f(1) == 2`, `assert_eq!(f(1), 2)`, `assertEquals(2, f(1))`, `Assert.Equal(2, F(1))`,
+    Go `if got := f(1); got != 2` and testify's `assert.Equal(t, 2, f(1))`), found in test files only and cached with the regions;
+  - test names follow the runner (`describe > it` for vitest and jest, the function name
+    elsewhere), so a failing result can be matched to its assertion.
+- **Received values.** `prepare` reads, for each killed mutant, what the tested call returned,
+  from vitest, jest and pytest failure messages, and stores it in the mutant cache as JSON per
+  assertion (`received`). Values, never source text. `receivedFor` reads them back through a
+  zod schema.
+- **Predict-output drill** (`packages/drills/src/predict-output.ts`): "What does this call
+  return?", with the call and the function's code.
+  - Decoys: received values first, then type-aware near misses (numbers keep the expected
+    value's decimals).
+  - All options, the right one too, are written the same way, so none stands out by its
+    spelling.
+  - Options are compared by value (`6`, `6.0` and `+6` are one answer); exactly one is right.
+  - No drill without 3 distinct decoys (booleans, null, `""` and `[]`), or when the
+    function's own code shows the call.
+- **Call-path drill** (`packages/drills/src/call-path.ts`):
+  - "Which of these functions can call X directly?" (choose all): X's real callers and
+    non-callers from the same folder. A function with any call by X's name that is not
+    resolved to a different region is never a decoy.
+  - "What does X call first when Y is true?" (choose one): an `if` whose block starts with
+    one resolved call. Functions called before the block or in the condition are never
+    decoys; one-line branches are skipped.
+  - Only when at least 90% of the calls made inside X are resolved (decided: to a region or
+    certainly external).
+  - Labels add the file, then the line, when two options would read the same.
+  - Scoring: the exact set is correct; some right options and no wrong one is partial; any
+    wrong option is wrong.
+- **Caches.** The regions cache (version 4) adds calls with qualifiers, imports, namespaces,
+  locals and assertions. Its fingerprint includes every query and the full source of the
+  import, literal and assertion logic (`IMPORT_LOGIC`, `LITERAL_LOGIC`, `ASSERTION_LOGIC`),
+  so any change rebuilds it.
+
+### Decisions (approved by the owner before the build)
+
+1. **Method calls.** Only plain calls and `this`/`self` calls could use a name-based
+   fallback; calls on unknown receivers are dropped.
+2. **The 90% rule** counts the calls made inside X.
+3. **No predict-output drill without 3 distinct decoys.** Received values come only from
+   vitest, jest and pytest, the runners whose failure messages print them.
+
+### Spec conflict: globally unique names
+
+Section 10.3 says resolution goes "same module first, then imported modules, then globally
+unique names". The last step is **not built**: in TS, JS, Python and Rust a name that is not
+defined or imported in a file cannot refer to another module's function, so a globally
+unique match is a wrong edge (a builtin `compile()`, a callback `next()`, a parameter). Go,
+Java and C# reach other files of their package through the same-package step. The fixtures
+hold these shapes and expect them dropped. **Raised with the owner; the spec needs an
+update, or this decision reverted.**
+
+### Acceptance criteria
+
+| Criterion | Proven by |
+|---|---|
+| Call graph precision of at least 95% on fixtures (no wrong edges); unresolved calls are dropped, not guessed | `packages/cli/src/measure/callgraph.test.ts` over `fixtures/callgraph/<lang>/` for all 7 languages. Every call site is labelled by hand in `expected.json` (a region, or "drop"), with repeated calls on one line keyed `#2`. The test requires: no call site missing or extra; no wrong edge (precision 100%); every "drop" dropped; every expected edge found. The fixtures hold the traps: library methods sharing our names, the same name in two modules, renamed, namespace and default imports, unknown receivers, shadowing parameters and locals, `super`/`base`, globals named like our classes (`Buffer.from`), builtins (`compile`, `max`), nested functions, relative subpackage imports, a Rust workspace path, calls inside Rust macros, `mod.rs` and `super::`. |
+| Every predict-output drill has exactly one correct option and at least 3 distinct decoys | `packages/drills/src/predict-output.test.ts`: over 1,000 drills across all 7 languages and every kind of literal, each option is read back as a literal of that language; exactly one equals the expected value, no two are equal, and there are at least 3 decoys. Values without 3 near misses are refused. An end-to-end test builds a drill from an assertion parsed from a real test file and cached received values. `tests/mutation/prepare.test.ts` proves received values are recorded for TS, JS and Python on real runs. |
+
+### Facts verified
+
+- Failure message formats, from real runs captured in `fixtures/test-results` (scrubbed):
+  vitest 5.1.2 (`expected -6 to be 6`) and pytest 9.0.3 (`assert -6 == 6`). **Not verified
+  on a real run:** jest's `Expected:` / `Received:` lines in `failureMessages`. Its test uses
+  a hand-written message, because no fixture uses jest; capture one when a jest fixture is
+  added. Go, Cargo, Maven and .NET print the values
+  in free text that differs per assertion library, so they give no received values.
+- Grammar node and field names for every query (`imports.scm`, `literal-asserts.scm`,
+  `scope.scm`) were checked against each grammar's real syntax tree; all compile, and the
+  fixture tests run them.
+
+### Review (subagent) and fixes
+
+The review found 23 issues; all are fixed.
+
+| # | Finding | Fix |
+|---|---|---|
+| 1 | Rust calls inside macros other than `assert_eq!(f(x), …)` were missed or misread | Macro argument text is captured whole and read by `callsInMacroArgs` |
+| 2 | The globally-unique step made wrong edges | Removed (spec conflict above) |
+| 3 | Parameters and locals named like a function made edges | `scope.scm` per language; nested functions handled |
+| 4 | `super.f()` / `base.f()` resolved to the parent's method by name | Always ambiguous |
+| 5 | A named import of a class matched any method of the module | Class filter on the imported name |
+| 6 | Python `from . import util` in a subpackage | Resolved relative to the package |
+| 7 | Rust `crate::` always meant the root `src/`; `mod` from `tests/*.rs` looked in the wrong folder | Crates per `Cargo.toml`; crate roots own their folder |
+| 8 | A capitalised receiver matched a class anywhere in the repository | Only this file, package or glob imports |
+| 9 | Default imports resolved to the module's function of the same local name | Ambiguous |
+| 10 | Fixtures did not cover these shapes, and repeated calls on a line hid each other | Trap files in every language; `#2` keys |
+| 11 | The 90% test passed for the wrong reason (the target had no callers) | The target now has a caller; a positive control too |
+| 12 | The correct option kept the test's spelling (`6_000`) and stood out | Written like the decoys |
+| 13 | Float near misses printed `0.30000000000000004`; char literals and triple-quoted strings were read as strings; the function's code could show the answer | Decimals kept; those literals refused; such drills refused |
+| 14 | Cached values were read with `z.json()` | `LiteralValueSchema` and `receivedFor` |
+| 15 | The cache fingerprint missed helper functions | Full logic sources in the fingerprint |
+| 16 | Java `import static` was ignored | Imported names skip the receiver rule |
+| 17 | A decoy could call X through an external-judged call | Any call by X's name that is not a resolved edge elsewhere excludes it |
+| 18 | Two options could read the same (overloads in one file) | Labels add the line |
+| 19 | A function called in the branch condition could be a decoy, or "first" | Excluded; one-line branches skipped |
+| 20 | Choosing a wrong option next to a right one scored partial | Scored wrong |
+| 21 | Methods called only through a receiver now look untested (test gap) | Documented below as a risk |
+| 22 | `splitCallee` broke on quotes in arguments | Quote-aware scan |
+| 23 | Call graph and `prepare` did repeated linear scans | Indexes |
+
+### Deferred
+
+- The drill session UI that asks these drills: Phase 9.
+- Received values for Go, Rust, Java and C#: their messages depend on the assertion library.
+- Python and JS methods called through `self.x.method()` or a typed receiver stay
+  ambiguous; type inference is out of scope.
+
+### Risks and things to watch
+
+- **Test gap for methods.** A method that tests call only through a receiver
+  (`cart.total()`) is ambiguous, so it counts as untested and its risk rises. Phase 6 matched
+  names and overcounted instead. Watch real repositories for methods flagged as untested.
+- **Fewer edges than before** in TS, JS, Python and Rust (the globally unique step is gone):
+  fan-in is lower for functions called without an import, which is only possible through
+  globals.
+- **Rust macro text** is read with a regex: a macro whose arguments are not Rust expressions
+  (a DSL) can produce calls that resolve by name if a function of that name is in scope.
+
 ## Phase 7: Mutation engine and spot-the-bug drill (2 December 2026)
 
 ### Built

@@ -99,9 +99,9 @@ describe('result parsers on real runner output', () => {
   it('treats pytest errors as errors (setup failed) but other runners’ errors as failures', () => {
     const xml =
       '<testsuite><testcase classname="t" name="a"><error message="fixture"/></testcase></testsuite>';
-    expect(parseJUnit(xml)).toEqual([{ name: 't > a', status: 'failed' }]);
+    expect(parseJUnit(xml)).toEqual([{ name: 't > a', status: 'failed', message: 'fixture' }]);
     expect(parseJUnit(xml, { errorIsFailure: false })).toEqual([
-      { name: 't > a', status: 'error' },
+      { name: 't > a', status: 'error', message: 'fixture' },
     ]);
   });
 

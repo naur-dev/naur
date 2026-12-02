@@ -19,6 +19,12 @@ const MutantRecordSchema = z.strictObject({
   status: z.enum(['killed', 'rejected', 'survived']),
   /** Tests that failed with the mutant (killed only). */
   failingTests: z.array(z.string()),
+  /**
+   * What the tested calls returned with this mutant (killed only), by assertion
+   * ("<test file>:<line>"), as JSON values: decoys for predict-output drills (section 10.2).
+   * Values a call returned, not source text.
+   */
+  received: z.record(z.string(), z.string()).optional(),
 });
 export type MutantRecord = z.infer<typeof MutantRecordSchema>;
 

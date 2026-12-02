@@ -11,7 +11,7 @@ import {
   writeRegionMutants,
 } from './cache.ts';
 import { goZero, type Mutation, plusOne, rustZero } from './mutate/engine.ts';
-import { tryOrder } from './prepare.ts';
+import { isTestNamed, receivedValues, tryOrder } from './prepare.ts';
 import { testEnv } from './runner/verify.ts';
 
 const work = mkdtempSync(join(tmpdir(), 'naur-cache-test-'));
@@ -123,5 +123,39 @@ describe('helpers', () => {
     expect(env.GOPROXY).toBe('off');
     expect(env.PYTHONDONTWRITEBYTECODE).toBe('1');
     expect(env.MSBUILDDISABLENODEREUSE).toBe('1');
+  });
+});
+
+describe('received values for predict-output decoys', () => {
+  it('matches a runner test name to the test that holds the assertion', () => {
+    expect(isTestNamed('src/calc.test.ts > total > adds prices', 'total > adds prices')).toBe(true);
+    expect(isTestNamed('tests.test_calc > test_adds', 'test_adds')).toBe(true);
+    expect(isTestNamed('NaurFixture.CalcTests.Adds', 'Adds')).toBe(true);
+    expect(isTestNamed('adds_prices', 'adds_prices')).toBe(true);
+    expect(isTestNamed('tests.test_calc > test_adds_more', 'test_adds')).toBe(false);
+    expect(isTestNamed('x > readds', 'adds')).toBe(false);
+    expect(isTestNamed('anything', '')).toBe(false);
+  });
+
+  it('reads what the call returned from the failing test, by assertion', () => {
+    const run = {
+      exitCode: 1,
+      timedOut: false,
+      tail: '',
+      results: [
+        {
+          name: 'f > total > adds',
+          status: 'failed' as const,
+          message: 'expected -6 to be 6 // Object.is equality',
+        },
+        { name: 'f > clamp > keeps', status: 'passed' as const },
+      ],
+    };
+    const assertions = [
+      { key: 'f:3', test: 'total > adds', expected: 6, lang: 'ts' as const },
+      { key: 'f:9', test: 'clamp > keeps', expected: 5, lang: 'ts' as const },
+    ];
+    expect(receivedValues(run, assertions)).toEqual({ received: { 'f:3': '-6' } });
+    expect(receivedValues({ ...run, results: [] }, assertions)).toEqual({});
   });
 });

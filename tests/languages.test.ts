@@ -2,11 +2,13 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import {
+  callsInMacroArgs,
   type LanguagePlugin,
   matchesAnyGlob,
   type Region,
   type RegionExtractor,
   regionId,
+  splitCallee,
 } from '@naur/core';
 import { createCSharpExtractor, csharpPlugin, detectCsharpTestCommand } from '@naur/lang-csharp';
 import { createGoExtractor, detectGoTestCommand, goPackagePatterns, goPlugin } from '@naur/lang-go';
@@ -182,7 +184,9 @@ const PLUGINS: [string, () => LanguagePlugin, () => RegionExtractor, string, str
 describe.each(PLUGINS)('%s plugin', (id, plugin, extractor, file, source, callee) => {
   it('has a call query that compiles and finds calls', () => {
     const captures = extractor().captures(file, source, plugin().callQuery);
-    expect(captures.filter((c) => c.name === 'callee').map((c) => c.text)).toContain(callee);
+    // The called name as naur reads it (Java captures the whole invocation, g()).
+    const names = captures.filter((c) => c.name === 'callee').map((c) => splitCallee(c.text)?.name);
+    expect(names).toContain(callee);
   });
 
   it('declares its id and at least one extension and test glob', () => {
@@ -203,13 +207,25 @@ describe('Rust calls inside macros', () => {
       '    println!("{}", x);',
       '}',
     ].join('\n');
-    const callees = extractor
-      .captures('tests/t.rs', source, rustPlugin().callQuery)
-      .filter((c) => c.name === 'callee')
-      .map((c) => c.text);
-    expect(callees).toEqual(expect.arrayContaining(['assert_eq', 'clamp', 'total', 'assert']));
-    // A name not followed by an argument list is not a call.
-    expect(callees).not.toContain('x');
+    const captures = extractor.captures('tests/t.rs', source, rustPlugin().callQuery);
+    // tree-sitter keeps macro arguments as tokens: the calls are read from their text.
+    const calls = captures
+      .filter((c) => c.name === 'macro.args')
+      .flatMap((c) => callsInMacroArgs(c.text, c.line));
+    expect(calls).toEqual([
+      { name: 'clamp', line: 2 },
+      { name: 'total', qualifier: 'naur_fixture', line: 3 },
+    ]);
+    // A name not followed by an argument list is not a call; strings are not read.
+    expect(calls.map((c) => c.name)).not.toContain('x');
+    // Macros are captured apart: format!() must never resolve to a function called format.
+    const callees = captures.filter((c) => c.name === 'callee').map((c) => c.text);
+    expect(callees).not.toContain('assert_eq');
+    expect(captures.filter((c) => c.name === 'macro').map((c) => c.text)).toEqual([
+      'assert_eq',
+      'assert',
+      'println',
+    ]);
   });
 });
 

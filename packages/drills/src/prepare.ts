@@ -3,7 +3,14 @@
 // on the unmutated code (the baseline), then try mutants until enough are killed. Results go
 // to the mutant cache as operator IDs and locations only.
 import type { GitRunner } from '@naur/attribution';
-import type { LanguagePlugin, Region, RegionExtractor, TestCommand } from '@naur/core';
+import type {
+  LangId,
+  LanguagePlugin,
+  LiteralValue,
+  Region,
+  RegionExtractor,
+  TestCommand,
+} from '@naur/core';
 import {
   type MutantRecord,
   type RegionMutants,
@@ -11,6 +18,7 @@ import {
   writeRegionMutants,
 } from './cache.ts';
 import { applyMutation, findMutations, type Mutation } from './mutate/engine.ts';
+import { receivedFromMessage } from './predict-output.ts';
 import { classify, type RunOutcome, TestSession } from './runner/verify.ts';
 
 export interface PrepareRegion {
@@ -21,6 +29,17 @@ export interface PrepareRegion {
   extractor: RegionExtractor;
   /** How this region's language runs its tests (null: no test command detected). */
   command: TestCommand | null;
+  /** Literal assertions in tests that call this region (section 10.2). */
+  assertions?: readonly PrepareAssertion[];
+}
+
+export interface PrepareAssertion {
+  /** "<test file>:<line>". */
+  key: string;
+  /** The test's name as its runner reports it (the end of a failing test's name). */
+  test: string;
+  expected: LiteralValue;
+  lang: LangId;
 }
 
 export type RegionStatus =
@@ -77,6 +96,36 @@ export function tryOrder(mutations: readonly Mutation[]): Mutation[] {
 /** Test names with a status, sorted, so the cache is the same bytes for the same results. */
 const namesWith = (o: RunOutcome, status: 'passed' | 'failed') =>
   [...new Set(o.results.filter((r) => r.status === status).map((r) => r.name))].sort();
+
+/** True if a runner's test name is the test called `test` ("… > raises", "pkg.T.Raises"). */
+export function isTestNamed(resultName: string, test: string): boolean {
+  if (test === '' || !resultName.endsWith(test)) return false;
+  const before = resultName.slice(0, resultName.length - test.length);
+  return before === '' || /(\s>\s|\.|::|\/|#)$/.test(before);
+}
+
+/**
+ * What each assertion's call returned under a killed mutant, from the failing test's message
+ * (vitest, jest and pytest print it). Keys are sorted, so the cache bytes are stable.
+ */
+export function receivedValues(
+  run: RunOutcome,
+  assertions: readonly PrepareAssertion[],
+): { received?: Record<string, string> } {
+  const received: Record<string, string> = {};
+  for (const a of [...assertions].sort((x, y) => (x.key < y.key ? -1 : 1))) {
+    for (const result of run.results) {
+      if (result.status !== 'failed' || !result.message || !isTestNamed(result.name, a.test))
+        continue;
+      const value = receivedFromMessage(result.message, a.expected, a.lang);
+      if (value !== undefined) {
+        received[a.key] = JSON.stringify(value);
+        break;
+      }
+    }
+  }
+  return Object.keys(received).length > 0 ? { received } : {};
+}
 
 async function prepareRegion(
   session: TestSession,
@@ -135,6 +184,7 @@ async function prepareRegion(
       id: mutation.id,
       status,
       failingTests: status === 'killed' ? namesWith(run, 'failed') : [],
+      ...(status === 'killed' ? receivedValues(run, item.assertions ?? []) : {}),
     });
     outcome[status]++;
     if (outcome.killed >= killedWanted) break;

@@ -1,0 +1,29 @@
+{
+  "description": "Every call site, keyed file:line:name. A value is the called region (qualifiedName@file); \"drop\" means the call must not become an edge (external, or ambiguous). Macros (format!, println!, vec!) are not calls. x.round() on a float must not become a call to Money.round.",
+  "calls": {
+    "src/util.rs:6:parse": "drop",
+    "src/util.rs:6:unwrap": "drop",
+    "src/money.rs:8:round": "Money.round@src/money.rs",
+    "src/money.rs:12:round": "drop",
+    "src/money.rs:18:push": "drop",
+    "src/money.rs:18:add": "drop",
+    "src/money.rs:19:fmt": "format@src/util.rs",
+    "src/money.rs:19:parse": "parse@src/util.rs",
+    "src/money.rs:23:total": "total@src/money.rs",
+    "src/money.rs:23:new": "drop",
+    "src/report.rs:4:total": "total@src/money.rs",
+    "src/report.rs:5:save": "drop",
+    "src/report.rs:6:helper": "helper@src/report.rs",
+    "src/report.rs:12:round": "drop",
+    "tests/it.rs:5:parse": "parse@src/util.rs",
+    "tests/it.rs:6:save": "save@src/money.rs",
+    "tests/it.rs:7:drop": "drop",
+    "src/shapes/circle.rs:2:unit": "unit@src/shapes/mod.rs",
+    "src/shapes/mod.rs:8:radius": "radius@src/shapes/circle.rs",
+    "src/shapes/mod.rs:8:unit": "unit@src/shapes/mod.rs",
+    "src/traps.rs:4:trim": "drop",
+    "src/traps.rs:8:parse": "parse@src/util.rs",
+    "src/traps.rs:8:parse#2": "parse@src/util.rs",
+    "src/traps.rs:12:parse": "drop"
+  }
+}
