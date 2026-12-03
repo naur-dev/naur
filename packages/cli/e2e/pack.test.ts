@@ -78,7 +78,8 @@ describe('packed naur CLI', () => {
     const deps = [...workspaceDependencies(cliDir)];
     for (const dir of [cliDir, ...deps]) pack(dir);
     const tarballs = readdirSync(work).filter((f) => f.endsWith('.tgz'));
-    expect(tarballs.filter((f) => /^naur-\d/.test(f))).toHaveLength(1);
+    // The CLI's npm name is naur-cli; the command it installs is naur (checked below).
+    expect(tarballs.filter((f) => /^naur-cli-\d/.test(f))).toHaveLength(1);
     expect(tarballs).toHaveLength(deps.length + 1);
 
     const app = join(work, 'app');

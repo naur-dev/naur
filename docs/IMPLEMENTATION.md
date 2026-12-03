@@ -12,7 +12,7 @@ Document version 1.0 · 29 November 2026
 
 Status: ready to build
 
-License of the software: MIT · GitHub organisation: naur-dev · npm package: naur
+License of the software: MIT · GitHub organisation: naur-dev · npm package: naur-cli (command: naur)
 
 **Contents**
 
@@ -125,7 +125,7 @@ The name honours Peter Naur’s 1985 essay "Programming as Theory Building", whi
 | Five minutes a day | Default session is 5 minutes. naur never blocks a commit, a push or a merge. |
 | Honest numbers | Every score shows the confidence of the attribution behind it. Low-confidence data is labelled, not hidden. |
 | Private by default | Personal learning data lives outside the repository. Team views use aggregates only, and only when every member opts in. |
-| Works everywhere | One npx naur command on macOS, Linux and Windows. No native build step, no Docker. |
+| Works everywhere | One npx naur-cli command on macOS, Linux and Windows. No native build step, no Docker. |
 
 ## 2.4 Who it is for
 
@@ -838,7 +838,7 @@ jobs:
 
 - **Badge mode** (push to main): computes agent share (no personal data) and team coverage from committed team files; commits .naur/badge.json only if it changed.
 
-- **Contributor mode** (pull requests): lists the regions the PR touches and posts one comment asking the author to run npx naur check-pr \<number\> locally. The result is posted back as a PR comment and label naur:checked. It never blocks the merge.
+- **Contributor mode** (pull requests): lists the regions the PR touches and posts one comment asking the author to run npx naur-cli check-pr \<number\> locally. The result is posted back as a PR comment and label naur:checked. It never blocks the merge.
 
 ## 16.4 Contributor mode: honest limits
 
@@ -1809,7 +1809,7 @@ if one cannot be met, stop and explain why.
 
 - All CI green; all performance budgets met; every section 13 rule has a passing test or a documented manual check.
 
-- A new user goes from npx naur init to finishing a drill in under 3 minutes (timed with 3 testers).
+- A new user goes from npx naur-cli init to finishing a drill in under 3 minutes (timed with 3 testers).
 
 **Claude Code prompt: Phase 16**
 
@@ -1830,7 +1830,7 @@ Goal: Launch quality.
 
 Acceptance criteria:
 - All CI green; all performance budgets met; every section 13 rule has a passing test or a documented manual check.
-- A new user goes from npx naur init to finishing a drill in under 3 minutes (timed with 3 testers).
+- A new user goes from npx naur-cli init to finishing a drill in under 3 minutes (timed with 3 testers).
 
 Do not start the next phase. Do not skip or weaken any criterion;
 if one cannot be met, stop and explain why.
@@ -1842,7 +1842,7 @@ if one cannot be met, stop and explain why.
 
 - **Versioning:** Changesets. All packages release together as 1.0.0 at launch.
 
-- **npm:** publish naur (CLI) and @naur/\* (libraries) with provenance from GitHub Actions. Reserve the names on day 1 of Phase 0.
+- **npm:** publish naur-cli (the CLI; its command is naur) and @naur/\* (libraries) with provenance from GitHub Actions. Reserve the names on day 1 of Phase 0.
 
 - **VS Code:** publish with vsce to the Marketplace and ovsx to Open VSX from the same workflow.
 
@@ -1852,7 +1852,7 @@ if one cannot be met, stop and explain why.
 
 - **Docs:** deploy VitePress to GitHub Pages on every release.
 
-- **Release checklist:** changelog reviewed, docs updated, demo GIF current, smoke test of npx naur@latest init on a clean machine.
+- **Release checklist:** changelog reviewed, docs updated, demo GIF current, smoke test of npx naur-cli@latest init on a clean machine.
 
 # 24. Research plan
 
@@ -1981,7 +1981,7 @@ understand, and helps you catch up in 5 minutes a day.</p>
 [demo GIF: naur status -> naur drill -> coverage goes up]
 
 ## Quick start
-npx naur init
+npx naur-cli init
 naur status
 naur drill
 
@@ -2151,7 +2151,7 @@ These were correct to the best of available information in November 2026 but cha
 # Appendix D. Quick command reference
 
 ```bash
-npx naur init                 set up a repository
+npx naur-cli init             set up a repository
 naur status                   coverage, baseline, hotspots
 naur drill                    5-minute session
 naur prepare                  pre-build drills

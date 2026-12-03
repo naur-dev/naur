@@ -230,7 +230,7 @@ importers:
       '@xterm/headless':
         specifier: 6.0.0
         version: 6.0.0
-      naur:
+      naur-cli:
         specifier: workspace:*
         version: link:packages/cli
       node-pty:

@@ -32,7 +32,7 @@ import { createJavaScriptExtractor, javascriptPlugin } from '@naur/lang-js';
 import { createPythonExtractor, pythonPlugin } from '@naur/lang-python';
 import { createRustExtractor, rustPlugin } from '@naur/lang-rust';
 import { createTypeScriptExtractor, typescriptPlugin } from '@naur/lang-ts';
-import { createProgram, exitCodeFor } from 'naur';
+import { createProgram, exitCodeFor } from 'naur-cli';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 const repoRoot = resolve(import.meta.dirname, '../..');
