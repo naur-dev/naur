@@ -1,0 +1,8 @@
+ naur  5-minute session
+
+   3 drills · about 5 minutes · 1-day streak
+   1 due for review, 2 new from agent-written code
+
+   Coverage now   0.0%
+
+ enter start   q quit

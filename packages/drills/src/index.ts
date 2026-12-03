@@ -107,3 +107,11 @@ export {
   receivedFor,
   receivedFromMessage,
 } from './predict-output.ts';
+export {
+  drillsForRegion,
+  hintFor,
+  outcomeOf,
+  type RegionDrillContext,
+  type SessionDrill,
+  type UserAnswer,
+} from './session-drills.ts';

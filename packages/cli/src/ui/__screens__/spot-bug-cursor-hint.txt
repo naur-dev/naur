@@ -1,0 +1,18 @@
+ naur drill · 1 of 3 · 5:00 left                                   spot the bug
+ src/billing/invoice.ts › computeTotals                      agent 100%  w=16.9
+────────────────────────────────────────────────────────────────────────────────
+   14  export function computeTotals(items: Item[]): Totals {
+   15    let net = 0;
+   16    for (const item of items) {
+ ▸ 17      if (item.qty >= 0) {
+   18        net += item.price * item.qty; // a comment long enough to run past…
+   19      }
+   20    }
+   21    const vat = round(net * VAT_RATE);
+   22    return { net, vat, gross: net + vat, note: 'done' };
+   23  }
+────────────────────────────────────────────────────────────────────────────────
+ One line in this function is wrong. Which one?
+ Hint: Look closely at the comparisons.
+
+ ↑↓ move   enter answer   h hint   s skip   q quit

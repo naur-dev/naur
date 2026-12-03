@@ -1,0 +1,23 @@
+ naur drill · 1 of 1 · 5:00 left                             predict the output
+ src/billing/invoice.ts › computeTotals                      agent 100%  w=16.9
+────────────────────────────────────────────────────────────────────────────────
+
+   14  export function computeTotals(items: Item[]): Totals {
+   15    let net = 0;
+   16    for (const item of items) {
+    ⋮
+────────────────────────────────────────────────────────────────────────────────
+ Call  formatInvoice({ customer: "Ada Lovelace", items: [{ sku: "A-1", price:
+       12.5, qty: 3 }, { sku: "B-2", price: 7, qty: 1 }], currency: "EUR" })
+
+ What does this call return?
+ ▸ 1. "Invoice for Ada Lovelace: 3 x A-1 at 12.50, 1 x B-2 at 7.00, total 44.5
+      EUR, due in 30 days"
+   2. "Invoice for Ada Lovelace: 3 x A-1 at 12.50, 1 x B-2 at 7.00, total 44.6
+      EUR, due in 30 days"
+   3. "Invoice for Ada Lovelace: 3 x A-1 at 12.50, 1 x B-2 at 7.00, total 45.5
+      EUR, due in 30 days"
+   4. "Invoice for Ada Lovelace: 3 x A-1 at 12.50, 1 x B-2 at 7.00, total 43.5
+      EUR, due in 30 days"
+
+ ↑↓ move   enter answer   pgup pgdn code   h hint   s skip   q quit

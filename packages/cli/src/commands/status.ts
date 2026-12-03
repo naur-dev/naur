@@ -7,6 +7,7 @@ import {
   type CoverageSummary,
   coverageSummary,
   directoryOf,
+  FORGETTING_CURVE,
   hotspots,
   type SessionRecord,
 } from '@naur/core';
@@ -66,7 +67,9 @@ export function weeklyChange(
   let best: CoverageSnapshot | undefined;
   for (const s of snapshots) {
     const at = Date.parse(s.at);
-    if (s.coverage === null || Number.isNaN(at) || at > cutoff) continue;
+    // A snapshot from another forgetting curve is not comparable (section 11, Phase 9).
+    if (s.coverage === null || Number.isNaN(at) || at > cutoff || s.curve !== FORGETTING_CURVE)
+      continue;
     if (!best || at >= Date.parse(best.at)) best = s;
   }
   return best?.coverage === null || best === undefined ? null : coverage - best.coverage;
@@ -307,8 +310,9 @@ export function registerStatusCommand(program: Command, io: CliIo): void {
       if (path === '' && snapshotDue(snapshots.records, now)) {
         try {
           await appendRecord(dataDir, 'coverage', {
-            schemaVersion: 1,
+            schemaVersion: 2,
             at: report.at,
+            curve: FORGETTING_CURVE,
             coverage: report.coverage,
             baseline: report.baseline,
             agentShare: report.agentShare,

@@ -1,8 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { parseStore, STORES, StoreVersionError, serialiseRecord } from './store.ts';
+import {
+  MIGRATIONS,
+  type Migration,
+  parseStore,
+  STORES,
+  StoreVersionError,
+  serialiseRecord,
+} from './store.ts';
 
 const card = {
-  schemaVersion: 1,
+  schemaVersion: 2,
   regionId: 'r1',
   stability: 30,
   lastReview: '2026-11-01T00:00:00.000Z',
@@ -29,6 +36,7 @@ describe('personal stores (JSONL with schemaVersion)', () => {
   it('migrates old records step by step and says so', () => {
     const old = { schemaVersion: 0, regionId: 'r1', S: 12, lastReview: card.lastReview };
     const parsed = parseStore('cards', JSON.stringify(old), {
+      1: MIGRATIONS.cards[1] as Migration,
       0: (r) => ({
         regionId: r.regionId,
         stability: r.S,
@@ -42,8 +50,14 @@ describe('personal stores (JSONL with schemaVersion)', () => {
     expect(parsed.records[0]).toEqual({ ...card, stability: 12 });
   });
 
+  it('migrates version 1 cards to version 2 unchanged apart from the version', () => {
+    const parsed = parseStore('cards', JSON.stringify({ ...card, schemaVersion: 1 }));
+    expect(parsed.migrated).toBe(true);
+    expect(parsed.records).toEqual([card]);
+  });
+
   it('refuses records from a newer naur', () => {
-    expect(() => parseStore('cards', JSON.stringify({ ...card, schemaVersion: 2 }))).toThrow(
+    expect(() => parseStore('cards', JSON.stringify({ ...card, schemaVersion: 3 }))).toThrow(
       StoreVersionError,
     );
   });
@@ -59,7 +73,10 @@ describe('personal stores (JSONL with schemaVersion)', () => {
       highConfidenceShare: 1,
       regions: { agent: 1, mixed: 0, human: 3 },
     };
-    expect(parseStore('coverage', JSON.stringify(snapshot)).records).toEqual([snapshot]);
+    // A version 1 snapshot was made with the FSRS-4.5 curve: migrated with that label.
+    expect(parseStore('coverage', JSON.stringify(snapshot)).records).toEqual([
+      { ...snapshot, schemaVersion: 2, curve: 'fsrs-4.5' },
+    ]);
     const review = {
       schemaVersion: 1,
       regionId: 'r',

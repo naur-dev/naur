@@ -11,6 +11,10 @@ export interface CliIo {
   interactive?: boolean;
   /** Asks a question and returns the answer. Only called when `interactive` is true. */
   prompt?(question: string): Promise<string>;
+  /** The terminal, for the full-screen drill UI: present when stdin and stdout are terminals. */
+  terminal?: { stdin: NodeJS.ReadStream; stdout: NodeJS.WriteStream };
+  /** Typed input for `naur drill --plain` (default: process.stdin). */
+  input?: NodeJS.ReadableStream;
 }
 
 async function ask(question: string): Promise<string> {
@@ -30,4 +34,8 @@ export const processIo = (): CliIo => ({
   env: process.env,
   interactive: Boolean(process.stdin.isTTY && process.stderr.isTTY),
   prompt: ask,
+  ...(process.stdin.isTTY && process.stdout.isTTY
+    ? { terminal: { stdin: process.stdin, stdout: process.stdout } }
+    : {}),
+  input: process.stdin,
 });

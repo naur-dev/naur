@@ -1,0 +1,8 @@
+ naur  session complete
+
+   Coverage   0.0% → 100.0%   +100.0% today
+   Streak     2 days
+   Drills     1 right · 1 partly right · 1 wrong · 0 skipped
+   Next       1 drill due in the next day
+
+ Share your progress: naur card

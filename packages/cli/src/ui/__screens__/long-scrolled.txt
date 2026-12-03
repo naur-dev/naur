@@ -1,0 +1,23 @@
+ naur drill · 1 of 1 · 5:00 left                                   spot the bug
+ src/billing/invoice.ts › computeTotals                      agent 100%  w=16.9
+────────────────────────────────────────────────────────────────────────────────
+    ⋮
+   23    x = x > 22 ? x : x + 1;
+   24    x = x > 23 ? x : x + 1;
+   25    x = x > 24 ? x : x + 1;
+   26    x = x > 25 ? x : x + 1;
+   27    x = x > 26 ? x : x + 1;
+   28    x = x > 27 ? x : x + 1;
+   29    x = x > 28 ? x : x + 1;
+ ▸ 30    x = x >= 29 ? x : x + 1;
+   31    x = x > 30 ? x : x + 1;
+   32    x = x > 31 ? x : x + 1;
+   33    x = x > 32 ? x : x + 1;
+   34    x = x > 33 ? x : x + 1;
+   35    x = x > 34 ? x : x + 1;
+   36    x = x > 35 ? x : x + 1;
+    ⋮
+────────────────────────────────────────────────────────────────────────────────
+ One line in this function is wrong. Which one?
+
+ ↑↓ move   enter answer   h hint   s skip   q quit

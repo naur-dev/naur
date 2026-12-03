@@ -2,6 +2,181 @@
 
 One entry per build phase (spec section 22, Appendix B). Newest first.
 
+## Phase 9: Scheduler and drill terminal UI (3 December 2026)
+
+### Built
+
+- **FSRS scheduling** (`packages/core/src/scheduler.ts`), section 11, with ts-fsrs 5.4.2 (the
+  FSRS-6 model) and its default parameters:
+  - `ratingFor` (section 10.5):
+    - a wrong answer is Again;
+    - a partial answer, a hint, or more than 2× the user's median time for that drill type is
+      Hard;
+    - a correct answer is Good;
+    - correct with no hint in under half the median is Easy (never for explain drills).
+    The median is 60 s until the user has reviews of that type.
+  - `reviewCard` converts a stored card to a ts-fsrs card and back. A test replays a history
+    through both and gets the same stability, difficulty and due date.
+  - Short-term learning steps are off: a code drill never comes back minutes later in the same
+    session.
+- **Forgetting curve.** `retrievability` is now FSRS-6 with ts-fsrs's default decay
+  (w[20] = 0.1542). naur keeps the exact time, so R falls through the day; ts-fsrs counts whole
+  days.
+- **Partial forgetting** (section 7.1):
+  - A card keeps one 8-hex hash per non-blank line of the code it was learned on, never the
+    code itself.
+  - When the region's content hash changes, the similarity s (Dice over those line hashes)
+    multiplies R. The last review and the due date move back together, so stability is kept.
+    Below s = 0.3 the card resets.
+  - `measure` applies this to the stored card on every run, so `status` and `drill` agree. A
+    card is saved with its new code only when the region is drilled.
+- **Session builder** (`packages/core/src/session.ts`):
+  - due cards by w × share × (1 − R), then new agent-written regions by risk, up to
+    `new_per_day` minus those started today;
+  - each region gets the drill type furthest below its share of the 60/20/20 mix, among the
+    types it has;
+  - the session fills the time budget, using the user's median time per drill type.
+- **Stores:**
+  - cards are schema 2: FSRS state, due date, scheduled days, learning step, content hash and
+    line hashes;
+  - coverage snapshots are schema 2 and record their curve (`fsrs-4.5` or `fsrs-6`);
+  - both migrate from version 1, and the file is backed up first;
+  - the current card is the last one appended, not the newest `lastReview`, because partial
+    forgetting moves `lastReview` back.
+- **Drills for a session** (`packages/drills/src/session-drills.ts`):
+  - every drill type a region can have right now: spot the bug, call path (callers or branch)
+    and predict the output, with received values from the mutant cache;
+  - scoring of each answer into correct, partial or wrong;
+  - a structural hint per drill type and mutation class ("Look closely at the comparisons"),
+    never the line or the value.
+- **`naur drill`** (`--minutes`, `--type`, `--region`, `--plain`; the global `--no-color` and
+  `NO_COLOR`):
+  - **Drill lock** (section 10.6): `active-drill.lock` in naur's data folder. It is written
+    under a temporary name and hard-linked into place, so it never appears half-written. A
+    lock whose process is gone is replaced; a live one refuses a second session; only the
+    owner removes it.
+  - **Background prepare** (section 11): `naur prepare --sessions 3` starts detached at the
+    beginning of every session, unless one is still running (recorded in `prepare.json`,
+    validated with zod, stale after 6 hours).
+  - **Saving:** each answer saves its review and the updated card at once, so quitting keeps
+    them.
+  - **End of session:** saves the session and a coverage snapshot (the same fields as `naur
+    status`, including baseline and agents), and shows the coverage change since the first
+    snapshot of the day.
+  - **Streak:** a day counts only for a finished session with at least one answer.
+  - **Time budget:** starts at the first drill, not on the start screen. A drill already on
+    screen when time runs out can still be answered.
+- **Terminal UI** (`packages/cli/src/ui/App.ts`, ink 8 with React 19), section 15.2:
+  - start, drill, feedback and end screens, as approved in the plan's mockups;
+  - syntax highlighting from a small lexer per language (`drill/highlight.ts`), which never
+    needs the code to parse, so a mutant highlights like the original;
+  - keys: ↑/↓, Enter, Space (choose all), 1–9, Page Up/Down (code on option screens), h, s,
+    q, Esc and Ctrl+C.
+  - Several keys in one input chunk (a held arrow key, a paste) all count. The handler works
+    from the latest state, not the state it was created with.
+  - Fits the terminal:
+    - every line is cut by terminal columns (wide characters count two);
+    - the call, question, options and hint wrap instead of being cut;
+    - long functions scroll, with a "⋮" row where lines are hidden;
+    - the frame always leaves one row spare, so terminals do not clear and flicker on each
+      redraw.
+  - **Written without JSX.** It uses `createElement`, because Node's type stripping (`pnpm
+    naur`, the bin tests) cannot load `.tsx`. ink and React load only when `drill` runs.
+  - **Errors:** a failed save (a full disk) ends the UI with the error, so the terminal is
+    restored and the lock released.
+- **`--plain`** (`drill/plain.ts`): the same engine as plain lines for screen readers. Nothing
+  is redrawn and no symbol carries meaning. Answers are typed: a line number or option
+  numbers, plus h, s and q. When input ends, the session is saved.
+
+### Decisions (approved by the owner before the build)
+
+1. **ts-fsrs 5.4.2 (FSRS-6), not 6.x (FSRS-7).** ts-fsrs 6 needs Node 24; naur supports Node
+   22.18 and up.
+2. **node-pty is a dev dependency for tests only.** It is never shipped, so CLAUDE.md rule 7
+   holds for naur itself. pnpm is allowed to run its build script (`pnpm-workspace.yaml`):
+   macOS and Windows use its prebuilt binaries, and Linux compiles it (CI's Ubuntu runners
+   have the compiler).
+3. **Coverage snapshots record their forgetting curve.** The weekly change compares only
+   snapshots made with the same curve, so the switch from FSRS-4.5 to FSRS-6 shows no fake
+   jump.
+4. **Cards keep line hashes, never code**, for partial forgetting.
+
+Also added: `@xterm/headless` (pure JavaScript, test-only), so the terminal test reads the
+screen as a user sees it; and `string-width` 8.3.0 (the version ink already uses), for widths
+in terminal columns.
+
+### Acceptance criteria
+
+| Criterion | Proven by |
+|---|---|
+| An end-to-end test drives a full session through a pseudo-terminal and checks the reviews and coverage change recorded | `packages/cli/e2e/drill-pty.test.ts`. The built CLI runs `naur drill` in node-pty at 80×24, in a fresh repository of agent-written TypeScript, with naur's data folder in a temporary home. A headless terminal emulator keeps the screen. The test finds the planted line by comparing the code on screen with the file, answers the first spot-the-bug drill right and the next wrong, answers the other drill types, and finishes the session. It checks: `reviews.jsonl` (one per answer; right is Good or Easy, wrong is Again); `cards.jsonl` (schema 2, with line hashes); `sessions.jsonl` (completed, with the drill count); the coverage snapshot (curve `fsrs-6`, coverage above 0); the end screen ("0.0% → x%", "+x% today", "Streak 1 day"); that the lock is gone; that the working tree is unchanged; that `naur status --json` now shows the same coverage; and that background prepare started and finished. Two more runs prove `--plain` through a pipe (no escape codes) and `--no-color` (no colour codes in the terminal). |
+| Retrievability falls correctly over simulated time (property test) | `packages/core/src/scheduler.test.ts`. Over 300 random cards and review histories (more than 3,000 checks), R is 1 at review, never rises as time passes, stays above 0, and equals ts-fsrs's own `get_retrievability` at every whole day. R(S, S) = 0.9, and a hand-calculated curve test is in `scoring.test.ts`. Partial forgetting gives exactly s × R at the time it is applied, and again at later times when applied to the stored card as `measure` does. |
+| The UI renders correctly at 80 columns | `packages/cli/src/ui/App.test.ts`. Every screen of a session (start, each drill type, its feedback, end, quit) is compared with a golden file at 80×24, and so are a 40-line function at the top and scrolled, a 60×16 terminal, and a long call with long options (wrapped, nothing cut, scrollable with Page Down). Each frame must fit the width in terminal columns and leave a row spare. `App.color.test.ts` renders with colour forced on and checks the text is the same once colour codes are removed. `drill/plain.test.ts` has the golden `--plain` transcript. |
+
+### Facts verified
+
+- **ts-fsrs** (npm registry and the package's CHANGELOG, 2 December 2026): the latest is 6.0.1,
+  which requires Node 24 and uses FSRS-7 by default. 5.4.2 requires Node 20 or later and keeps
+  the `fsrs()` / `createEmptyCard` / `next` API with FSRS-6.
+- **ts-fsrs 5.4.2 internals** (read from its source):
+  - `get_retrievability` counts whole days (`Math.floor`) and rounds R to 8 decimals;
+  - `default_w[20]`, the decay, is 0.1542.
+- **ink 8.0.0:** it needs React 19.3 and Node 22. Its input parser hands one key at a time to
+  `useInput`, several per chunk (read from `build/components/App.js`).
+- **node-pty 1.1.0:** its prebuilt binaries cover darwin and win32 only, so Linux builds it from
+  source. It works on Windows through ConPTY (checked on this machine).
+- **Node type stripping does not load `.tsx`** (`ERR_UNKNOWN_FILE_EXTENSION`; checked).
+
+### Review (subagent) and fixes
+
+The review found 16 issues; all are fixed.
+
+| # | Finding | Fix |
+|---|---|---|
+| 1 | Time on the start screen used up the budget | The budget starts at the first drill; the session record starts there too |
+| 2 | Skipping every drill earned a streak day | Completed only with at least one answer |
+| 3 | `naur drill --no-color` kept colours (the global option took the flag) | The drill uses the global option; e2e test |
+| 4 | Keys after Enter in the same chunk were dropped | Screens change synchronously; busy only while saving; test |
+| 5 | A failed save crashed the UI with the terminal in raw mode | Errors end the UI cleanly (`exit(error)`), and the lock is released |
+| 6 | Frames could be taller than the terminal; sizes forced to at least 40×16 | Rows budgeted exactly (scroll markers counted, one spare); real terminal size; long-function and 60×16 goldens |
+| 7 | Long calls and options were cut with "…"; widths counted code points | Wrapped, never cut; widths in terminal columns (`string-width`); golden |
+| 8 | The prepare PID file was read without zod | `prepare.json` with zod and schemaVersion, stale after 6 hours |
+| 9 | Background prepare started only when this session's drills were unprepared | Starts at every session unless one is running |
+| 10 | The lock could be stolen while being written | Written under a temporary name and hard-linked into place; race test |
+| 11 | Drill snapshots had no baseline or agents | The same snapshot as `naur status` |
+| 12 | A generic `Error` | `DrillSessionError` |
+| 13 | Public functions with no direct test; `plannedDrills` unused | Tests added (`processAlive`, `shownCode`, `isDue`, `daysUntil`, `regionLiteralAssertions`, `regionAssertions`, all of `format.ts`); `plannedDrills` removed |
+| 14 | The partial-forgetting test claimed "later" without checking it | A test of R = s × R at later times, applied as `measure` does |
+| 15 | The 80-column tests were narrow (no colour, scrolling or small terminals) | Colour, scrolling, 60×16, wrapping and Page Down tests; `--plain` and `--no-color` e2e runs |
+| 16 | A misleading comment in `measure` | Corrected |
+
+Found while building, and fixed:
+- On predict-output and call-path screens the arrows move between options, so a long function
+  could not be read. Page Up and Page Down now scroll its code.
+- The test suite's default timeout is now 20 s. Tests that start processes passed alone but
+  took over 5 s when the whole suite ran in parallel on Windows.
+
+### Deferred
+
+- The follow-up question "Which test would catch it?" (built in Phase 7) is not asked in the
+  session yet.
+- AI hints and the explain drill (the AI phase); `naur card` (the end screen only points to it).
+- No automated test makes a save fail to check that the UI ends with the error. The code path
+  was checked by reading only.
+- No end-to-end test changes a drilled function's code and checks the lower R in `status`.
+  Partial forgetting is tested in core and wired into `measure`.
+
+### Risks and things to watch
+
+- **Every R and coverage value shifts once.** FSRS-6 forgets more slowly than FSRS-4.5
+  (R after a year at S = 30 days: 0.67, not 0.51). Old snapshots keep their `fsrs-4.5` label,
+  and the weekly change needs a week of new snapshots before it shows again.
+- **node-pty compiles on Linux.** If a CI image lacks a compiler, `pnpm install` fails there.
+- **Background prepare keeps running after the drill ends.** It uses half the cores until the
+  next 3 sessions are verified, and a second start is refused while one runs.
+- **The lexer is not a parser.** Unusual syntax (nested template strings, Rust raw strings with
+  `#`) may be coloured wrongly; this is only cosmetic.
+
 ## Phase 8: Call graph, call-path and predict-output drills (2 December 2026)
 
 ### Built

@@ -2,6 +2,7 @@ import { Command } from 'commander';
 import packageJson from '../package.json' with { type: 'json' };
 import { registerConfigCommands } from './commands/config-command.ts';
 import { registerDoctorCommand } from './commands/doctor.ts';
+import { registerDrillCommand } from './commands/drill.ts';
 import { registerInitCommand } from './commands/init.ts';
 import { registerMarkCommands } from './commands/mark.ts';
 import { registerPrepareCommand } from './commands/prepare.ts';
@@ -37,6 +38,7 @@ export function createProgram(io: CliIo = processIo()): Command {
   registerInitCommand(program, io);
   registerStatusCommand(program, io);
   registerPrepareCommand(program, io);
+  registerDrillCommand(program, io);
   registerMarkCommands(program, io);
   registerDoctorCommand(program, io);
   registerConfigCommands(program, io);
