@@ -109,7 +109,10 @@ export {
 } from './predict-output.ts';
 export {
   drillsForRegion,
+  EXPLAIN_QUESTION,
+  type ExplainDrill,
   hintFor,
+  type ObjectiveDrill,
   outcomeOf,
   type RegionDrillContext,
   type SessionDrill,

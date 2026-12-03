@@ -42,7 +42,7 @@ export const CardSchema = z.strictObject({
 export type Card = z.infer<typeof CardSchema>;
 
 export const ReviewSchema = z.strictObject({
-  schemaVersion: z.literal(1),
+  schemaVersion: z.literal(2),
   regionId: z.string(),
   drillType: z.enum(['spot-bug', 'call-path', 'predict-output', 'explain']),
   operator: z.string().optional(),
@@ -51,6 +51,8 @@ export const ReviewSchema = z.strictObject({
   ms: z.int().nonnegative(),
   rating: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
   subjective: z.boolean(),
+  /** Who graded a subjective (explain) answer: naur's AI layer, or an agent through naur mcp. */
+  gradedBy: z.enum(['ai', 'agent']).optional(),
   at: IsoTime,
 });
 export type ReviewRecord = z.infer<typeof ReviewSchema>;
@@ -84,7 +86,7 @@ export type CoverageSnapshot = z.infer<typeof CoverageSnapshotSchema>;
 /** The stores, their file names and current schema versions. */
 export const STORES = {
   cards: { file: 'cards.jsonl', version: 2, schema: CardSchema },
-  reviews: { file: 'reviews.jsonl', version: 1, schema: ReviewSchema },
+  reviews: { file: 'reviews.jsonl', version: 2, schema: ReviewSchema },
   sessions: { file: 'sessions.jsonl', version: 1, schema: SessionSchema },
   coverage: { file: 'coverage.jsonl', version: 2, schema: CoverageSnapshotSchema },
 } as const;
@@ -92,16 +94,17 @@ export type StoreName = keyof typeof STORES;
 
 /**
  * Migrations per store: MIGRATIONS[store][n] turns a version-n record into version n+1.
- * Cards and coverage snapshots are at version 2; reviews and sessions have no migrations yet.
+ * Cards, coverage snapshots and reviews are at version 2; sessions have no migrations yet.
  */
 export type Migration = (record: Record<string, unknown>) => Record<string, unknown>;
 export const MIGRATIONS: Record<StoreName, Record<number, Migration>> = {
   // Cards v1 → v2: every new field is optional, so a v1 card is a valid v2 card.
   cards: { 1: (record) => record },
-  reviews: {},
   sessions: {},
   // Coverage v1 → v2: snapshots before Phase 9 used the FSRS-4.5 curve.
   coverage: { 1: (record) => ({ ...record, curve: 'fsrs-4.5' }) },
+  // Reviews v1 → v2: gradedBy is new and optional.
+  reviews: { 1: (record) => record },
 };
 
 /** A store file written by a newer naur (exit code 2: update naur). */

@@ -70,3 +70,16 @@ describe('two drills starting at the same moment', () => {
     expect(readdirSync(dir)).toEqual([DRILL_LOCK_FILE]);
   });
 });
+
+describe('drillOpen', () => {
+  it('is true only while a lock of a running process exists', async () => {
+    const { drillOpen } = await import('./lock.ts');
+    const dir = fresh();
+    expect(await drillOpen(dir)).toBe(false);
+    const lock = await acquireDrillLock(dir, NOW, 4242, () => true);
+    expect(await drillOpen(dir, () => true)).toBe(true);
+    expect(await drillOpen(dir, () => false)).toBe(false);
+    await lock.release();
+    expect(await drillOpen(dir, () => true)).toBe(false);
+  });
+});

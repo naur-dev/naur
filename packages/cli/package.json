@@ -45,6 +45,7 @@
     "build": "tsdown"
   },
   "dependencies": {
+    "@naur/ai": "workspace:*",
     "@naur/attribution": "workspace:*",
     "@naur/core": "workspace:*",
     "@naur/drills": "workspace:*",

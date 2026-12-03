@@ -1,8 +1,10 @@
 // A session's drills for one region (spec sections 10 and 11): every drill type the region
 // can have right now, how an answer scores (into the outcome the FSRS rating uses, section
 // 10.5), and the structural hint for each (section 15.2). Answer keys stay in memory (10.6).
+import { randomUUID } from 'node:crypto';
 import {
   type CallGraph,
+  type Drill,
   type DrillType,
   type LanguagePlugin,
   type LiteralAssertion,
@@ -33,10 +35,22 @@ import {
   type SpotBugDrill,
 } from './spot-bug.ts';
 
-export type SessionDrill =
+export const EXPLAIN_QUESTION =
+  'In 2–5 sentences, explain what this function does and why: its inputs, what it returns, and an edge case.';
+
+/** The "explain it" drill (section 10.4): graded by the AI layer when the answer comes in. */
+export interface ExplainDrill extends Drill {
+  type: 'explain';
+  prompt: { question: string; file: string; firstLine: number; lines: string[] };
+}
+
+export type ObjectiveDrill =
   | { type: 'spot-bug'; drill: SpotBugDrill; answer: SpotBugAnswer }
   | { type: 'call-path'; drill: CallPathDrill; answer: CallPathAnswer }
   | { type: 'predict-output'; drill: PredictOutputDrill; answer: PredictOutputAnswer };
+
+/** A drill of a session. Explain drills have no answer key: the AI grades them. */
+export type SessionDrill = ObjectiveDrill | { type: 'explain'; drill: ExplainDrill; answer: null };
 
 export interface RegionDrillContext {
   extractor: RegionExtractor;
@@ -56,15 +70,15 @@ export interface RegionDrillContext {
   regions: readonly CallPathRegion[];
   /** Literal assertions that call this region, keyed "<test file>:<line>". */
   assertions: readonly (LiteralAssertion & { key: string })[];
+  /** True when an explain drill may be asked (AI on, opted in, and the 7-day rule met). */
+  explain?: boolean;
   random?: () => number;
 }
 
 /** Every drill type the region can have now, built (with answers) and ready to ask. */
-export function drillsForRegion(
-  ctx: RegionDrillContext,
-): Partial<Record<Exclude<DrillType, 'explain'>, SessionDrill>> {
+export function drillsForRegion(ctx: RegionDrillContext): Partial<Record<DrillType, SessionDrill>> {
   const random = ctx.random ?? Math.random;
-  const out: Partial<Record<Exclude<DrillType, 'explain'>, SessionDrill>> = {};
+  const out: Partial<Record<DrillType, SessionDrill>> = {};
 
   const spot = generateSpotBug({
     extractor: ctx.extractor,
@@ -128,6 +142,24 @@ export function drillsForRegion(
       break;
     }
   }
+  if (ctx.explain) {
+    out.explain = {
+      type: 'explain',
+      drill: {
+        id: randomUUID(),
+        type: 'explain',
+        regionId: ctx.region.id,
+        verified: false,
+        prompt: {
+          question: EXPLAIN_QUESTION,
+          file: ctx.file,
+          firstLine: ctx.region.startLine,
+          lines,
+        },
+      },
+      answer: null,
+    };
+  }
   return out;
 }
 
@@ -135,7 +167,7 @@ export function drillsForRegion(
 export type UserAnswer = { line: number } | { choices: readonly number[] };
 
 /** The outcome of an answer, for the FSRS rating (section 10.5). */
-export function outcomeOf(d: SessionDrill, answer: UserAnswer): 'correct' | 'partial' | 'wrong' {
+export function outcomeOf(d: ObjectiveDrill, answer: UserAnswer): 'correct' | 'partial' | 'wrong' {
   switch (d.type) {
     case 'spot-bug':
       return 'line' in answer && isCorrectLine(d.answer, answer.line) ? 'correct' : 'wrong';
@@ -170,6 +202,8 @@ const SPOT_HINTS: Record<
  */
 export function hintFor(d: SessionDrill): string {
   switch (d.type) {
+    case 'explain':
+      return 'Say what goes in, what comes out, and one case where it behaves differently.';
     case 'spot-bug':
       return SPOT_HINTS[MUTATION_OPERATORS[d.answer.operator].class];
     case 'predict-output':

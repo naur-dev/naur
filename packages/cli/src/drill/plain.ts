@@ -13,7 +13,13 @@ import {
   TYPE_NAMES,
   untab,
 } from '../ui/format.ts';
-import { type DrillSession, type EndSummary, RATING_NAMES, shownCode } from './engine.ts';
+import {
+  type DrillSession,
+  type EndSummary,
+  type Feedback,
+  RATING_NAMES,
+  shownCode,
+} from './engine.ts';
 
 /** Seconds as words: "3 minutes 12 seconds". */
 function spoken(ms: number): string {
@@ -32,17 +38,18 @@ export async function runPlain(
   const rl = createInterface({ input, terminal: false });
   const lines = rl[Symbol.asyncIterator]();
   const say = (text = '') => output.write(`${text}\n`);
-  /** The next typed line, trimmed and lower-cased; "q" when input ends. */
-  const ask = async (prompt: string): Promise<string> => {
-    output.write(`${prompt}
-> `);
+  /** The next typed line, trimmed; "q" when input ends. */
+  const askRaw = async (prompt: string): Promise<string> => {
+    output.write(`${prompt}\n> `);
     const next = await lines.next();
     if (next.done) {
       say();
       return 'q';
     }
-    return String(next.value).trim().toLowerCase();
+    return String(next.value).trim();
   };
+  /** The same, lower-cased: for commands and numbers. */
+  const ask = async (prompt: string): Promise<string> => (await askRaw(prompt)).toLowerCase();
   try {
     const info = session.startInfo();
     say(`naur, ${info.minutes}-minute session.`);
@@ -72,6 +79,55 @@ export async function runPlain(
       if (d.type === 'predict-output') say(`Call: ${d.drill.prompt.call}`);
       say(d.drill.prompt.question);
       if (d.type === 'spot-bug' && d.drill.prompt.note) say(d.drill.prompt.note);
+      if (d.type === 'explain') {
+        // The explanation is typed on one line; the AI layer grades it (section 10.4).
+        for (;;) {
+          const text = await askRaw(
+            'Type your explanation on one line, or h for a hint, s to skip, q to quit.',
+          );
+          const command = text.toLowerCase();
+          if (command === 'q') return await end(session, say, session.over);
+          if (command === 's') {
+            session.skip();
+            say('Skipped.');
+            break;
+          }
+          if (command === 'h') {
+            say(`Hint: ${await session.smartHint()}`);
+            continue;
+          }
+          if (text.split(/\s+/).length < 3) {
+            say('Write a few more words first: 2 to 5 sentences.');
+            continue;
+          }
+          say(`Grading with ${session.aiLabel ?? 'the AI'}…`);
+          let feedback: Feedback;
+          try {
+            feedback = await session.answerExplain(text);
+          } catch (error) {
+            say(`Not graded: ${error instanceof Error ? error.message : String(error)}`);
+            continue;
+          }
+          const grade = feedback.grade;
+          say(`Score: ${grade?.score ?? 0} of 3.`);
+          if (grade?.covered.length) say(`Covered: ${grade.covered.join('; ')}.`);
+          if (grade?.missed.length) say(`Missed: ${grade.missed.join('; ')}.`);
+          if (grade) say(grade.feedback);
+          say(
+            `Rating: ${RATING_NAMES[feedback.rating]}, ${spoken(feedback.ms)}` +
+              `${feedback.usedHint ? ', hint used' : ''}. Next review ${dueIn(feedback.nextDue, now())}.`,
+          );
+          if (
+            (await ask(
+              session.over ? 'Press Enter to finish.' : 'Press Enter for the next drill.',
+            )) === 'q'
+          ) {
+            return await end(session, say, session.over);
+          }
+          break;
+        }
+        continue;
+      }
       const options = d.type === 'spot-bug' ? [] : d.drill.prompt.options;
       options.forEach((o, i) => {
         say(`${i + 1}. ${o}`);
@@ -95,7 +151,7 @@ export async function runPlain(
           break;
         }
         if (typed === 'h') {
-          say(`Hint: ${session.hint()}`);
+          say(`Hint: ${await session.smartHint()}`);
           continue;
         }
         const numbers = typed
@@ -144,6 +200,10 @@ export async function runPlain(
               ? `Caught by: ${d.answer.caughtBy[0]}`
               : 'No test covers this function, so the bug is not verified.',
           );
+          if (feedback.outcome === 'wrong') {
+            const why = await session.whyItMatters(planned);
+            if (why) say(`Why it matters: ${why}`);
+          }
         } else if (d.type === 'predict-output') {
           say(`${verdict} It returns ${d.drill.prompt.options[d.answer.correct]}.`);
         } else {

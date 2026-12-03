@@ -18,8 +18,11 @@ export interface QueueRegion {
 
 export interface QueueItem {
   regionId: string;
-  /** "due": a card due for review; "new": an agent region with no card yet. */
-  kind: 'due' | 'new';
+  /**
+   * "due": a card due for review; "new": an agent region with no card yet; "extra": a region
+   * that is not due, offered only for an explain drill (never in place of an objective one).
+   */
+  kind: 'due' | 'new' | 'extra';
   /** Due: w × share × (1 − R). New: w × share (highest risk first). */
   priority: number;
 }
@@ -130,4 +133,21 @@ export function chooseDrillType(
     }
   }
   return best;
+}
+
+/** How long an objective drill keeps counting for the explain rule (section 10.4). */
+export const EXPLAIN_WINDOW_DAYS = 7;
+
+/**
+ * True when an explain drill may be asked for a region (section 10.4): an explain drill never
+ * replaces an objective one, so the region must have had an objective (non-subjective) review
+ * in the last 7 days.
+ */
+export function explainAllowed(
+  regionId: string,
+  reviews: readonly ReviewRecord[],
+  now: Date,
+): boolean {
+  const since = now.getTime() - EXPLAIN_WINDOW_DAYS * 86_400_000;
+  return reviews.some((r) => r.regionId === regionId && !r.subjective && Date.parse(r.at) >= since);
 }

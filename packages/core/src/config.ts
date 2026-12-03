@@ -65,6 +65,8 @@ const DrillsSchema = z.strictObject({
     })
     .prefault({}),
   allow_unverified: z.boolean().default(true),
+  /** Ask "explain it" drills in sessions (needs [ai] enabled; section 10.4). */
+  explain: z.boolean().default(false),
 });
 
 const SchedulerSchema = z.strictObject({
@@ -72,12 +74,32 @@ const SchedulerSchema = z.strictObject({
   author_prior_stability_days: z.number().positive().default(30),
 });
 
+/**
+ * AI engines (spec section 17, extended in Phase 10): HTTP APIs, a local Ollama, and the AI
+ * command-line tools already installed on the machine, which use their own login.
+ */
+export const AI_API_ENGINES = ['anthropic', 'openai', 'openai-compatible', 'ollama'] as const;
+export const AI_CLI_ENGINES = [
+  'claude-code',
+  'codex',
+  'gemini-cli',
+  'opencode',
+  'copilot-cli',
+] as const;
+export const AiEngineIdSchema = z.enum([...AI_API_ENGINES, ...AI_CLI_ENGINES]);
+export type AiEngineId = z.infer<typeof AiEngineIdSchema>;
+
 const AiSchema = z.strictObject({
   enabled: z.boolean().default(false),
-  provider: z.enum(['anthropic', 'openai', 'ollama', 'openai-compatible']).default('anthropic'),
+  /** "auto": the most private engine available (Ollama, then an installed CLI, then an API). */
+  provider: z.union([z.literal('auto'), AiEngineIdSchema]).default('auto'),
   model: z.string().default(''),
   send_code: z.boolean().default(false),
   base_url: z.string().default(''),
+  /** How long one AI request may take. */
+  timeout_seconds: z.number().positive().max(600).default(120),
+  /** Where an installed AI CLI is, when it is not found on PATH: { "claude-code" = "C:/…" }. */
+  cli_paths: z.partialRecord(AiEngineIdSchema, z.string().min(1)).default({}),
 });
 
 const BadgeSchema = z.strictObject({

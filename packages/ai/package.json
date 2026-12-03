@@ -31,5 +31,9 @@
   "publishConfig": {
     "access": "public",
     "provenance": true
+  },
+  "dependencies": {
+    "@naur/core": "workspace:*",
+    "zod": "4.6.7"
   }
 }

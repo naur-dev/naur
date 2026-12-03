@@ -33,6 +33,19 @@ export function ratingFor(answer: AnswerOutcome): Rating {
   return 3;
 }
 
+/** The 0–3 grade of an explain drill (section 10.4). */
+export type ExplainScore = 0 | 1 | 2 | 3;
+
+/**
+ * The FSRS rating of an explain drill (sections 10.4 and 10.5): a subjective grade is never
+ * Easy. 0 → Again, 1 → Hard, 2 or 3 → Good; with a hint, at most Hard.
+ */
+export function explainRating(score: ExplainScore, usedHint: boolean): Rating {
+  if (score === 0) return 1;
+  if (score === 1 || usedHint) return 2;
+  return 3;
+}
+
 export interface SchedulerOptions {
   desiredRetention: number;
 }

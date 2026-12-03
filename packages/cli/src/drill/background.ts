@@ -38,6 +38,14 @@ export async function prepareRunning(
 }
 
 /**
+ * argv[1] when it is naur's own entry point: bin/naur.mjs, bin/naur.ts from source, or the
+ * "naur" link a package manager puts on PATH.
+ */
+export function naurScript(argv1: string | undefined): string | undefined {
+  return argv1 && /(?:^|[\\/])naur(?:\.(?:mjs|cjs|js|ts))?$/.test(argv1) ? argv1 : undefined;
+}
+
+/**
  * Starts `naur prepare --sessions 3` detached, with this same naur (its script and Node
  * flags), unless one runs already. It works on its own and cleans up its own worktrees.
  * Returns the started process ID, or undefined when none was started.
@@ -49,7 +57,9 @@ export async function startBackgroundPrepare(options: {
   now: Date;
   script?: string | undefined;
 }): Promise<number | undefined> {
-  const script = options.script ?? process.argv[1];
+  // Only naur's own entry point is started again: inside a test runner or another program that
+  // loaded naur as a library, argv[1] is that program, which must never be started.
+  const script = options.script ?? naurScript(process.argv[1]);
   if (!script || (await prepareRunning(options.dir, options.now))) return undefined;
   const child = spawn(
     process.execPath,

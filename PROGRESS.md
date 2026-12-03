@@ -2,6 +2,173 @@
 
 One entry per build phase (spec section 22, Appendix B). Newest first.
 
+## Phase 10: AI layer and explain drill (4 December 2026)
+
+### Built
+
+- **Engines** (`packages/ai`), section 17. Each engine is an `AiEngine` with a `complete()`
+  call and a `destination` (where code goes), and every request goes through the gate below.
+  - **APIs, plain fetch** (`api.ts`): Anthropic (messages API, default model
+    `claude-sonnet-5-5`), OpenAI and any OpenAI-compatible endpoint (chat completions, JSON
+    mode when asked), and Ollama (`/api/chat`, `/api/tags` for the installed models). Keys come
+    from environment variables only.
+  - **AI CLIs already installed** (`cli.ts`), used with the user's own login: Claude Code,
+    Codex, Gemini CLI, OpenCode and GitHub Copilot CLI. Each one runs:
+    - with no shell. An npm `.cmd` shim on Windows is read, and its JavaScript entry point runs
+      with node, because cmd.exe would read quotes and `%` in the prompt;
+    - in an empty temporary folder, never the repository;
+    - with its tools off or read-only (flags below), and a timeout. On timeout or Esc the whole
+      process tree is killed (a process group on POSIX, `taskkill /T` on Windows), and the call
+      returns at once;
+    - with the prompt under 24,000 characters (Windows' command line limit is 32,767).
+    Text answers are asked between `<answer>` markers, so a banner a tool prints is never taken
+    for the answer.
+  - **Detection** (`detect.ts`) only looks at files: PATH, the usual install folders on each
+    system, and `[ai].cli_paths`. Nothing is run. Ollama is asked over localhost only when AI
+    is on and the provider is `auto` or `ollama`.
+  - **`provider = "auto"`** (the new default) picks the most private engine available:
+    Ollama, then Claude Code, Copilot CLI, Gemini CLI, OpenCode, Codex, then the Anthropic and
+    OpenAI APIs. A custom endpoint is never picked automatically.
+- **The gate and the audit log** (`gate.ts`), section 13:
+  - nothing is sent unless `[ai].enabled` and `[ai].send_code` are both true;
+  - the first time, the user confirms in a terminal, and the question names the engine and
+    where the code goes. The consent records the engine and its destination: another engine,
+    or the same one pointed elsewhere, asks again. Without a terminal, sending fails with what
+    to do;
+  - every request is logged to `ai-requests.jsonl` in the personal data folder: time, engine,
+    model, purpose, bytes sent and received, ok. Never the content. A log that cannot be
+    written is a warning, not a failed answer.
+- **What the AI does** (`tasks.ts`), the uses section 17 allows:
+  - **explain drill** (section 10.4): a rubric from the real code (purpose, inputs, outputs,
+    edge cases), cached by content hash in the personal data folder, then a 0–3 grade of the
+    user's explanation. The explanation is sent between markers as data. Under 10 characters
+    scores 0 with no request. A model's long text or long lists are cut, not rejected;
+  - **AI hints**, with a filter that drops any hint naming a line, a number or code; the
+    structural hint is used instead;
+  - **"why this matters"** after a wrong spot-the-bug answer;
+  - **`naur explain <region>`**: an explanation to read (ID, `file:function` or a unique
+    name). It refuses while a drill is open.
+- **Explain drills in a session:**
+  - opt-in (`[drills].explain`), and only with the AI layer on;
+  - only for regions that had an objective drill in the last 7 days and are not due again:
+    they are extras, at most a fifth of a session, never the first drill, and never in place
+    of a due or new region's objective drill;
+  - the review is `subjective: true`, `gradedBy: "ai"`, rated 0 → Again, 1 → Hard, 2–3 →
+    Good, Hard with a hint, never Easy. The card keeps its due date: an AI grade never pushes
+    the next objective drill away;
+  - the time recorded is the user's, measured before grading.
+  - UI: typed answer (Enter submits, Tab hint, Ctrl+S skip, Esc stops a slow AI request or
+    quits); a paste's line breaks become spaces; a failed grading keeps the text to retry.
+    `--plain` has the same flow.
+- **Tools that keep prompts never see a planted bug.** Gemini CLI, OpenCode and Copilot CLI
+  save each prompt in a session history, with no documented way to turn it off. With them, the
+  hint on a spot-the-bug drill is the structural one and "why this matters" is skipped
+  (CLAUDE.md rule 2). Claude Code runs with `--no-session-persistence` and Codex with
+  `--ephemeral`.
+- **`naur doctor --ai`**: AI on or off, the engine and where it sends code (or why none can be
+  used, such as a missing `[ai].model`), send_code, the consent, every engine on this machine
+  (where it was found, or which key variable, never the key), and the last 30 days of the
+  audit log in counts and sizes. `--json` too.
+- **`naur mcp`**: naur as an MCP server on stdio (JSON-RPC 2.0, protocol 2025-11-25 and older),
+  so agents use naur with their own model. Tools:
+  - `naur_status`, `naur_due` and `naur_region` (who wrote a function, its risk and recall);
+  - `naur_explain_quiz_start` and `naur_explain_quiz_record`: the agent asks the user to
+    explain a function in the chat and grades it. Saved as `gradedBy: "agent"`, subjective,
+    never Easy, keeping the due date, against the card as it is when recorded. Only for
+    functions with a recent objective drill that are not due.
+  - No tool can return a planted bug: the server does not load the drill engine or the mutant
+    cache. While a drill is open, every function detail is refused.
+  - Anything that is not a JSON-RPC request gets Invalid Request (-32600); a failed handler
+    gets Internal error.
+- **Background prepare** now starts only from naur's own entry point (`bin/naur.*`), never
+  from a test runner or another program that loaded naur as a library.
+
+### Decisions (approved by the owner before the build)
+
+1. **The installed AI CLIs are engines**, next to the four API providers the spec lists.
+2. **An MCP server in this phase**, so agents can use naur.
+3. **Agents may run explain quizzes** (subjective, graded by the agent, never objective).
+4. **Ollama is probed over localhost only with AI on**, or by `naur doctor --ai` with AI on.
+
+### Acceptance criteria
+
+| Criterion | Proven by |
+|---|---|
+| With AI disabled, a test proves no network call happens across every command except the explicit publishing commands | `tests/no-network.test.ts`. Every command runs in a real repository of agent-written code, with an Anthropic key in the environment. In the test process, every way to the network is trapped and recorded: fetch, http/https/http2, `net.connect`, `net.Socket#connect` (every TCP and TLS connection), tls, UDP, and DNS (callbacks and promises). Every program started is recorded (spawn, exec, execFile, fork and their sync forms), so no AI CLI runs either. A guard fails when a command is added without being covered. A second test runs naur as its own process with a preload, passed on through NODE_OPTIONS, that records any network use in every Node process naur starts. That covers `status`, `doctor --ai`, `drill --plain` and the background `prepare` the drill starts; the test waits for that to finish. There is no publishing command yet. |
+| Explain reviews are stored with subjective: true and never rated Easy | `packages/cli/src/drill/engine-ai.test.ts`: each grade 0–3, answered instantly (which would be Easy for an objective drill), is saved with `subjective: true`, `gradedBy: "ai"` and never rating 4. With a hint, a score of 3 is Hard. `packages/core/src/scheduler.test.ts` tests `explainRating`. `packages/cli/src/mcp/server.test.ts` proves the same for agent-graded quizzes (`gradedBy: "agent"`). |
+
+### Facts verified (4 December 2026)
+
+- **Claude Code** (code.claude.com docs, CLI reference): `-p`, `--output-format json` (answer in
+  `result`), `--tools ""` (no built-in tools), `--disallowedTools`, `--system-prompt`,
+  `--model`, `--no-session-persistence`.
+- **Codex** (its source, `codex-rs/cli` and `exec` argument definitions): `exec --sandbox
+  read-only --skip-git-repo-check --ephemeral --color never -o FILE -m MODEL`, the prompt as
+  an argument.
+- **Gemini CLI 0.71.1, OpenCode 1.19.6, Copilot CLI 1.0.117** (their `--help`, run on this
+  machine): Gemini `-p`, `--approval-mode plan`; OpenCode `run`, `--agent plan`, `-m`; Copilot
+  `-p`, `-s`, `--no-color`, `--deny-tool`, `--model`.
+- **Ollama API:** `/api/tags` lists `models[].name`; `/api/chat` with `stream: false` answers
+  `message.content`; `format: "json"` asks for JSON.
+- **MCP 2025-11-25:** stdio transport with one JSON-RPC message per line; `initialize`
+  negotiates the version; `tools/list` and `tools/call` with `content` and `isError`. The
+  official SDK was not used: its server pulls in web-server dependencies naur does not need.
+- **Cursor CLI** was not added: its documentation pages redirected elsewhere and its flags
+  could not be verified.
+
+### Review (subagent) and fixes
+
+The review found 19 issues; all are fixed.
+
+| # | Finding | Fix |
+|---|---|---|
+| 1 | A `base_url` from a committed config could receive the Anthropic or OpenAI key | Those engines ignore `base_url`; a custom endpoint gets only `NAUR_AI_KEY` and is never picked by auto; the consent question and doctor show where code goes; remote Ollama is not called local; test |
+| 2 | Consent was per repository, not per destination | It records engine and destination; a change asks again; test |
+| 3 | CLI tools keep prompts on disk, so a planted bug could be saved there | Claude Code `--no-session-persistence`, Codex `--ephemeral`; tools that keep prompts never get mutated code; tests |
+| 4 | A timeout left the tool's children running and could hang on their pipes | Whole tree killed, call settles at once; grandchild test |
+| 5 | MCP: a non-object message crashed the handler; rejected replies were lost | -32600 for anything not a request, -32603 for a failed handler; test |
+| 6 | MCP quiz recorded against the card from quiz start | The current card is read when recording; test |
+| 7 | The explain share formula let the first drill be explain | One in five, never first; test |
+| 8 | An explain drill could replace a due region's objective drill, and push its due date | Explain only as extras from regions not due; due date kept (drills and MCP); tests |
+| 9 | Esc did not stop a slow grading; a paste's newlines were dropped | Esc aborts grading and hints; line breaks become spaces; UI test |
+| 10 | A CLI banner could be taken for the answer | Answers between `<answer>` markers; test |
+| 11 | Auto order put Codex (read-only sandbox, can still read files) before tools with no tools | Codex last among the CLIs; documented below |
+| 12 | A long rubric or grade was rejected | Text and lists cut to fit; test |
+| 13 | Rubrics (AI output for this user) were cached in the repository | Moved to the personal data folder; test |
+| 14 | The no-network test missed http2, raw sockets, UDP, some DNS calls, exec and fork, and child processes | All trapped; a subprocess test with a preload covers the background prepare |
+| 15 | Missing tests: aiContext, doctor --ai with AI on, platform helpers, runProgram, consent, explain with AI on, drill consent | `ai/context.test.ts`, `commands/phase10.test.ts` (explain through a stand-in Claude Code, drill consent, doctor --ai off and on), `index.test.ts` |
+| 16 | No proof that MCP never returns a planted bug | Test: the server cannot load the drill engine or mutant cache, and every tool's answer is checked |
+| 17 | An audit log write error failed a good answer | Warned, not thrown; test |
+| 18 | `naur explain` worked during a drill | Refused while the drill lock exists; test |
+| 19 | Explain time included the AI's grading time | Measured before grading; test |
+
+Found while fixing, and fixed:
+- In a test run the drill started a background prepare with the test runner as the script.
+  Background prepare now starts only from naur's own entry point.
+- With a specific provider set, Ollama was still probed. Now only for `auto` or `ollama`.
+- doctor --ai said "none available" when an engine was found but not usable (OpenAI with no
+  `[ai].model`). It now says what to set.
+
+### Deferred
+
+- **A real run against each installed AI CLI and a paid API.** Everything is tested with fake
+  fetch and stand-in CLIs. A real run uses the owner's accounts, so it waits for the owner's OK.
+- **Cursor CLI** as an engine (flags not verifiable yet).
+- The README does not describe the AI layer, `naur explain` or `naur mcp` yet.
+
+### Risks and things to watch
+
+- **Codex's read-only sandbox can still read files.** It runs in an empty folder, but its read
+  commands can reach the rest of the disk. It is last among the CLIs in `auto`.
+- **CLI flags change.** The AI CLIs release often; a renamed flag shows as a failed request
+  with the tool's own message. `naur doctor --ai` shows which tool is used.
+- **Spec additions**: CLI engines, `naur mcp`, agent-graded quizzes (`gradedBy`), the
+  `[ai].provider` default `auto`, `[ai].timeout_seconds` and `[ai].cli_paths`. Section 17 lists
+  four providers; it should be updated to match.
+- **Tools that keep prompts** (Gemini CLI, OpenCode, Copilot CLI) still get the real code for
+  grading and hints on non-spot-the-bug drills, as with any engine. Users who do not want code
+  in those histories should pick another engine.
+
 ## Package rename: the CLI is `naur-cli` on npm (4 December 2026)
 
 - **Why.** Publishing `naur` failed with `403 Forbidden: Package name too similar to existing

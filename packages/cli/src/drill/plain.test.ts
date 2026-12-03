@@ -48,3 +48,40 @@ describe('--plain mode', () => {
     expect(ended.summary.completed).toBe(false);
   });
 });
+
+describe('--plain explain drills', () => {
+  it('reads the explanation as typed (q, h and s inside it are text), grades it and says so', async () => {
+    const { explainDrill, fakeAi } = await import('../ui/session-fixture.ts');
+    const { session, now, advance, saved } = testSession(
+      [],
+      [explainDrill()],
+      fakeAi({ score: 3 }).ai,
+    );
+    const input = new PassThrough();
+    const output = new PassThrough();
+    let text = '';
+    output.on('data', (c) => {
+      text += String(c);
+    });
+    const done = runPlain(session, input, output, now);
+    for (const line of [
+      '',
+      'too short',
+      'h',
+      'It sums qty times price, skips quantities of zero, then adds VAT.',
+      '',
+    ]) {
+      await new Promise((r) => setTimeout(r, 5));
+      advance(5_000);
+      input.write(`${line}\n`);
+    }
+    input.end();
+    const summary = await done;
+    expect(text).toContain('Write a few more words first');
+    expect(text).toContain('Hint: Think about what happens to an item with no quantity.');
+    expect(text).toContain('Grading with Test AI');
+    expect(text).toContain('Score: 3 of 3.');
+    expect(saved.reviews[0]).toMatchObject({ subjective: true, gradedBy: 'ai', rating: 2 });
+    expect(summary.right).toBe(1);
+  });
+});

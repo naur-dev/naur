@@ -2,10 +2,11 @@
 import type { DrillType } from '@naur/core';
 import stringWidth from 'string-width';
 
-export const TYPE_NAMES: Record<Exclude<DrillType, 'explain'>, string> = {
+export const TYPE_NAMES: Record<DrillType, string> = {
   'spot-bug': 'spot the bug',
   'call-path': 'call path',
   'predict-output': 'predict the output',
+  explain: 'explain it',
 };
 
 /** 0.41 → "41.0%"; null → "–". */

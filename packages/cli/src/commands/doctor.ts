@@ -17,7 +17,8 @@ import type { CliIo } from '../io.ts';
 import { gitUserEmail, measureRepo, scanFiles } from '../measure/index.ts';
 import { LANGUAGES } from '../measure/languages.ts';
 import { personalDataDir, readStore } from '../stores.ts';
-import { type Globals, nowFrom, openRepo } from './context.ts';
+import { type Globals, nowFrom, openRepo, repoContext } from './context.ts';
+import { aiDoctorReport, renderAiDoctor } from './doctor-ai.ts';
 import {
   CACHE_IGNORE,
   CONFIG_FILE,
@@ -333,8 +334,20 @@ export function registerDoctorCommand(program: Command, io: CliIo): void {
     .command('doctor')
     .description('show attribution sources, confidence, test command health and problems')
     .option('--fix', `add ${CACHE_IGNORE} to .gitignore if it is missing`)
-    .action(async (options: { fix?: boolean }, command: Command) => {
+    .option('--ai', 'show the AI layer: engines found, consent, and the requests sent')
+    .action(async (options: { fix?: boolean; ai?: boolean }, command: Command) => {
       const globals = command.optsWithGlobals<Globals>();
+      if (options.ai) {
+        const { config, dataDir, env, now } = await repoContext(io, globals);
+        const report = await aiDoctorReport(config, env, dataDir, now);
+        io.stdout(
+          globals.json
+            ? `${JSON.stringify(report, null, 2)}
+`
+            : renderAiDoctor(report),
+        );
+        return;
+      }
       const report = await buildReport(io, globals, options.fix === true);
       if (globals.json) io.stdout(`${JSON.stringify(report, null, 2)}\n`);
       else if (!globals.quiet || report.problems.length > 0) io.stdout(renderDoctor(report));

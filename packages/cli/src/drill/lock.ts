@@ -104,3 +104,15 @@ async function readLock(path: string): Promise<z.infer<typeof LockSchema> | unde
     return undefined;
   }
 }
+
+/**
+ * True while a drill is open: the lock exists and its process is running (section 10.6). Used
+ * by naur mcp to refuse function details to agents during a drill.
+ */
+export async function drillOpen(
+  dir: string,
+  alive: (pid: number) => boolean = processAlive,
+): Promise<boolean> {
+  const lock = await readLock(join(dir, DRILL_LOCK_FILE));
+  return lock !== undefined && alive(lock.pid);
+}
