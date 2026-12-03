@@ -9,6 +9,7 @@
 // on purpose. Requires `pnpm -w build` first.
 import { execFileSync } from 'node:child_process';
 import {
+  chmodSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -19,13 +20,30 @@ import {
   statSync,
   writeFileSync,
 } from 'node:fs';
+import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
-import { join, resolve } from 'node:path';
+import { dirname, join, resolve } from 'node:path';
 import xterm from '@xterm/headless';
 import { spawn } from 'node-pty';
 import { afterAll, describe, expect, it } from 'vitest';
 
 const bin = resolve(import.meta.dirname, '../dist/bin/naur.mjs');
+
+/**
+ * On macOS node-pty starts programs through `spawn-helper`, shipped in its prebuilt folder.
+ * Installed by pnpm, that file is not executable, and every spawn fails with "posix_spawnp
+ * failed" (Linux builds node-pty from source; Windows does not use the helper). Mark it
+ * executable before the tests run. Test setup only: naur itself never uses node-pty.
+ */
+function makeSpawnHelperExecutable() {
+  if (process.platform === 'win32') return;
+  const root = resolve(dirname(createRequire(import.meta.url).resolve('node-pty')), '..');
+  for (const dir of [`prebuilds/${process.platform}-${process.arch}`, 'build/Release']) {
+    const helper = join(root, dir, 'spawn-helper');
+    if (existsSync(helper)) chmodSync(helper, 0o755);
+  }
+}
+makeSpawnHelperExecutable();
 const work = mkdtempSync(join(realpathSync(tmpdir()), 'naur-drill-'));
 const home = join(work, 'home');
 const repo = join(work, 'shop');
