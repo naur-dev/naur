@@ -1,0 +1,50 @@
+// --plain mode (spec section 15.2): a screen reader-friendly session with typed answers.
+import { PassThrough } from 'node:stream';
+import { describe, expect, it } from 'vitest';
+import { testSession } from '../ui/session-fixture.ts';
+import { runPlain } from './plain.ts';
+
+async function run(typed: string[], advanceBy = 20_000) {
+  const { session, now, advance } = testSession();
+  const input = new PassThrough();
+  const output = new PassThrough();
+  let text = '';
+  output.on('data', (chunk) => {
+    text += String(chunk);
+  });
+  const done = runPlain(session, input, output, now);
+  for (const line of typed) {
+    await new Promise((resolve) => setTimeout(resolve, 5));
+    advance(advanceBy);
+    input.write(`${line}\n`);
+  }
+  input.end();
+  const summary = await done;
+  return { text, summary };
+}
+
+describe('--plain mode', () => {
+  it('runs a whole session with typed answers, words instead of symbols', async () => {
+    // Start; spot the bug: a non-number, a hint, line 17; next; predict: option 1; next;
+    // call path: options 1 and 2; finish.
+    const { text, summary } = await run(['', 'abc', 'h', '17', '', '1', '', '1 2', '']);
+    expect(summary).toMatchObject({ right: 3, wrong: 0, completed: true });
+    expect(text).not.toMatch(/[▸✓✗→─⋮]/);
+    // No escape codes: no colour, no cursor movement.
+    expect(text).not.toContain('\u001B');
+    expect(text).toContain('17:     if (item.qty >= 0) {');
+    expect(text).toContain('That is not one of the choices.');
+    expect(text).toContain('Hint: Look closely at the comparisons.');
+    expect(text).toContain('Right. The bug is on line 17.');
+    await expect(text).toMatchFileSnapshot('__plain__/session.txt');
+  });
+
+  it('skips, quits, and treats the end of input as quit', async () => {
+    const quit = await run(['', 's', 'q']);
+    expect(quit.summary).toMatchObject({ skipped: 1, completed: false });
+    expect(quit.text).toContain('Skipped.');
+    expect(quit.text).toContain('Session saved.');
+    const ended = await run(['']);
+    expect(ended.summary.completed).toBe(false);
+  });
+});

@@ -1,0 +1,23 @@
+ naur drill · 2 of 3 · 4:42 left                             predict the output
+ src/billing/invoice.ts › computeTotals                      agent 100%  w=16.9
+────────────────────────────────────────────────────────────────────────────────
+   14  export function computeTotals(items: Item[]): Totals {
+   15    let net = 0;
+   16    for (const item of items) {
+   17      if (item.qty > 0) {
+   18        net += item.price * item.qty; // a comment long enough to run past…
+   19      }
+   20    }
+   21    const vat = round(net * VAT_RATE);
+   22    return { net, vat, gross: net + vat, note: 'done' };
+   23  }
+────────────────────────────────────────────────────────────────────────────────
+ Call  computeTotals([{ price: 2, qty: 3 }]).gross
+
+ What does this call return?
+ ▸ 1. 7.2
+   2. 6
+   3. 7.5
+   4. 0
+
+ ↑↓ move   enter answer   h hint   s skip   q quit

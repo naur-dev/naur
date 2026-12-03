@@ -1,0 +1,23 @@
+ naur drill · 1 of 1 · 5:00 left                                   spot the bug
+ src/billing/invoice.ts › computeTotals                      agent 100%  w=16.9
+────────────────────────────────────────────────────────────────────────────────
+
+ ▸  1  export function long(x: number): number {
+    2    x = x > 1 ? x : x + 1;
+    3    x = x > 2 ? x : x + 1;
+    4    x = x > 3 ? x : x + 1;
+    5    x = x > 4 ? x : x + 1;
+    6    x = x > 5 ? x : x + 1;
+    7    x = x > 6 ? x : x + 1;
+    8    x = x > 7 ? x : x + 1;
+    9    x = x > 8 ? x : x + 1;
+   10    x = x > 9 ? x : x + 1;
+   11    x = x > 10 ? x : x + 1;
+   12    x = x > 11 ? x : x + 1;
+   13    x = x > 12 ? x : x + 1;
+   14    x = x > 13 ? x : x + 1;
+    ⋮
+────────────────────────────────────────────────────────────────────────────────
+ One line in this function is wrong. Which one?
+
+ ↑↓ move   enter answer   h hint   s skip   q quit

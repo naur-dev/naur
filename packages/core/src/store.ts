@@ -8,9 +8,15 @@ import { AgentIdSchema } from './agents.ts';
 /** An ISO 8601 time with a time zone (a bad time would make every R and coverage NaN). */
 const IsoTime = z.iso.datetime({ offset: true });
 
-/** A region's memory card. Phase 9 fills in the FSRS fields from reviews. */
+/** A short hex hash of one line of a region (never the line's text). */
+const LineHash = z.string().regex(/^[0-9a-f]{8}$/);
+
+/**
+ * A region's memory card (FSRS, section 11). Version 2 adds the scheduling state and the
+ * fingerprints of the code it was learned on, for partial forgetting (section 7.1).
+ */
 export const CardSchema = z.strictObject({
-  schemaVersion: z.literal(1),
+  schemaVersion: z.literal(2),
   regionId: z.string(),
   /** Stability in days (FSRS S). */
   stability: z.number().nonnegative(),
@@ -22,6 +28,16 @@ export const CardSchema = z.strictObject({
   lapses: z.int().nonnegative(),
   /** "prior": from authoring the region (human baseline); "review": from drills. */
   source: z.enum(['prior', 'review']),
+  /** FSRS state after the last review. */
+  state: z.enum(['learning', 'review', 'relearning']).optional(),
+  /** ISO 8601: when the card is next due. */
+  due: IsoTime.optional(),
+  scheduledDays: z.number().nonnegative().optional(),
+  learningSteps: z.int().nonnegative().optional(),
+  /** The region's contentHash when the card was last brought up to date. */
+  contentHash: z.string().optional(),
+  /** One hash per non-blank line of that code, to measure how much it changed. */
+  lineHashes: z.array(LineHash).optional(),
 });
 export type Card = z.infer<typeof CardSchema>;
 
@@ -49,8 +65,13 @@ export const SessionSchema = z.strictObject({
 export type SessionRecord = z.infer<typeof SessionSchema>;
 
 export const CoverageSnapshotSchema = z.strictObject({
-  schemaVersion: z.literal(1),
+  schemaVersion: z.literal(2),
   at: IsoTime,
+  /**
+   * The forgetting curve the numbers were computed with. Phase 9 moved from FSRS-4.5 to
+   * FSRS-6, so changes over time compare only snapshots made with the same curve.
+   */
+  curve: z.enum(['fsrs-4.5', 'fsrs-6']),
   coverage: z.number().nullable(),
   baseline: z.number().nullable(),
   agentShare: z.number(),
@@ -62,23 +83,25 @@ export type CoverageSnapshot = z.infer<typeof CoverageSnapshotSchema>;
 
 /** The stores, their file names and current schema versions. */
 export const STORES = {
-  cards: { file: 'cards.jsonl', version: 1, schema: CardSchema },
+  cards: { file: 'cards.jsonl', version: 2, schema: CardSchema },
   reviews: { file: 'reviews.jsonl', version: 1, schema: ReviewSchema },
   sessions: { file: 'sessions.jsonl', version: 1, schema: SessionSchema },
-  coverage: { file: 'coverage.jsonl', version: 1, schema: CoverageSnapshotSchema },
+  coverage: { file: 'coverage.jsonl', version: 2, schema: CoverageSnapshotSchema },
 } as const;
 export type StoreName = keyof typeof STORES;
 
 /**
  * Migrations per store: MIGRATIONS[store][n] turns a version-n record into version n+1.
- * Version 1 is the first, so there are none yet; the mechanism is tested with a fake one.
+ * Cards and coverage snapshots are at version 2; reviews and sessions have no migrations yet.
  */
 export type Migration = (record: Record<string, unknown>) => Record<string, unknown>;
 export const MIGRATIONS: Record<StoreName, Record<number, Migration>> = {
-  cards: {},
+  // Cards v1 → v2: every new field is optional, so a v1 card is a valid v2 card.
+  cards: { 1: (record) => record },
   reviews: {},
   sessions: {},
-  coverage: {},
+  // Coverage v1 → v2: snapshots before Phase 9 used the FSRS-4.5 curve.
+  coverage: { 1: (record) => ({ ...record, curve: 'fsrs-4.5' }) },
 };
 
 /** A store file written by a newer naur (exit code 2: update naur). */

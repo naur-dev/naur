@@ -65,12 +65,15 @@ describe('risk weight (spec section 8)', () => {
 
 describe('retrievability (FSRS forgetting curve)', () => {
   it('is 1 at once, 0.9 after one stability interval, and falls with time', () => {
-    // R(t, S) = (1 + 19/81 × t/S)^-0.5. At t = S: (100/81)^-0.5 = 0.9 exactly.
+    // FSRS-6 with ts-fsrs's default decay d = w[20] = 0.1542:
+    // R(t, S) = (1 + f × t/S)^-d with f = 0.9^(-1/d) − 1 = 0.980346…, so R(S, S) = 0.9 exactly.
     expect(retrievability(0, 30)).toBe(1);
     expect(retrievability(30, 30)).toBeCloseTo(0.9, 12);
     expect(DESIRED_RETENTION_AT_STABILITY).toBe(0.9);
-    // t = 81 days, S = 19: (1 + 1)^-0.5 = 1/√2 = 0.707107
-    expect(retrievability(81, 19)).toBeCloseTo(Math.SQRT1_2, 12);
+    // When f × t/S = 1 (t = 10.200475 days, S = 10): R = 2^-0.1542 = 0.8986305.
+    expect(retrievability(10 / 0.9803464944134797, 10)).toBeCloseTo(0.8986305, 7);
+    // A year after one 30-day interval: (1 + 0.980346 × 365/30)^-0.1542 = 0.6739.
+    expect(retrievability(365, 30)).toBeCloseTo(0.6739, 4);
     expect(retrievability(100, 30)).toBeLessThan(retrievability(50, 30));
   });
 

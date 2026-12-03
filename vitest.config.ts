@@ -10,6 +10,10 @@ export default defineConfig({
   resolve: { conditions },
   ssr: { resolve: { conditions } },
   test: {
+    // Many tests start processes (git, node, test runners in worktrees). Each takes a second or
+    // two alone, but on a loaded machine (the whole suite in parallel, Windows process start-up)
+    // some take longer than vitest's 5 s default. A hung test still fails, after 20 s.
+    testTimeout: 20_000,
     // Tests run git; the developer's own git config (signing, ignore-revs, colours, hooks)
     // must not change results. Repositories under test set what they need locally.
     env: {

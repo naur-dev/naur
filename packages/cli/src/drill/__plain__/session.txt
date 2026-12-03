@@ -1,0 +1,83 @@
+naur, 5-minute session.
+3 drills, about 5 minutes, no streak yet. Coverage now 0.0%.
+Press Enter to start, or type q to quit.
+> 
+Drill 1 of 3, spot the bug. 5 minutes left.
+File src/billing/invoice.ts, function computeTotals.
+Code:
+14: export function computeTotals(items: Item[]): Totals {
+15:   let net = 0;
+16:   for (const item of items) {
+17:     if (item.qty >= 0) {
+18:       net += item.price * item.qty; // a comment long enough to run past the right edge of the screen
+19:     }
+20:   }
+21:   const vat = round(net * VAT_RATE);
+22:   return { net, vat, gross: net + vat, note: 'done' };
+23: }
+One line in this function is wrong. Which one?
+Type a line number from 14 to 23, h for a hint, s to skip, q to quit.
+> That is not one of the choices.
+Type a line number from 14 to 23, h for a hint, s to skip, q to quit.
+> Hint: Look closely at the comparisons.
+Type a line number from 14 to 23, h for a hint, s to skip, q to quit.
+> Right. The bug is on line 17.
+Was: if (item.qty > 0) {
+Now: if (item.qty >= 0) {
+Caught by: invoice.test.ts > computeTotals > ignores zero quantities
+Rating: Hard, 1 minute, hint used. Next review in 2 days.
+Press Enter for the next drill.
+> 
+Drill 2 of 3, predict the output. 3 minutes 40 seconds left.
+File src/billing/invoice.ts, function computeTotals.
+Code:
+14: export function computeTotals(items: Item[]): Totals {
+15:   let net = 0;
+16:   for (const item of items) {
+17:     if (item.qty > 0) {
+18:       net += item.price * item.qty; // a comment long enough to run past the right edge of the screen
+19:     }
+20:   }
+21:   const vat = round(net * VAT_RATE);
+22:   return { net, vat, gross: net + vat, note: 'done' };
+23: }
+Call: computeTotals([{ price: 2, qty: 3 }]).gross
+What does this call return?
+1. 7.2
+2. 6
+3. 7.5
+4. 0
+Type an option number from 1 to 4, h for a hint, s to skip, q to quit.
+> Right. It returns 7.2.
+Rating: Easy, 20 seconds. Next review in 8 days.
+Press Enter for the next drill.
+> 
+Drill 3 of 3, call path. 3 minutes left.
+File src/billing/invoice.ts, function computeTotals.
+Code:
+14: export function computeTotals(items: Item[]): Totals {
+15:   let net = 0;
+16:   for (const item of items) {
+17:     if (item.qty > 0) {
+18:       net += item.price * item.qty; // a comment long enough to run past the right edge of the screen
+19:     }
+20:   }
+21:   const vat = round(net * VAT_RATE);
+22:   return { net, vat, gross: net + vat, note: 'done' };
+23: }
+Which of these functions can call computeTotals directly?
+1. checkout
+2. refund
+3. formatInvoice
+4. applyVat
+Type every option number that applies, separated by spaces, h for a hint, s to skip, q to quit.
+> Right. The answer is checkout, refund.
+Rating: Easy, 20 seconds. Next review in 8 days.
+Press Enter to finish.
+> 
+Session complete.
+Coverage 0.0% before, 100.0% now, +100.0% today.
+Streak: 1 day.
+3 right, 0 wrong, 0 skipped.
+0 drills due in the next day.
+Share your progress: naur card

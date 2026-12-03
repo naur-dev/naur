@@ -154,7 +154,7 @@ function decimalsOf(text: string): number {
  * read back from their JSON. Anything that is not a literal value is skipped.
  */
 export function receivedFor(
-  mutants: readonly { received?: Readonly<Record<string, string>> }[],
+  mutants: readonly { received?: Readonly<Record<string, string>> | undefined }[],
   key: string,
 ): LiteralValue[] {
   const out: LiteralValue[] = [];

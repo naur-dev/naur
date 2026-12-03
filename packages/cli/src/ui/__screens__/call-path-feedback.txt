@@ -1,0 +1,6 @@
+ ~ Partly right                                           next review in 2 days
+────────────────────────────────────────────────────────────────────────────────
+   Answer    checkout, refund
+   Rating    Hard (25 s)
+
+ enter finish   q quit

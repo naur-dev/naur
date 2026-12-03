@@ -98,7 +98,13 @@ export {
   type MutationOperatorId,
   mutatorsFor,
 } from './mutation.ts';
-export { DESIRED_RETENTION_AT_STABILITY, daysBetween, retrievability } from './retrievability.ts';
+export {
+  DESIRED_RETENTION_AT_STABILITY,
+  daysBetween,
+  daysUntil,
+  FORGETTING_CURVE,
+  retrievability,
+} from './retrievability.ts';
 export {
   churnNorms,
   DEFAULT_RISK_WEIGHTS,
@@ -107,6 +113,31 @@ export {
   type RiskWeights,
   riskWeight,
 } from './risk.ts';
+export {
+  type AnswerOutcome,
+  applyCodeChange,
+  cardRetrievability,
+  DEFAULT_DRILL_MS,
+  type DrillType,
+  isDue,
+  lineFingerprints,
+  lineSimilarity,
+  type Rating,
+  RESET_SIMILARITY,
+  ratingFor,
+  reviewCard,
+  type SchedulerOptions,
+} from './scheduler.ts';
+export {
+  buildQueue,
+  chooseDrillType,
+  type DrillMix,
+  medianMs,
+  newCardsToday,
+  type QueueItem,
+  type QueueOptions,
+  type QueueRegion,
+} from './session.ts';
 export {
   type Card,
   CardSchema,

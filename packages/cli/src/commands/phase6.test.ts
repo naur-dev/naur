@@ -299,9 +299,14 @@ describe('status helpers', () => {
   });
 
   it('compares with the latest snapshot at least a week old', () => {
-    const snap = (at: string, coverage: number | null) => ({
-      schemaVersion: 1 as const,
+    const snap = (
+      at: string,
+      coverage: number | null,
+      curve: 'fsrs-4.5' | 'fsrs-6' = 'fsrs-6',
+    ) => ({
+      schemaVersion: 2 as const,
       at,
+      curve,
       coverage,
       baseline: null,
       agentShare: 0,
@@ -317,6 +322,8 @@ describe('status helpers', () => {
     expect(weeklyChange(snapshots, now, 0.41)).toBeCloseTo(-0.03, 12);
     expect(weeklyChange(snapshots.slice(2), now, 0.41)).toBeNull();
     expect(weeklyChange(snapshots, now, null)).toBeNull();
+    // A snapshot made with the old forgetting curve is not compared (Phase 9 changed it).
+    expect(weeklyChange([snap('2026-11-22T00:00:00Z', 0.44, 'fsrs-4.5')], now, 0.41)).toBeNull();
   });
 
   it('renders the weekly change and streak', () => {

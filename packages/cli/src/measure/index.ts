@@ -20,14 +20,16 @@ import {
 import {
   type AgentAdapter,
   type AgentId,
+  applyCodeChange,
   type Card,
   type CoverageRegion,
+  cardRetrievability,
   churnNorms,
-  daysBetween,
   fanInNorms,
   type LangId,
   type LineLabel,
   type LogWarning,
+  lineFingerprints,
   matchesAnyGlob,
   type NaurConfig,
   type Region,
@@ -53,6 +55,14 @@ export interface MeasuredRegion extends CoverageRegion {
   testGap: 0 | 0.5 | 1;
   /** Where R comes from: a review card, the authoring prior, or nothing (R = 0). */
   memory: 'review' | 'prior' | 'none';
+  /** The region's content hash (section 7.1). */
+  contentHash: string;
+  /**
+   * The region's card brought up to date with its code (partial forgetting applied), when
+   * it has one. When the code changed it differs from the stored card, and is worked out again
+   * from the stored card on every run until the region is drilled and its new card saved.
+   */
+  card?: Card;
 }
 
 export interface Measurement {
@@ -118,15 +128,13 @@ export async function gitUserEmail(git: GitRunner): Promise<string | undefined> 
   return exitCode === 0 && stdout.trim() ? stdout.trim() : undefined;
 }
 
-/** The newest card per region. */
+/**
+ * The current card per region: the last one appended to cards.jsonl. Not the newest
+ * lastReview, because partial forgetting moves lastReview back on purpose (section 7.1).
+ */
 export function latestCards(cards: readonly Card[]): Map<string, Card> {
   const latest = new Map<string, Card>();
-  for (const card of cards) {
-    const previous = latest.get(card.regionId);
-    if (!previous || Date.parse(card.lastReview) >= Date.parse(previous.lastReview)) {
-      latest.set(card.regionId, card);
-    }
-  }
+  for (const card of cards) latest.set(card.regionId, card);
   return latest;
 }
 
@@ -275,7 +283,6 @@ export async function measureRepo(options: MeasureOptions): Promise<Measurement>
   const scoringStarted = performance.now();
 
   const cards = latestCards(options.cards);
-  const nowIso = now.toISOString();
   const nowSeconds = Math.floor(now.getTime() / 1000);
   const thresholds = {
     agent: config.attribution.agent_threshold,
@@ -318,11 +325,21 @@ export async function measureRepo(options: MeasureOptions): Promise<Measurement>
           if (label.confidence === 'high') high++;
         }
       }
-      const card = cards.get(region.id);
+      const stored = cards.get(region.id);
+      // The card as it stands for today's code: less R when the code changed (section 7.1).
+      const card =
+        stored && stored.contentHash !== undefined && stored.contentHash !== region.contentHash
+          ? applyCodeChange(
+              stored,
+              region.contentHash,
+              lineFingerprints(lines.slice(region.startLine - 1, region.endLine).join('\n')),
+              now,
+            )
+          : stored;
       let r = 0;
       let memory: MeasuredRegion['memory'] = 'none';
       if (card) {
-        r = retrievability(daysBetween(card.lastReview, nowIso), card.stability);
+        r = cardRetrievability(card, now);
         memory = 'review';
       } else if (attributed.state === 'human' && options.userEmail) {
         const authored = authoringTime(counted, origins, (sha) => authorTimes.get(sha), nowSeconds);
@@ -356,6 +373,8 @@ export async function measureRepo(options: MeasureOptions): Promise<Measurement>
         callers: fanInOf(region.id, graph),
         testGap: testGapOf(region, graph, stems),
         lines: counted,
+        contentHash: region.contentHash,
+        ...(card ? { card } : {}),
       });
     }
   }

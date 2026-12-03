@@ -1,0 +1,9 @@
+ ✓ Right: the bug is on line 17                           next review in 2 days
+────────────────────────────────────────────────────────────────────────────────
+   was       if (item.qty > 0) {
+   now       if (item.qty >= 0) {
+
+   Caught by invoice.test.ts > computeTotals > ignores zero quantities
+   Rating    Hard (18 s, hint used)
+
+ enter next   q quit

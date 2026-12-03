@@ -67,7 +67,7 @@ function newRepo(name: string): string {
 }
 
 const card = (regionId: string, lastReview: string, stability = 10) => ({
-  schemaVersion: 1 as const,
+  schemaVersion: 2 as const,
   regionId,
   stability,
   lastReview,
@@ -123,20 +123,22 @@ describe('helpers', () => {
     expect(daysBetween('2026-11-01T00:00:00Z', '2026-11-11T12:00:00Z')).toBe(10.5);
   });
 
-  it('keeps the newest card per region', () => {
+  it('keeps the last card appended per region, even with an earlier lastReview', () => {
+    // Partial forgetting appends a card whose lastReview moved back (section 7.1).
     const latest = latestCards([
       card('a', '2026-11-05T00:00:00Z', 5),
       card('a', '2026-11-01T00:00:00Z', 1),
       card('b', '2026-11-02T00:00:00Z', 2),
     ]);
-    expect(latest.get('a')?.stability).toBe(5);
+    expect(latest.get('a')?.stability).toBe(1);
     expect(latest.get('b')?.stability).toBe(2);
   });
 
   it('takes a snapshot at most once an hour', () => {
     const snap = (at: string) => ({
-      schemaVersion: 1 as const,
+      schemaVersion: 2 as const,
       at,
+      curve: 'fsrs-6' as const,
       coverage: null,
       baseline: null,
       agentShare: 0,

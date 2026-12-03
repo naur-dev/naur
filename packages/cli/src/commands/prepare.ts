@@ -9,6 +9,7 @@ import { lsFiles } from '@naur/attribution';
 import type {
   CallGraph,
   LangId,
+  LiteralAssertion,
   NaurConfig,
   Region,
   RegionExtractor,
@@ -50,31 +51,48 @@ export const RUNNER_LANGUAGES: Record<TestCommand['runner'], readonly LangId[]> 
 
 /**
  * The literal assertions that call each region: a test file's assertion whose call the call
- * graph resolved to exactly that region (section 10.3), keyed by region ID.
+ * graph resolved to exactly that region (section 10.3), keyed by region ID. Each carries its
+ * key ("<test file>:<line>") and the test file's language.
  */
-export function regionAssertions(
+export function regionLiteralAssertions(
   scanned: readonly { file: string; lang: LangId; isTest: boolean }[],
   extracted: ReadonlyMap<string, FileRegions>,
   graph: Pick<CallGraph, 'calls'>,
-): Map<string, PrepareAssertion[]> {
+): Map<string, (LiteralAssertion & { key: string; lang: LangId })[]> {
   // Resolved calls by file, line and name: one pass over the graph, not one per assertion.
   const resolved = new Map<string, string>();
   for (const c of graph.calls) {
     const key = `${c.file}\0${c.line}\0${c.name}`;
     if (c.callee && !resolved.has(key)) resolved.set(key, c.callee);
   }
-  const byRegion = new Map<string, PrepareAssertion[]>();
+  const byRegion = new Map<string, (LiteralAssertion & { key: string; lang: LangId })[]>();
   for (const { file, lang, isTest } of scanned) {
     if (!isTest) continue;
     for (const a of extracted.get(file)?.assertions ?? []) {
       const callee = resolved.get(`${file}\0${a.line}\0${a.callee.name}`);
       if (!callee) continue;
       const list = byRegion.get(callee) ?? [];
-      list.push({ key: `${file}:${a.line}`, test: a.test, expected: a.expected, lang });
+      list.push({ ...a, key: `${file}:${a.line}`, lang });
       byRegion.set(callee, list);
     }
   }
   return byRegion;
+}
+
+/** What prepare records received values for: each assertion's key, test, expected value. */
+export function regionAssertions(
+  scanned: readonly { file: string; lang: LangId; isTest: boolean }[],
+  extracted: ReadonlyMap<string, FileRegions>,
+  graph: Pick<CallGraph, 'calls'>,
+): Map<string, PrepareAssertion[]> {
+  const out = new Map<string, PrepareAssertion[]>();
+  for (const [id, list] of regionLiteralAssertions(scanned, extracted, graph)) {
+    out.set(
+      id,
+      list.map((a) => ({ key: a.key, test: a.test, expected: a.expected, lang: a.lang })),
+    );
+  }
+  return out;
 }
 
 /** The text of UTF-8 bytes, or undefined when they are not valid UTF-8. */
