@@ -2,6 +2,24 @@
 
 One entry per build phase (spec section 22, Appendix B). Newest first.
 
+## Package rename: the CLI is `naur-cli` on npm (4 December 2026)
+
+- **Why.** Publishing `naur` failed with `403 Forbidden: Package name too similar to existing
+  packages nan, nano, nats, vaul, tar`: npm blocks new unscoped names close to popular ones.
+  Nobody else can publish `naur` either.
+- **Decision (the owner's).** An unscoped name without a slash: `naur-cli`. It was free, and
+  `naur-cli@0.0.1`, a placeholder with only a README, was published from the owner's account to
+  hold it. The real first release must be a higher version (0.0.1 cannot be reused).
+- **What changed.**
+  - The CLI package `packages/cli` is named `naur-cli`; its command is still `naur` (the
+    `bin` field), so every `naur …` command stays the same.
+  - Users install it with `npm install -g naur-cli`, or run it with `npx naur-cli …`.
+  - The root dev dependency, the mutation test's import, the workspace naming test (which now
+    also checks the `naur` command) and the Changesets "fixed" group use the new name.
+  - The spec (header, section 23, contributor mode, Phase 16, Appendix D) and CONTRIBUTING.md
+    say `npx naur-cli`. The libraries keep the `@naur/*` scope, which the npm organisation
+    `naur` now owns.
+
 ## Phase 9: Scheduler and drill terminal UI (3 December 2026)
 
 ### Built
@@ -1479,8 +1497,9 @@ or new golden fixtures:
 ### Names to reserve (section 23, owner actions)
 
 - [x] GitHub organisation `naur-dev` and repository `naur-dev/naur`
-- [ ] npm: publish the `naur` placeholder (the name was free on 29 Nov 2026)
-- [ ] npm organisation `naur` (reserves the `@naur/*` scope)
+- [x] npm: `naur` is refused by npm (too similar to nan and nano); the CLI is `naur-cli`
+      instead, placeholder 0.0.1 published on 4 Dec 2026 (see the rename note at the top)
+- [x] npm organisation `naur` (reserves the `@naur/*` scope), created 4 Dec 2026
 - [ ] GitHub repository `naur-dev/naur-action` (created at launch per SETUP.md; reserve
       the name now if you want it guaranteed)
 - [ ] VS Code Marketplace publisher `naur-dev` and Open VSX namespace `naur-dev`

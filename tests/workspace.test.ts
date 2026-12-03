@@ -42,6 +42,7 @@ interface Manifest {
   name: string;
   version: string;
   type?: string;
+  bin?: Record<string, string>;
   private?: boolean;
   license?: string;
   engines?: { node?: string };
@@ -71,9 +72,10 @@ describe('workspace layout (spec section 19)', () => {
     expect(found.sort()).toEqual([...PACKAGE_DIRS].sort());
   });
 
-  it('names libraries @naur/<dir> and the CLI "naur"', () => {
+  it('names libraries @naur/<dir> and the CLI "naur-cli" (its command is "naur")', () => {
     for (const name of LIBRARIES) expect(manifestOf(`packages/${name}`).name).toBe(`@naur/${name}`);
-    expect(manifestOf('packages/cli').name).toBe('naur');
+    expect(manifestOf('packages/cli').name).toBe('naur-cli');
+    expect(manifestOf('packages/cli').bin).toEqual({ naur: './dist/bin/naur.mjs' });
   });
 
   it('releases every package together with one version (spec section 23)', () => {

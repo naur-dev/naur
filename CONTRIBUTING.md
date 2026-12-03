@@ -23,7 +23,7 @@ Welcome, with two requests:
 
 - Say so in the pull request description.
 - Make sure **you** can explain every line. A maintainer may ask you to run
-  `npx naur check-pr <number>` on your own pull request. It is a comprehension check,
+  `npx naur-cli check-pr <number>` on your own pull request. It is a comprehension check,
   not a gate, and it never blocks a merge.
 
 ## Code of conduct
