@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 732 372" width="732" height="372" role="img" aria-labelledby="title">
+  <title id="title">naur drill, spot the bug: the code of applyDiscount, with the cursor on line 19.</title>
+  <rect width="732" height="372" rx="12" fill="#0B1020"/>
+  <rect x="0.5" y="0.5" width="731" height="371" rx="11.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.1"/>
+  <circle cx="22" cy="20" r="6" fill="#F87171"/>
+  <circle cx="42" cy="20" r="6" fill="#FACC15"/>
+  <circle cx="62" cy="20" r="6" fill="#4ADE80"/>
+  <text x="366" y="25" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" fill="#64748B">naur drill</text>
+  <g font-family="ui-monospace, SFMono-Regular, 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="14.3">
+    <text x="22" y="60" xml:space="preserve"><tspan fill="#FFFFFF" font-weight="700"> naur drill · 1 of 5 · 4:46 left</tspan><tspan fill="#E2E8F0">                                   </tspan><tspan fill="#64748B">spot the bug</tspan></text>
+    <text x="22" y="79" xml:space="preserve"><tspan fill="#E2E8F0"> src/checkout/discount.ts › applyDiscount</tspan><tspan fill="#E2E8F0">                    </tspan><tspan fill="#64748B">agent 100%  w=12.4</tspan></text>
+    <text x="22" y="98" xml:space="preserve"><tspan fill="#334155">────────────────────────────────────────────────────────────────────────────────</tspan></text>
+    <text x="22" y="117" xml:space="preserve"><tspan fill="#64748B">   </tspan><tspan fill="#64748B">12</tspan><tspan fill="#E2E8F0">  </tspan><tspan fill="#C084FC">export</tspan><tspan fill="#E2E8F0"> </tspan><tspan fill="#C084FC">function</tspan><tspan fill="#E2E8F0"> </tspan><tspan fill="#60A5FA">applyDiscount</tspan><tspan fill="#E2E8F0">(cart: Cart, code: string): number {</tspan></text>
+    <text x="22" y="136" xml:space="preserve"><tspan fill="#64748B">   </tspan><tspan fill="#64748B">13</tspan><tspan fill="#E2E8F0">  </tspan><tspan fill="#E2E8F0">  </tspan><tspan fill="#C084FC">const</tspan><tspan fill="#E2E8F0"> subtotal = </tspan><tspan fill="#60A5FA">sumItems</tspan><tspan fill="#E2E8F0">(cart.items);</tspan></text>
+    <text x="22" y="155" xml:space="preserve"><tspan fill="#64748B">   </tspan><tspan fill="#64748B">14</tspan><tspan fill="#E2E8F0">  </tspan><tspan fill="#E2E8F0">  </tspan><tspan fill="#C084FC">const</tspan><tspan fill="#E2E8F0"> coupon = COUPONS.</tspan><tspan fill="#C084FC">get</tspan><tspan fill="#E2E8F0">(code);</tspan></text>
+    <text x="22" y="174" xml:space="preserve"><tspan fill="#64748B">   </tspan><tspan fill="#64748B">15</tspan><tspan fill="#E2E8F0">  </tspan><tspan fill="#E2E8F0">  </tspan><tspan fill="#C084FC">if</tspan><tspan fill="#E2E8F0"> (!coupon || coupon.expires &lt; Date.</tspan><tspan fill="#60A5FA">now</tspan><tspan fill="#E2E8F0">()) {</tspan></text>
+    <text x="22" y="193" xml:space="preserve"><tspan fill="#64748B">   </tspan><tspan fill="#64748B">16</tspan><tspan fill="#E2E8F0">  </tspan><tspan fill="#E2E8F0">    </tspan><tspan fill="#C084FC">return</tspan><tspan fill="#E2E8F0"> subtotal;</tspan></text>
+    <text x="22" y="212" xml:space="preserve"><tspan fill="#64748B">   </tspan><tspan fill="#64748B">17</tspan><tspan fill="#E2E8F0">  </tspan><tspan fill="#E2E8F0">  }</tspan></text>
+    <text x="22" y="231" xml:space="preserve"><tspan fill="#64748B">   </tspan><tspan fill="#64748B">18</tspan><tspan fill="#E2E8F0">  </tspan><tspan fill="#E2E8F0">  </tspan><tspan fill="#C084FC">const</tspan><tspan fill="#E2E8F0"> off = Math.</tspan><tspan fill="#60A5FA">min</tspan><tspan fill="#E2E8F0">(subtotal * coupon.rate, coupon.cap);</tspan></text>
+    <text x="22" y="250" xml:space="preserve"><tspan fill="#22D3EE" font-weight="700"> ▸ </tspan><tspan fill="#FFFFFF" font-weight="700">19</tspan><tspan fill="#E2E8F0">  </tspan><tspan fill="#E2E8F0">  </tspan><tspan fill="#C084FC">return</tspan><tspan fill="#E2E8F0"> Math.</tspan><tspan fill="#60A5FA">round</tspan><tspan fill="#E2E8F0">((subtotal + off) * </tspan><tspan fill="#FBBF24">100</tspan><tspan fill="#E2E8F0">) / </tspan><tspan fill="#FBBF24">100</tspan><tspan fill="#E2E8F0">;</tspan></text>
+    <text x="22" y="269" xml:space="preserve"><tspan fill="#64748B">   </tspan><tspan fill="#64748B">20</tspan><tspan fill="#E2E8F0">  </tspan><tspan fill="#E2E8F0">}</tspan></text>
+    <text x="22" y="288" xml:space="preserve"><tspan fill="#334155">────────────────────────────────────────────────────────────────────────────────</tspan></text>
+    <text x="22" y="307" xml:space="preserve"><tspan fill="#FFFFFF" font-weight="700"> One line in this function is wrong. Which one?</tspan></text>
+    <text x="22" y="326" xml:space="preserve"><tspan fill="#E2E8F0"></tspan></text>
+    <text x="22" y="345" xml:space="preserve"><tspan fill="#64748B"> ↑↓ move   enter answer   h hint   s skip   q quit</tspan></text>
+  </g>
+</svg>

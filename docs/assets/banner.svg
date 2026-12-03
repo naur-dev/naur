@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 400" width="1280" height="400" role="img" aria-labelledby="title desc">
+  <title id="title">naur: code coverage for human understanding</title>
+  <desc id="desc">The naur logo, a lowercase n that fades into dots, next to the tagline: Your agent writes the code. naur shows how much of it you still understand.</desc>
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#131A3D"/>
+      <stop offset="1" stop-color="#090C1F"/>
+    </linearGradient>
+    <radialGradient id="glow-a" cx="0.12" cy="0.2" r="0.6">
+      <stop offset="0" stop-color="#22D3EE" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#22D3EE" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glow-b" cx="0.92" cy="0.95" r="0.55">
+      <stop offset="0" stop-color="#C084FC" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#C084FC" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="ink" x1="38" y1="96" x2="90" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#22D3EE"/>
+      <stop offset="0.55" stop-color="#818CF8"/>
+      <stop offset="1" stop-color="#C084FC"/>
+    </linearGradient>
+    <linearGradient id="word" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#DDD6FE"/>
+    </linearGradient>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.2" fill="#FFFFFF" fill-opacity="0.05"/>
+    </pattern>
+  </defs>
+  <rect width="1280" height="400" rx="28" fill="url(#bg)"/>
+  <rect width="1280" height="400" rx="28" fill="url(#dots)"/>
+  <rect width="1280" height="400" rx="28" fill="url(#glow-a)"/>
+  <rect width="1280" height="400" rx="28" fill="url(#glow-b)"/>
+  <rect x="1" y="1" width="1278" height="398" rx="27" fill="none" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="2"/>
+
+  <!-- The logo mark, scaled up. -->
+  <g transform="translate(96 76) scale(1.9)">
+    <rect width="128" height="128" rx="30" fill="#0E1433"/>
+    <rect x="0.75" y="0.75" width="126.5" height="126.5" rx="29.25" fill="none" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="1.5"/>
+    <path d="M38 96 V60 A26 26 0 0 1 90 60" fill="none" stroke="url(#ink)" stroke-width="15" stroke-linecap="round"/>
+    <circle cx="90" cy="80" r="6.5" fill="#C084FC" fill-opacity="0.55"/>
+    <circle cx="90" cy="96" r="5" fill="#C084FC" fill-opacity="0.25"/>
+  </g>
+
+  <g font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif">
+    <text x="392" y="186" font-size="112" font-weight="800" letter-spacing="-3" fill="url(#word)">naur</text>
+    <text x="396" y="246" font-size="38" font-weight="600" fill="#C7D2FE">Code coverage for human understanding.</text>
+    <text x="396" y="298" font-size="24" fill="#94A3C8">Your agent writes the code. naur shows how much of it you still understand,</text>
+    <text x="396" y="332" font-size="24" fill="#94A3C8">and helps you catch up in five minutes a day.</text>
+  </g>
+</svg>

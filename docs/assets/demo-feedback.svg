@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 732 239" width="732" height="239" role="img" aria-labelledby="title">
+  <title id="title">naur drill feedback: right, the bug is on line 19. It was subtotal - off, now subtotal + off, caught by a test.</title>
+  <rect width="732" height="239" rx="12" fill="#0B1020"/>
+  <rect x="0.5" y="0.5" width="731" height="238" rx="11.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.1"/>
+  <circle cx="22" cy="20" r="6" fill="#F87171"/>
+  <circle cx="42" cy="20" r="6" fill="#FACC15"/>
+  <circle cx="62" cy="20" r="6" fill="#4ADE80"/>
+  <text x="366" y="25" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" fill="#64748B">naur drill</text>
+  <g font-family="ui-monospace, SFMono-Regular, 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="14.3">
+    <text x="22" y="60" xml:space="preserve"><tspan fill="#4ADE80" font-weight="700"> ✓ Right: the bug is on line 19</tspan><tspan fill="#E2E8F0">                           </tspan><tspan fill="#64748B">next review in 3 days</tspan></text>
+    <text x="22" y="79" xml:space="preserve"><tspan fill="#334155">────────────────────────────────────────────────────────────────────────────────</tspan></text>
+    <text x="22" y="98" xml:space="preserve"><tspan fill="#64748B">   was       </tspan><tspan fill="#4ADE80">return Math.round((subtotal - off) * 100) / 100;</tspan></text>
+    <text x="22" y="117" xml:space="preserve"><tspan fill="#64748B">   now       </tspan><tspan fill="#F87171">return Math.round((subtotal + off) * 100) / 100;</tspan></text>
+    <text x="22" y="136" xml:space="preserve"><tspan fill="#E2E8F0"></tspan></text>
+    <text x="22" y="155" xml:space="preserve"><tspan fill="#64748B">   Caught by </tspan><tspan fill="#E2E8F0">discount.test.ts &gt; applyDiscount &gt; takes 10% off with SAVE10</tspan></text>
+    <text x="22" y="174" xml:space="preserve"><tspan fill="#64748B">   Rating    </tspan><tspan fill="#E2E8F0">Good (34 s)</tspan></text>
+    <text x="22" y="193" xml:space="preserve"><tspan fill="#E2E8F0"></tspan></text>
+    <text x="22" y="212" xml:space="preserve"><tspan fill="#64748B"> enter next   q quit</tspan></text>
+  </g>
+</svg>
