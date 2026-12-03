@@ -139,6 +139,16 @@ describe('predict-output drills', () => {
     for (const v of nearMisses(0.7, 1)) expect(String(v)).toMatch(/^-?\d+(\.\d)?$/);
   });
 
+  it('writes arrays like the test does, and stays fast on any test text', () => {
+    expect(formatLiteral([1, 2], 'csharp', 'new int[] { 0 }')).toBe('new int[] {1, 2}');
+    expect(formatLiteral([1, 2], 'csharp', 'new[] { 0 }')).toBe('new[] {1, 2}');
+    expect(formatLiteral([1, 2], 'go', '[]int{0}')).toBe('[]int{1, 2}');
+    // Text shaped to make a careless regular expression take seconds (CodeQL).
+    const started = performance.now();
+    formatLiteral([1], 'csharp', `new${' '.repeat(50_000)}x`);
+    expect(performance.now() - started).toBeLessThan(500);
+  });
+
   it('writes the correct option like the decoys, not as the test spells it', () => {
     const result = generatePredictOutput({
       assertion: { ...assertionOf(6000, 'ts'), expectedText: '6_000' },

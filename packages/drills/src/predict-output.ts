@@ -146,7 +146,8 @@ export interface PredictOutputInput {
 
 /** The decimals a number literal is written with ("2.50" → 2, "6" → 0). */
 function decimalsOf(text: string): number {
-  return /\d\.(\d+)/.exec(text)?.[1]?.replace(/[^\d].*$/, '').length ?? 0;
+  // The group holds digits only, so its length is the number of decimals.
+  return /\d\.(\d+)/.exec(text)?.[1]?.length ?? 0;
 }
 
 /**

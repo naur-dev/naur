@@ -66,15 +66,16 @@ const marked = (r: AiRequest) =>
 /** The answer between the markers (the last pair), else the last paragraph of the output. */
 export function answerFrom(stdout: string, json: boolean): string {
   if (json) return stdout;
-  const pairs = [...stdout.matchAll(/<answer>\s*([\s\S]*?)\s*<\/answer>/g)];
-  const last = pairs.at(-1)?.[1];
-  if (last !== undefined) return last.trim();
-  return (
-    stdout
-      .trim()
-      .split(/\n\s*\n/)
-      .at(-1) ?? ''
-  ).trim();
+  // Found with indexOf, not a regular expression: the output is the tool's, of any size and
+  // shape, and must never make naur slow.
+  const end = stdout.lastIndexOf('</answer>');
+  const start = end === -1 ? -1 : stdout.lastIndexOf('<answer>', end);
+  if (start !== -1) return stdout.slice(start + '<answer>'.length, end).trim();
+  const paragraphs = stdout
+    .replace(/\r\n/g, '\n')
+    .trim()
+    .split(/\n[ \t]*\n/);
+  return (paragraphs.at(-1) ?? '').trim();
 }
 
 const claudeResult = (stdout: string) => {
@@ -181,7 +182,9 @@ export async function launchTarget(
       `${path} is a command script naur cannot run safely. Set [ai].cli_paths to the tool's .exe or .js.`,
     );
   }
-  return { command: nodePath, prefix: [resolve(dirname(path), match[1] as string)] };
+  // The shim writes Windows separators; on other systems they are not separators at all.
+  const entry = (match[1] as string).split(/[\\/]/);
+  return { command: nodePath, prefix: [resolve(dirname(path), ...entry)] };
 }
 
 export interface RunResult {

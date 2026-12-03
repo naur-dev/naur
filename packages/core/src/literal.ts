@@ -171,7 +171,8 @@ export function formatLiteral(value: LiteralValue, lang: LangId, example = ''): 
     )
     .join(', ');
   const t = example.trim();
-  const brace = /^(\[\]\w+|new\s*\w*\s*\[\])\s*\{/.exec(t);
+  // "new int[] {", "new[] {", "[]int{": written so that runs of spaces match one way only.
+  const brace = /^(\[\]\w+|new(?:\s*\w+)?\s*\[\])\s*\{/.exec(t);
   if (brace) return `${brace[0]}${inner}}`;
   const prefix = /^(&|vec!)/.exec(t)?.[0] ?? '';
   return `${prefix}[${inner}]`;

@@ -199,6 +199,12 @@ describe('installed AI CLIs as engines', () => {
     ).toBe('the answer');
     expect(answerFrom('banner\n\nlast paragraph\n', false)).toBe('last paragraph');
     expect(answerFrom('{"a":1}', true)).toBe('{"a":1}');
+    expect(answerFrom('one\r\n\r\ntwo\r\n', false)).toBe('two');
+    // Output shaped to make a careless regular expression take seconds (CodeQL).
+    const started = performance.now();
+    answerFrom(`<answer>${' '.repeat(200_000)}`, false);
+    answerFrom(`x${'\n '.repeat(100_000)}`, false);
+    expect(performance.now() - started).toBeLessThan(500);
   });
 
   it('never sends a planted bug to a tool that keeps prompts, and keeps prompts short', async () => {
