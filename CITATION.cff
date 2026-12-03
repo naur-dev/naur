@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use naur in your research, please cite it as below."
+title: "naur: code coverage for human understanding"
+abstract: >-
+  naur is an open-source command-line tool that measures how much of an
+  AI-written codebase a developer still understands (understanding coverage)
+  and reduces comprehension debt with short, objectively scored drills:
+  spot-the-bug drills verified by the project's own tests, call-path drills
+  and predict-the-output drills, scheduled with spaced repetition (FSRS).
+type: software
+authors:
+  - family-names: Nawanearachchi
+    given-names: Lakindu
+    email: hello@naur.run
+repository-code: "https://github.com/naur-dev/naur"
+url: "https://naur.run"
+license: MIT
+keywords:
+  - comprehension debt
+  - understanding coverage
+  - AI coding agents
+  - program comprehension
+  - mutation testing
+  - spaced repetition
+  - developer tools

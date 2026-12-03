@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 732 220" width="732" height="220" role="img" aria-labelledby="title">
+  <title id="title">naur drill end screen: coverage 44.0% to 47.2%, plus 3.2% today, a 6-day streak, 4 right and 1 wrong.</title>
+  <rect width="732" height="220" rx="12" fill="#0B1020"/>
+  <rect x="0.5" y="0.5" width="731" height="219" rx="11.5" fill="none" stroke="#FFFFFF" stroke-opacity="0.1"/>
+  <circle cx="22" cy="20" r="6" fill="#F87171"/>
+  <circle cx="42" cy="20" r="6" fill="#FACC15"/>
+  <circle cx="62" cy="20" r="6" fill="#4ADE80"/>
+  <text x="366" y="25" text-anchor="middle" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif" font-size="13" fill="#64748B">naur drill</text>
+  <g font-family="ui-monospace, SFMono-Regular, 'Cascadia Mono', Menlo, Consolas, 'Liberation Mono', monospace" font-size="14.3">
+    <text x="22" y="60" xml:space="preserve"><tspan fill="#22D3EE" font-weight="700"> naur</tspan><tspan fill="#FFFFFF" font-weight="700">  session complete</tspan></text>
+    <text x="22" y="79" xml:space="preserve"><tspan fill="#E2E8F0"></tspan></text>
+    <text x="22" y="98" xml:space="preserve"><tspan fill="#64748B">   Coverage   </tspan><tspan fill="#4ADE80">44.0% → 47.2%   +3.2% today</tspan></text>
+    <text x="22" y="117" xml:space="preserve"><tspan fill="#64748B">   Streak     </tspan><tspan fill="#E2E8F0">6 days</tspan></text>
+    <text x="22" y="136" xml:space="preserve"><tspan fill="#64748B">   Drills     </tspan><tspan fill="#E2E8F0">4 right · 1 wrong · 0 skipped</tspan></text>
+    <text x="22" y="155" xml:space="preserve"><tspan fill="#64748B">   Next       </tspan><tspan fill="#E2E8F0">1 drill due in the next day</tspan></text>
+    <text x="22" y="174" xml:space="preserve"><tspan fill="#E2E8F0"></tspan></text>
+    <text x="22" y="193" xml:space="preserve"><tspan fill="#64748B"> Share your progress: naur card</tspan></text>
+  </g>
+</svg>
