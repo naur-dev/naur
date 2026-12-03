@@ -467,7 +467,8 @@ describe('naur config', () => {
     expect((await naur(['config', 'set', 'scan.nope', '1'], {}, root)).exitCode).toBe(
       ExitCode.InvalidConfiguration,
     );
-    expect((await naur(['config', 'get', 'ai.provider'], {}, root)).stdout).toBe('anthropic\n');
+    // Phase 10: the default engine is "auto" (the most private one available).
+    expect((await naur(['config', 'get', 'ai.provider'], {}, root)).stdout).toBe('auto\n');
     // Object prototype keys are not settings.
     expect((await naur(['config', 'get', 'constructor'], {}, root)).exitCode).toBe(
       ExitCode.InvalidConfiguration,

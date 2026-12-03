@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  naurScript,
   PREPARE_RECORD_FILE,
   PREPARE_RECORD_MAX_AGE_MS,
   prepareRunning,
@@ -50,6 +51,22 @@ describe('background prepare (section 11)', () => {
     record(dir, new Date().toISOString(), process.pid);
     expect(
       await startBackgroundPrepare({ root: dir, dir, env: process.env, now: new Date(), script }),
+    ).toBeUndefined();
+  });
+
+  it("starts only naur's own entry point, never the program that loaded naur", async () => {
+    expect(naurScript('/repo/packages/cli/src/bin/naur.ts')).toBe(
+      '/repo/packages/cli/src/bin/naur.ts',
+    );
+    expect(naurScript('C:\\npm\\node_modules\\naur-cli\\dist\\bin\\naur.mjs')).toBeDefined();
+    expect(naurScript('/usr/local/bin/naur')).toBe('/usr/local/bin/naur');
+    expect(naurScript('/repo/node_modules/vitest/vitest.mjs')).toBeUndefined();
+    expect(naurScript('/repo/node_modules/.bin/notnaur')).toBeUndefined();
+    expect(naurScript(undefined)).toBeUndefined();
+    // Under the test runner, nothing is started.
+    const dir = fresh();
+    expect(
+      await startBackgroundPrepare({ root: dir, dir, env: process.env, now: new Date() }),
     ).toBeUndefined();
   });
 });

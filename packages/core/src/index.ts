@@ -1,6 +1,10 @@
 export type { Node, QueryMatch, Tree } from 'web-tree-sitter';
 export { AGENT_IDS, AgentIdSchema, isAgentId } from './agents.ts';
 export {
+  AI_API_ENGINES,
+  AI_CLI_ENGINES,
+  type AiEngineId,
+  AiEngineIdSchema,
   type AttributionSource,
   AttributionSourceSchema,
   CONFIG_SCHEMA_VERSION,
@@ -119,6 +123,8 @@ export {
   cardRetrievability,
   DEFAULT_DRILL_MS,
   type DrillType,
+  type ExplainScore,
+  explainRating,
   isDue,
   lineFingerprints,
   lineSimilarity,
@@ -132,6 +138,8 @@ export {
   buildQueue,
   chooseDrillType,
   type DrillMix,
+  EXPLAIN_WINDOW_DAYS,
+  explainAllowed,
   medianMs,
   newCardsToday,
   type QueueItem,

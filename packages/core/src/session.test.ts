@@ -77,7 +77,7 @@ describe('the queue (section 11)', () => {
 });
 
 const review = (type: ReviewRecord['drillType'], ms: number, at: Date, id = 'r'): ReviewRecord => ({
-  schemaVersion: 1,
+  schemaVersion: 2,
   regionId: id,
   drillType: type,
   correct: true,
@@ -137,5 +137,18 @@ describe('the drill type mix (60/20/20)', () => {
     expect(chooseDrillType(['spot-bug'], done, mix)).toBe('spot-bug');
     expect(chooseDrillType(['spot-bug', 'call-path'], done, mix)).toBe('call-path');
     expect(chooseDrillType([], done, mix)).toBeUndefined();
+  });
+});
+
+describe('the explain rule (section 10.4)', () => {
+  it('allows an explain drill only after an objective review in the last 7 days', async () => {
+    const { explainAllowed } = await import('./session.ts');
+    const objective = review('spot-bug', 1, daysAgo(3), 'r');
+    const old = review('spot-bug', 1, daysAgo(8), 'r');
+    const subjective = { ...review('explain', 1, daysAgo(1), 'r'), subjective: true };
+    expect(explainAllowed('r', [objective], NOW)).toBe(true);
+    expect(explainAllowed('r', [old], NOW)).toBe(false);
+    expect(explainAllowed('r', [subjective], NOW)).toBe(false);
+    expect(explainAllowed('other', [objective], NOW)).toBe(false);
   });
 });

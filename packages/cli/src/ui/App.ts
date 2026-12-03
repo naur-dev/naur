@@ -44,8 +44,19 @@ type Screen =
       /** The first code line shown, for drills whose cursor is on the options. */
       scroll: number;
       hint?: string;
+      /** The explanation being typed (explain drills). */
+      text: string;
+      /** A status line: "Grading with Claude Code (CLI)…", or what went wrong. */
+      status?: string | undefined;
     }
-  | { kind: 'feedback'; planned: PlannedDrill; feedback: Feedback; picked: number[] }
+  | {
+      kind: 'feedback';
+      planned: PlannedDrill;
+      feedback: Feedback;
+      picked: number[];
+      /** "Why this matters", from the AI layer after a wrong answer. */
+      why?: string;
+    }
   | { kind: 'end'; summary: EndSummary };
 
 const SYNTAX: Record<TokenKind, string | undefined> = {
@@ -165,7 +176,7 @@ function codeView(
 
 function optionsOf(planned: PlannedDrill): string[] {
   const d = planned.drill;
-  return d.type === 'spot-bug' ? [] : d.drill.prompt.options;
+  return d.type === 'spot-bug' || d.type === 'explain' ? [] : d.drill.prompt.options;
 }
 
 const choosesAll = (planned: PlannedDrill) =>
@@ -176,6 +187,9 @@ const PAGE = 5;
 
 function keyHelp(planned: PlannedDrill, codeScrolls: boolean): string {
   const scroll = codeScrolls && planned.drill.type !== 'spot-bug' ? '   pgup pgdn code' : '';
+  if (planned.drill.type === 'explain') {
+    return ` type your answer   enter submit${scroll}   tab hint   ctrl+s skip   esc quit`;
+  }
   return choosesAll(planned)
     ? ` ↑↓ move   space choose   enter answer${scroll}   h hint   s skip   q quit`
     : ` ↑↓ move   enter answer${scroll}   h hint   s skip   q quit`;
@@ -219,7 +233,16 @@ function drillScreen(
       ...paint(color, here ? 'cyan' : undefined),
     });
   });
+  if (d.type === 'explain') {
+    // The answer box: what has been typed so far, wrapped, with a cursor at the end.
+    const typed = wrap(` › ${screen.text}▌`, columns, '   ');
+    lines(typed, paint(color, 'cyan'));
+    if (screen.text.trim() === '') {
+      lines([' (2–5 sentences; at least a few words)'], { dimColor: true });
+    }
+  }
   if (screen.hint) lines(wrap(` Hint: ${screen.hint}`, columns, '       '), paint(color, 'yellow'));
+  if (screen.status) lines(wrap(` ${screen.status}`, columns, ' '), { dimColor: true });
   below.push(h(Text, { key: 'space' }, ' '));
   // Header 2 rows, 2 rules, the text below, and one spare row so the frame never fills the
   // terminal (a full frame makes some terminals clear and flicker on every redraw). The key
@@ -292,6 +315,20 @@ function feedbackScreen(
         ? ['Caught by', d.answer.caughtBy[0]]
         : ['Tests', 'none cover this function: the bug is not verified'],
     );
+    if (screen.why) {
+      lines.push(['', '']);
+      lines.push(['Why', screen.why]);
+    }
+  } else if (d.type === 'explain') {
+    const grade = feedback.grade;
+    const score = grade?.score ?? 0;
+    const words = ['✗ Not yet', '~ Partly there', '✓ Good', '✓ Excellent'][score];
+    headline = `${words}: ${score} of 3`;
+    if (grade) {
+      if (grade.covered.length > 0) lines.push(['Covered', grade.covered.join('; ')]);
+      if (grade.missed.length > 0) lines.push(['Missed', grade.missed.join('; ')]);
+      lines.push(['', grade.feedback]);
+    }
   } else if (d.type === 'predict-output') {
     const options = d.drill.prompt.options;
     lines.push(['Returns', options[d.answer.correct] as string]);
@@ -321,20 +358,21 @@ function feedbackScreen(
       color,
     }),
     rule(columns),
-    ...lines.map(([label, value], i) =>
-      label === '' && value === ''
-        ? h(Text, { key: i }, ' ')
-        : h(
-            Text,
-            { key: i },
-            dim(`   ${label.padEnd(10)}`),
-            h(
-              Text,
-              paint(color, label === 'was' ? 'green' : label === 'now' ? 'red' : undefined),
-              fit(value, columns - 13),
-            ),
-          ),
-    ),
+    ...lines.flatMap(([label, value], i) => {
+      if (label === '' && value === '') return [h(Text, { key: i }, ' ')];
+      // Code lines are cut (they must stay one line); prose wraps under its label.
+      const isCode = label === 'was' || label === 'now';
+      const parts = isCode ? [fit(value, columns - 13)] : wrap(value, columns - 13);
+      const valueColor = label === 'was' ? 'green' : label === 'now' ? 'red' : undefined;
+      return parts.map((part, j) =>
+        h(
+          Text,
+          { key: `${i}:${j}` },
+          dim(j === 0 ? `   ${label.padEnd(10)}` : ' '.repeat(13)),
+          h(Text, paint(color, valueColor), part),
+        ),
+      );
+    }),
     blank(),
     dim(session.over ? ' enter finish   q quit' : ' enter next   q quit'),
   );
@@ -422,6 +460,8 @@ export function App({ session, color, columns, rows, now, onDone }: AppProps): R
   // key builds on the one before it and two Enters never answer twice.
   const latest = useRef<Screen>(screen);
   const busy = useRef(false);
+  /** The AI request under way, which Esc stops. */
+  const pending = useRef<AbortController | undefined>(undefined);
   const setScreen = (next: Screen) => {
     latest.current = next;
     setScreenState(next);
@@ -435,6 +475,11 @@ export function App({ session, color, columns, rows, now, onDone }: AppProps): R
   }, [screen.kind]);
 
   useInput((input, key) => {
+    // Esc stops an AI request (grading, a hint) that is taking too long.
+    if (pending.current) {
+      if (key.escape) pending.current.abort();
+      return;
+    }
     if (busy.current) return;
     // Saving runs in the background; keys wait until it is done. A failed save (a full disk)
     // ends the UI with the error, so the terminal is restored and the lock released.
@@ -449,11 +494,14 @@ export function App({ session, color, columns, rows, now, onDone }: AppProps): R
     // The next drill shows at once, so keys later in the same chunk apply to it.
     const nextDrill = () => {
       const planned = session.current();
-      if (planned) setScreen({ kind: 'drill', planned, cursor: 0, chosen: [], scroll: 0 });
+      if (planned)
+        setScreen({ kind: 'drill', planned, cursor: 0, chosen: [], scroll: 0, text: '' });
       else run(async () => setScreen({ kind: 'end', summary: await session.finish(true) }));
     };
     const current = latest.current;
-    const quit = input === 'q' || key.escape || (key.ctrl && input === 'c');
+    // While an explanation is being typed, every printable key is text: only Esc and Ctrl+C quit.
+    const typing = current.kind === 'drill' && current.planned.drill.type === 'explain';
+    const quit = (input === 'q' && !typing) || key.escape || (key.ctrl && input === 'c');
     if (current.kind === 'end') {
       if (key.return || quit) {
         busy.current = true;
@@ -476,6 +524,80 @@ export function App({ session, color, columns, rows, now, onDone }: AppProps): R
     const update = (change: Partial<typeof current>) => setScreen({ ...current, ...change });
     const toggle = (i: number) =>
       current.chosen.includes(i) ? current.chosen.filter((c) => c !== i) : [...current.chosen, i];
+    // A hint from the AI layer when it is on (it may take a moment), else the structural one.
+    const askHint = () => {
+      if (!session.aiLabel) {
+        update({ hint: session.hint() });
+        return;
+      }
+      update({ status: 'Thinking of a hint… (Esc stops)' });
+      const controller = new AbortController();
+      pending.current = controller;
+      run(async () => {
+        // Stopped or failed, the structural hint is shown instead.
+        const hint = await session.smartHint(controller.signal).finally(() => {
+          pending.current = undefined;
+        });
+        const now = latest.current;
+        if (now.kind === 'drill' && now.planned === planned) {
+          setScreen({ ...now, hint, status: undefined });
+        }
+      });
+    };
+    if (d.type === 'explain') {
+      if (key.return) {
+        const text = current.text;
+        if (text.trim().split(/\s+/).length < 3) {
+          update({ status: 'Write a few more words first (2–5 sentences).' });
+          return;
+        }
+        update({ status: `Grading with ${session.aiLabel ?? 'the AI'}… (Esc stops)` });
+        busy.current = true;
+        const controller = new AbortController();
+        pending.current = controller;
+        session
+          .answerExplain(text, controller.signal)
+          .then((feedback) => setScreen({ kind: 'feedback', planned, feedback, picked: [] }))
+          // A failed grading (the AI tool is not logged in, a timeout) keeps the text to retry.
+          .catch((error: unknown) => {
+            const now = latest.current;
+            if (now.kind === 'drill') {
+              setScreen({
+                ...now,
+                status: `Not graded: ${error instanceof Error ? error.message : String(error)}`,
+              });
+            }
+          })
+          .finally(() => {
+            pending.current = undefined;
+            busy.current = false;
+          });
+      } else if (key.tab) askHint();
+      else if (key.ctrl && input === 's') {
+        session.skip();
+        nextDrill();
+      } else if (key.backspace || key.delete) {
+        update({ text: [...current.text].slice(0, -1).join(''), status: undefined });
+      } else if (key.pageDown || key.pageUp) {
+        const last = Math.max(0, shownCode(planned).lines.length - 1);
+        const step = key.pageDown ? PAGE : -PAGE;
+        update({ scroll: Math.min(last, Math.max(0, current.scroll + step)) });
+      } else if (
+        input &&
+        !key.ctrl &&
+        !key.meta &&
+        [...input].every((ch) => ch >= ' ' && ch !== '\u007F')
+      ) {
+        update({ text: (current.text + input).slice(0, 2000), status: undefined });
+      } else if (input.length > 1 && !key.ctrl && !key.meta) {
+        // A pasted paragraph: its line breaks and tabs become spaces, other control keys go.
+        const pasted = [...input.replace(/[\r\n\t]+/g, ' ')]
+          .filter((ch) => ch >= ' ' && ch !== '\u007F')
+          .join('');
+        if (pasted) update({ text: (current.text + pasted).slice(0, 2000), status: undefined });
+      }
+      return;
+    }
     if (key.upArrow) update({ cursor: (current.cursor - 1 + count) % count });
     else if (key.downArrow) update({ cursor: (current.cursor + 1) % count });
     else if (key.pageDown || key.pageUp) {
@@ -485,7 +607,7 @@ export function App({ session, color, columns, rows, now, onDone }: AppProps): R
       if (d.type === 'spot-bug') {
         update({ cursor: Math.min(last, Math.max(0, current.cursor + step)) });
       } else update({ scroll: Math.min(last, Math.max(0, current.scroll + step)) });
-    } else if (input === 'h') update({ hint: session.hint() });
+    } else if (input === 'h') askHint();
     else if (input === 's') {
       session.skip();
       nextDrill();
@@ -508,6 +630,15 @@ export function App({ session, color, columns, rows, now, onDone }: AppProps): R
       run(async () => {
         const feedback = await session.answer(answer);
         setScreen({ kind: 'feedback', planned, feedback, picked });
+        // After a wrong answer, the AI layer adds why the bug matters (when it is on).
+        if (feedback.outcome === 'wrong' && session.aiLabel) {
+          void session.whyItMatters(planned).then((why) => {
+            const now = latest.current;
+            if (why && now.kind === 'feedback' && now.planned === planned) {
+              setScreen({ ...now, why });
+            }
+          });
+        }
       });
     }
   });

@@ -68,3 +68,49 @@ describe('planning a session (section 11)', () => {
     expect(tried).toBe(MAX_REGIONS_TRIED);
   });
 });
+
+describe('explain drills in a session (sections 10.4, 11)', () => {
+  const extra = (id: string): QueueItem => ({ regionId: id, kind: 'extra', priority: 1 });
+  // Every region could have an explain drill; only extras may use it.
+  const build = async (q: QueueItem) => ({
+    built: { 'spot-bug': fake('spot-bug'), explain: fake('explain') },
+    extra: q.regionId,
+  });
+
+  it('are extras: a fifth of the session at most, never the first, never a due drill', async () => {
+    const queue = Array.from({ length: 10 }, (_, i) => item(`due${i}`));
+    const extras = ['x1', 'x2', 'x3', 'x4'].map(extra);
+    const plan = await planSession(queue, build, { budgetMs: 600_000, mix, reviews: [], extras });
+    expect(plan).toHaveLength(10);
+    // The first drill is objective; one in five is explain.
+    expect(plan[0]?.drill.type).toBe('spot-bug');
+    const explains = plan.filter((p) => p.drill.type === 'explain');
+    expect(explains.map((p) => p.extra)).toEqual(['x1', 'x2']);
+    // Every due region got its objective drill, in queue order.
+    expect(plan.filter((p) => p.item.kind === 'due').map((p) => p.drill.type)).toEqual(
+      Array(8).fill('spot-bug'),
+    );
+    expect(plan.map((p) => p.extra).slice(0, 5)).toEqual(['due0', 'due1', 'due2', 'due3', 'x1']);
+  });
+
+  it('none without extras, and --type explain takes only extras', async () => {
+    const queue = Array.from({ length: 6 }, (_, i) => item(`due${i}`));
+    const none = await planSession(queue, build, { budgetMs: 600_000, mix, reviews: [] });
+    expect(none.some((p) => p.drill.type === 'explain')).toBe(false);
+    const only = await planSession(queue, build, {
+      budgetMs: 600_000,
+      mix,
+      reviews: [],
+      only: 'explain',
+      extras: [extra('x1'), extra('x2')],
+    });
+    expect(only.map((p) => p.extra)).toEqual(['x1', 'x2']);
+    // An extra whose explain drill could not be built is passed over.
+    const some = await planSession(
+      queue,
+      async (q) => (q.regionId === 'x1' ? { built: {}, extra: q.regionId } : build(q)),
+      { budgetMs: 600_000, mix, reviews: [], only: 'explain', extras: [extra('x1'), extra('x2')] },
+    );
+    expect(some.map((p) => p.extra)).toEqual(['x2']);
+  });
+});

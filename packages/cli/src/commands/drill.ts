@@ -6,10 +6,12 @@ import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { Writable } from 'node:stream';
+import { consentQuestion, hasConsent, recordConsent } from '@naur/ai';
 import { lsFiles } from '@naur/attribution';
 import {
   buildQueue,
   type Card,
+  explainAllowed,
   type LangId,
   lineFingerprints,
   dataDir as naurDataDir,
@@ -25,6 +27,7 @@ import {
   regionTextHash,
 } from '@naur/drills';
 import type { Command } from 'commander';
+import { type AiContext, aiContext, rubricCache, sessionAi } from '../ai/context.ts';
 import { currentPlatform } from '../config.ts';
 import { startBackgroundPrepare } from '../drill/background.ts';
 import { DrillSession, type EndSummary, type PlannedDrill } from '../drill/engine.ts';
@@ -41,7 +44,7 @@ import { appendRecord, readStore } from '../stores.ts';
 import { type Globals, repoContext } from './context.ts';
 import { decodeUtf8, regionLiteralAssertions } from './prepare.ts';
 
-const TYPES = ['spot-bug', 'call-path', 'predict-output'] as const;
+const TYPES = ['spot-bug', 'call-path', 'predict-output', 'explain'] as const;
 type Type = (typeof TYPES)[number];
 
 interface DrillOptions {
@@ -104,6 +107,41 @@ export function registerDrillCommand(program: Command, io: CliIo): void {
         const regions = measurement.regions;
         const byId = new Map(regions.map((r) => [r.id, r]));
 
+        // The AI layer, when it is on (section 17). The one-time consent to send code is asked
+        // here, before the full-screen UI; without it, this session runs without AI.
+        let ai: AiContext | undefined;
+        try {
+          ai = await aiContext({ config, env, dataDir, io, now: () => new Date() });
+        } catch (error) {
+          say(
+            `naur: AI is off for this session: ${error instanceof Error ? error.message : String(error)}\n`,
+          );
+        }
+        if (ai && !config.ai.send_code) {
+          say(
+            'naur: AI is off for this session: [ai].send_code is false (naur config set ai.send_code true).\n',
+          );
+          ai = undefined;
+        }
+        if (ai && !(await hasConsent(dataDir, ai.engine))) {
+          const yes =
+            io.interactive && io.prompt
+              ? /^y(es)?$/i.test((await io.prompt(consentQuestion(ai.engine))).trim())
+              : false;
+          if (yes) await recordConsent(dataDir, ai.engine, new Date());
+          else {
+            say('naur: AI is off for this session: sending code was not confirmed.\n');
+            ai = undefined;
+          }
+        }
+        const explainOn = ai !== undefined && config.drills.explain;
+        if (only === 'explain' && !explainOn) {
+          throw new CliError(
+            'Explain drills need the AI layer and [drills].explain = true: ' +
+              'naur config set ai.enabled true, ai.send_code true and drills.explain true.',
+          );
+        }
+
         let queue: QueueItem[];
         if (options.region !== undefined) {
           const wanted = regions.filter(
@@ -128,6 +166,25 @@ export function registerDrillCommand(program: Command, io: CliIo): void {
             newToday: newCardsToday(reviews.records, now),
           });
         }
+        // Explain drills come only from regions that are not due and had an objective drill in
+        // the last 7 days: extras, never in place of a due or new region's drill.
+        const inQueue = new Set(queue.map((q) => q.regionId));
+        const extras: QueueItem[] = explainOn
+          ? regions
+              .filter(
+                (r) =>
+                  r.card?.due !== undefined &&
+                  Date.parse(r.card.due) > now.getTime() &&
+                  (options.region !== undefined ? inQueue.has(r.id) : !inQueue.has(r.id)) &&
+                  explainAllowed(r.id, reviews.records, now),
+              )
+              .map((r) => ({
+                regionId: r.id,
+                kind: 'extra' as const,
+                priority: r.weight * (1 - r.retrievability),
+              }))
+              .sort((a, b) => b.priority - a.priority || (a.regionId < b.regionId ? -1 : 1))
+          : [];
 
         // The repository's regions, call graph and test assertions (from the caches).
         const scanned = scanFiles(await lsFiles(git), config);
@@ -183,6 +240,7 @@ export function registerDrillCommand(program: Command, io: CliIo): void {
               graph,
               regions: pathRegions,
               assertions: assertions.get(region.id) ?? [],
+              explain: item.kind === 'extra',
             });
             const lines = source.split(/\r?\n/).slice(region.startLine - 1, region.endLine);
             return { built, extra: { measured, lines } };
@@ -191,6 +249,7 @@ export function registerDrillCommand(program: Command, io: CliIo): void {
             budgetMs: minutes * 60_000,
             mix: config.drills.mix,
             reviews: reviews.records,
+            extras,
             ...(only ? { only } : {}),
           },
         );
@@ -220,6 +279,7 @@ export function registerDrillCommand(program: Command, io: CliIo): void {
           code: { firstLine: extra.measured.startLine, lines: extra.lines },
         }));
         const session = new DrillSession({
+          ...(ai ? { ai: sessionAi(ai, rubricCache(dataDir)) } : {}),
           plan: planned,
           regions,
           reviews: reviews.records,

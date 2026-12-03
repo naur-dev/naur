@@ -1,0 +1,12 @@
+ ✗ Not this time: the bug is on line 17                    next review tomorrow
+────────────────────────────────────────────────────────────────────────────────
+   was       if (item.qty > 0) {
+   now       if (item.qty >= 0) {
+
+   Caught by invoice.test.ts > computeTotals > ignores zero quantities
+
+   Why       Items with a quantity of zero would be counted, so totals would
+             include free items.
+   Rating    Again (0 s)
+
+ enter finish   q quit

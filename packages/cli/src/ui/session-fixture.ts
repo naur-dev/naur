@@ -1,8 +1,8 @@
 // A small drill session for UI tests: one drill of each type over the same function, a
 // fake clock and an in-memory writer. Not part of the CLI.
-import type { CoverageSnapshot, ReviewRecord, SessionRecord } from '@naur/core';
+import type { Card, CoverageSnapshot, ReviewRecord, SessionRecord } from '@naur/core';
 import type { SessionDrill } from '@naur/drills';
-import { DrillSession, type PlannedDrill } from '../drill/engine.ts';
+import { DrillSession, type PlannedDrill, type SessionAi } from '../drill/engine.ts';
 import type { MeasuredRegion } from '../measure/index.ts';
 
 export const START = new Date('2026-12-02T10:00:00.000Z');
@@ -107,9 +107,19 @@ export const drills: SessionDrill[] = [
 ];
 
 /** A session over the three drills, with a clock that only moves when told to. */
-export function testSession(sessions: SessionRecord[] = [], use: SessionDrill[] = drills) {
+export function testSession(
+  sessions: SessionRecord[] = [],
+  use: SessionDrill[] = drills,
+  ai?: SessionAi,
+  /** A card for the first region (it has been drilled before). */
+  card?: Card,
+) {
   let t = START.getTime();
-  const regions = use.map((_, i) => region(String.fromCharCode(97 + i), 'computeTotals'));
+  const saved = { cards: [] as Card[], reviews: [] as ReviewRecord[] };
+  const regions = use.map((_, i) => ({
+    ...region(String.fromCharCode(97 + i), 'computeTotals'),
+    ...(i === 0 && card ? { card } : {}),
+  }));
   const plan: PlannedDrill[] = use.map((drill, i) => ({
     region: regions[i] as MeasuredRegion,
     kind: i === 0 ? 'due' : 'new',
@@ -118,6 +128,7 @@ export function testSession(sessions: SessionRecord[] = [], use: SessionDrill[] 
     code: { firstLine: 14, lines: ORIGINAL },
   }));
   const session = new DrillSession({
+    ...(ai ? { ai } : {}),
     plan,
     regions,
     reviews: [] as ReviewRecord[],
@@ -127,13 +138,13 @@ export function testSession(sessions: SessionRecord[] = [], use: SessionDrill[] 
     desiredRetention: 0.9,
     clock: () => new Date(t),
     writer: {
-      card: async () => {},
-      review: async () => {},
+      card: async (c) => void saved.cards.push(c),
+      review: async (r) => void saved.reviews.push(r),
       session: async () => {},
       snapshot: async () => {},
     },
   });
-  return { session, now: () => new Date(t), advance: (ms: number) => (t += ms) };
+  return { session, saved, now: () => new Date(t), advance: (ms: number) => (t += ms) };
 }
 
 /** A spot-the-bug drill over a function of `length` lines, the bug on line `bugAt`. */
@@ -195,4 +206,58 @@ export function wordyPredict(): SessionDrill {
     },
     answer: { correct: 0, sources: ['expected', 'near-miss', 'near-miss', 'near-miss'] },
   };
+}
+
+/** An explain drill over the sample function. */
+export function explainDrill(): SessionDrill {
+  return {
+    type: 'explain',
+    drill: {
+      id: 'explain',
+      type: 'explain',
+      regionId: 'a',
+      verified: false,
+      prompt: {
+        question:
+          'In 2–5 sentences, explain what this function does and why: its inputs, what it returns, and an edge case.',
+        file: 'src/billing/invoice.ts',
+        firstLine: 14,
+        lines: ORIGINAL,
+      },
+    },
+    answer: null,
+  };
+}
+
+/** A fake AI layer: a fixed grade, a fixed hint and note, and a count of grading calls. */
+export function fakeAi(
+  grade: { score: 0 | 1 | 2 | 3; fail?: string; hang?: boolean } = { score: 2 },
+) {
+  const calls = { grade: 0 };
+  const ai: SessionAi = {
+    label: 'Test AI',
+    async grade(_planned, _text, signal) {
+      calls.grade++;
+      // hang: answers only when stopped (Esc), like an AI tool that takes too long.
+      if (grade.hang) {
+        await new Promise((_, fail) =>
+          signal?.addEventListener('abort', () => fail(new Error('Stopped.')), { once: true }),
+        );
+      }
+      if (grade.fail) throw new Error(grade.fail);
+      return {
+        score: grade.score,
+        covered: ['adds up price times quantity', 'adds VAT'],
+        missed: ['items with a quantity of zero are skipped'],
+        feedback: 'Good: you named what it adds up and the VAT.',
+      };
+    },
+    async hint() {
+      return 'Think about what happens to an item with no quantity.';
+    },
+    async why() {
+      return 'Items with a quantity of zero would be counted, so totals would include free items.';
+    },
+  };
+  return { ai, calls };
 }

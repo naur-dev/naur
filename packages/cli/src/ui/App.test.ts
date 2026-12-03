@@ -5,19 +5,27 @@ import type { SessionDrill } from '@naur/drills';
 import { render } from 'ink-testing-library';
 import { createElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import type { EndSummary } from '../drill/engine.ts';
+import type { EndSummary, SessionAi } from '../drill/engine.ts';
 import { App } from './App.ts';
 import { width } from './format.ts';
-import { longSpotBug, START, testSession, wordyPredict } from './session-fixture.ts';
+import {
+  drills,
+  explainDrill,
+  fakeAi,
+  longSpotBug,
+  START,
+  testSession,
+  wordyPredict,
+} from './session-fixture.ts';
 
 const COLUMNS = 80;
 const ROWS = 24;
 
 function setup(
   sessions: SessionRecord[] = [],
-  options: { drills?: SessionDrill[]; columns?: number; rows?: number } = {},
+  options: { drills?: SessionDrill[]; columns?: number; rows?: number; ai?: SessionAi } = {},
 ) {
-  const { session, now, advance } = testSession(sessions, options.drills);
+  const { session, now, advance } = testSession(sessions, options.drills, options.ai);
   const done: EndSummary[] = [];
   const app = render(
     createElement(App, {
@@ -37,6 +45,12 @@ function setup(
 }
 
 const ENTER = '\r';
+
+/** Waits until `ready` is true (the AI answers asynchronously), for up to 5 s. */
+async function until(ready: () => boolean) {
+  const deadline = Date.now() + 5000;
+  while (!ready() && Date.now() < deadline) await new Promise((r) => setTimeout(r, 20));
+}
 const DOWN = '\u001B[B';
 
 /**
@@ -150,5 +164,62 @@ describe('the drill UI at 80 columns', () => {
     const { app, press } = setup();
     await press(ENTER + DOWN + DOWN);
     expect(app.lastFrame()).toMatch(/ ▸ 16 {2}/);
+  });
+
+  it('asks an explain drill: typing, an AI hint, grading and the graded feedback', async () => {
+    const { app, press } = setup([], { drills: [explainDrill()], ai: fakeAi({ score: 2 }).ai });
+    await press(ENTER);
+    // q, h and s are letters while typing, not commands.
+    await press('It sums price times qty for each item, adds VAT, and quits early: skips');
+    await press('	');
+    // The AI hint arrives a moment later (slower when the machine is busy).
+    await until(() => (app.lastFrame() ?? '').includes('Hint:'));
+    await golden(app.lastFrame(), 'explain');
+    expect(app.lastFrame()).toContain(
+      'Hint: Think about what happens to an item with no quantity.',
+    );
+    await press(ENTER);
+    await until(() => (app.lastFrame() ?? '').includes('of 3'));
+    await golden(app.lastFrame(), 'explain-feedback');
+    expect(app.lastFrame()).toContain('2 of 3');
+  });
+
+  it('keeps the explanation when grading fails, to try again', async () => {
+    const { app, press } = setup([], {
+      drills: [explainDrill()],
+      ai: fakeAi({ score: 2, fail: 'Claude Code is not logged in' }).ai,
+    });
+    await press(ENTER);
+    await press('It adds up the items and the VAT.');
+    await press(ENTER);
+    await until(() => (app.lastFrame() ?? '').includes('Not graded'));
+    expect(app.lastFrame()).toContain('Not graded: Claude Code is not logged in');
+    expect(app.lastFrame()).toContain('It adds up the items and the VAT.');
+  });
+
+  it('stops slow grading with Esc and keeps the explanation; a paste joins its lines', async () => {
+    const { app, press } = setup([], {
+      drills: [explainDrill()],
+      ai: fakeAi({ score: 2, hang: true }).ai,
+    });
+    await press(ENTER);
+    // A pasted paragraph arrives in one chunk with its line breaks.
+    await press('It adds up the items\r\nand the VAT.');
+    expect(app.lastFrame()).toContain('It adds up the items and the VAT.');
+    await press(ENTER);
+    await until(() => (app.lastFrame() ?? '').includes('Esc stops'));
+    await press('\u001B');
+    await until(() => (app.lastFrame() ?? '').includes('Not graded: Stopped.'));
+    // Still on the drill, with the text, ready to try again.
+    expect(app.lastFrame()).toContain('It adds up the items and the VAT.');
+  });
+
+  it('adds why a bug matters after a wrong answer, with the AI layer on', async () => {
+    const { app, press } = setup([], { drills: [drills[0] as SessionDrill], ai: fakeAi().ai });
+    await press(ENTER);
+    await press(ENTER); // line 14: wrong
+    await until(() => (app.lastFrame() ?? '').includes('free items'));
+    await golden(app.lastFrame(), 'spot-bug-why');
+    expect(app.lastFrame()).toContain('free items');
   });
 });

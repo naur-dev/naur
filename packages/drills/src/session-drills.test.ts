@@ -202,3 +202,15 @@ describe('outcomes and hints', () => {
     }
   });
 });
+
+describe('the explain drill (section 10.4)', () => {
+  it('is built only when allowed, shows the real code, and has no answer key', () => {
+    expect(drillsForRegion(context('clamp')).explain).toBeUndefined();
+    const built = drillsForRegion(context('clamp', { explain: true })).explain;
+    expect(built?.type).toBe('explain');
+    if (built?.type !== 'explain') throw new Error('no explain drill');
+    expect(built.answer).toBeNull();
+    expect(built.drill.prompt.lines.join('\n')).toContain('if (x < lo)');
+    expect(hintFor(built)).toMatch(/goes in, what comes out/);
+  });
+});

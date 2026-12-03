@@ -1,0 +1,8 @@
+ ✓ Good: 2 of 3                                           next review in 2 days
+────────────────────────────────────────────────────────────────────────────────
+   Covered   adds up price times quantity; adds VAT
+   Missed    items with a quantity of zero are skipped
+             Good: you named what it adds up and the VAT.
+   Rating    Hard (0 s, hint used)
+
+ enter finish   q quit

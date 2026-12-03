@@ -222,3 +222,14 @@ describe('due cards and the inverse curve', () => {
     expect(daysUntil(1, 30)).toBe(0);
   });
 });
+
+describe('explain drill ratings (sections 10.4, 10.5)', () => {
+  it('maps 0–3 to Again, Hard, Good, Good, and never gives Easy', async () => {
+    const { explainRating } = await import('./scheduler.ts');
+    expect([0, 1, 2, 3].map((s) => explainRating(s as 0 | 1 | 2 | 3, false))).toEqual([1, 2, 3, 3]);
+    // A hint makes a good explanation Hard (section 10.5).
+    expect([0, 1, 2, 3].map((s) => explainRating(s as 0 | 1 | 2 | 3, true))).toEqual([1, 2, 2, 2]);
+    // ratingFor never gives Easy for explain either, however fast.
+    expect(ratingFor({ drillType: 'explain', outcome: 'correct', usedHint: false, ms: 1 })).toBe(3);
+  });
+});
