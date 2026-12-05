@@ -69,8 +69,20 @@ async function isFile(path: string, platform: NodeJS.Platform): Promise<boolean>
   }
 }
 
+/**
+ * VS Code puts a "copilot" launcher on PATH (bin/copilot-shim). It is not Copilot CLI: without
+ * the CLI installed it only says how to install it.
+ */
+export function isVsCodeCopilotShim(path: string): boolean {
+  return /[\\/]copilot-shim[\\/]copilot(\.exe)?$/i.test(path);
+}
+
 /** The first executable called `name` on PATH or in the usual folders. */
-export async function findBinary(name: string, p: PlatformEnv): Promise<string | undefined> {
+export async function findBinary(
+  name: string,
+  p: PlatformEnv,
+  skip: (path: string) => boolean = () => false,
+): Promise<string | undefined> {
   const dirs = [
     ...(p.env.PATH ?? p.env.Path ?? '').split(delimiter).filter(Boolean),
     ...extraDirs(p),
@@ -82,7 +94,7 @@ export async function findBinary(name: string, p: PlatformEnv): Promise<string |
   for (const dir of dirs) {
     for (const ext of [...new Set(exts)]) {
       const path = join(dir, name + ext);
-      if (await isFile(path, p.platform)) return path;
+      if (!skip(path) && (await isFile(path, p.platform))) return path;
     }
   }
   return undefined;
@@ -136,7 +148,18 @@ export async function detectEngines(
   const out: DetectedEngine[] = [];
   for (const id of AI_CLI_ENGINES) {
     const configured = config.cli_paths[id];
-    const where = configured ?? (await findBinary(CLI_BINARIES[id as CliEngineId], p));
+    const binary = CLI_BINARIES[id as CliEngineId];
+    const where = configured ?? (await findBinary(binary, p, isVsCodeCopilotShim));
+    if (!where && id === 'copilot-cli' && (await findBinary(binary, p))) {
+      // Only VS Code's launcher: Copilot CLI itself is not installed.
+      out.push({
+        id,
+        label: ENGINE_LABELS[id],
+        available: false,
+        note: "only VS Code's copilot launcher; install Copilot CLI: npm install -g @github/copilot",
+      });
+      continue;
+    }
     out.push({
       id,
       label: ENGINE_LABELS[id],

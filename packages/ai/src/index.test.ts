@@ -3,7 +3,7 @@
 // the network.
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { delimiter, join } from 'node:path';
 import { DEFAULT_CONFIG, type NaurConfig } from '@naur/core';
 import { describe, expect, it } from 'vitest';
 import {
@@ -26,6 +26,7 @@ import {
   guarded,
   hasConsent,
   invocation,
+  isVsCodeCopilotShim,
   KEEPS_PROMPTS,
   keyVariable,
   launchTarget,
@@ -34,6 +35,7 @@ import {
   ollamaModels,
   openAiEngine,
   packageName,
+  plainText,
   type Rubric,
   readAudit,
   recordConsent,
@@ -173,6 +175,7 @@ describe('installed AI CLIs as engines', () => {
       marked,
       '--approval-mode',
       'plan',
+      '--skip-trust',
     ]);
     expect(invocation('opencode', r, '', '/w').args).toEqual(['run', marked, '--agent', 'plan']);
     // A JSON request is asked as it is: the JSON object is found in the output.
@@ -226,6 +229,32 @@ describe('installed AI CLIs as engines', () => {
     const target = await launchTarget(shim, '/usr/bin/node');
     expect(target.command).toBe('/usr/bin/node');
     expect(target.prefix).toEqual([join(dir, 'node_modules', 'tool', 'cli.js')]);
+    // npm's real shim also names "%dp0%\node.exe" (the Node it prefers): that is not the tool.
+    writeFileSync(
+      join(dir, 'gemini.cmd'),
+      [
+        '@ECHO off',
+        'IF EXIST "%dp0%\\node.exe" (',
+        '  SET "_prog=%dp0%\\node.exe"',
+        ') ELSE (',
+        '  SET "_prog=node"',
+        ')',
+        'endLocal & goto #_undefined_# 2>NUL || title %COMSPEC% & "%_prog%"  "%dp0%\\..\\@google\\gemini-cli\\bundle\\gemini.js" %*',
+      ].join('\r\n'),
+    );
+    expect(await launchTarget(join(dir, 'gemini.cmd'), '/usr/bin/node')).toEqual({
+      command: '/usr/bin/node',
+      prefix: [join(dir, '..', '@google', 'gemini-cli', 'bundle', 'gemini.js')],
+    });
+    // OpenCode's npm shim starts a native program: it runs directly, still with no shell.
+    writeFileSync(
+      join(dir, 'opencode.cmd'),
+      '@ECHO off\r\nCALL :find_dp0\r\n"%dp0%\\..\\opencode-ai\\bin\\opencode.exe"   %*\r\n',
+    );
+    expect(await launchTarget(join(dir, 'opencode.cmd'))).toEqual({
+      command: join(dir, '..', 'opencode-ai', 'bin', 'opencode.exe'),
+      prefix: [],
+    });
     writeFileSync(join(dir, 'odd.cmd'), '@echo %*');
     await expect(launchTarget(join(dir, 'odd.cmd'))).rejects.toThrow(/cli_paths/);
     expect(await launchTarget('/usr/local/bin/claude')).toEqual({
@@ -273,12 +302,21 @@ console.log(JSON.stringify({ type: 'result', result: 'graded', session_id: 's' }
     await expect(
       slow.complete({ purpose: 'hint', system: 'S', prompt: 'P', json: false }),
     ).rejects.toThrow(/longer than/);
-    writeFileSync(join(dir, 'fail.js'), 'console.error("not logged in"); process.exit(3);');
+    // A coloured message (as Gemini CLI and OpenCode print) is shown without its colour codes.
+    writeFileSync(
+      join(dir, 'fail.js'),
+      'console.error("\\u001b[91m\\u001b[1mError: \\u001b[0mnot logged in"); process.exit(3);',
+    );
     writeFileSync(join(dir, 'fail.cmd'), '"%dp0%\\fail.js"\r\n');
     const fail = cliEngine({ id: 'gemini-cli', path: join(dir, 'fail.cmd'), timeoutMs: 20_000 });
-    await expect(
-      fail.complete({ purpose: 'hint', system: 'S', prompt: 'P', json: false }),
-    ).rejects.toThrow(/exit 3.*not logged in/);
+    const error = await fail
+      .complete({ purpose: 'hint', system: 'S', prompt: 'P', json: false })
+      .catch((e: Error) => e);
+    expect(String(error)).toMatch(/exit 3\): Error: not logged in/);
+    expect(String(error)).not.toContain('\u001b');
+    expect(plainText('\u001b[31mred\u001b[0m \u001b[?25lplain')).toBe('red plain');
+    // The consent question names the service, not "(CLI)'s".
+    expect(fail.destination).toBe("Gemini CLI's AI service");
   });
 
   it('kills the whole tree on timeout, even a grandchild that holds the output open', async () => {
@@ -404,6 +442,33 @@ describe('detecting engines', () => {
       { env },
     ).catch((e: Error) => e);
     expect(auto).toBeInstanceOf(AiError);
+  });
+
+  it("does not take VS Code's copilot launcher for Copilot CLI", async () => {
+    const vscode = join(fresh(), 'Microsoft VS Code', 'bin', 'copilot-shim');
+    const npm = fresh();
+    mkdirSync(vscode, { recursive: true });
+    const name = platform === 'win32' ? 'copilot.exe' : 'copilot';
+    writeFileSync(join(vscode, name), '#!/bin/sh\n', { mode: 0o755 });
+    expect(isVsCodeCopilotShim(join(vscode, name))).toBe(true);
+    const p = (path: string) => ({
+      platform,
+      env: { PATH: path, PATHEXT: '.EXE;.CMD' },
+      home: fresh(),
+    });
+    const shimOnly = await detectEngines(ai(), p(vscode));
+    expect(shimOnly.find((d) => d.id === 'copilot-cli')).toMatchObject({
+      available: false,
+      note: expect.stringMatching(/npm install -g @github\/copilot/),
+    });
+    // With the real CLI installed too, the real one is used, wherever it is on PATH.
+    const real = platform === 'win32' ? 'copilot.cmd' : 'copilot';
+    writeFileSync(join(npm, real), '#!/bin/sh\n', { mode: 0o755 });
+    const both = await detectEngines(ai(), p([vscode, npm].join(delimiter)));
+    expect(both.find((d) => d.id === 'copilot-cli')).toMatchObject({
+      available: true,
+      where: join(npm, real),
+    });
   });
 
   it('looks in the usual install folders on each system', () => {

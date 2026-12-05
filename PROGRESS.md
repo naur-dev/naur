@@ -149,10 +149,36 @@ Found while fixing, and fixed:
 - doctor --ai said "none available" when an engine was found but not usable (OpenAI with no
   `[ai].model`). It now says what to set.
 
+### Real run with the installed AI CLIs (5 December 2026, with the owner's OK)
+
+In a throwaway repository with one agent-written function, naur's real engine code ran each
+task (explain, rubric, grading a good and a weak explanation, a hint) through the AI CLIs on
+the owner's Windows machine. Then `naur doctor --ai` and `naur explain` ran through the CLI.
+
+| Tool | Result |
+|---|---|
+| GitHub Copilot CLI 1.0.117 (npm) | **Works.** Explain 21 s, rubric 12 s, grades 10–12 s, hint 17 s. A good explanation scored 3, a weak one 1. The hint pointed at the condition without naming a line. `naur explain` took 14 s end to end; the audit log held sizes only. |
+| Gemini CLI 0.71.1 | naur's part works after fix 2 below. Then the owner's Google login failed: "This client is no longer supported for Gemini Code Assist for individuals". This is an account matter: logging in another way (an API key) or updating Gemini CLI should fix it. |
+| OpenCode 1.19.6 | OpenCode fails before any request: "Database is not empty and has no session table". That is OpenCode's own local database on this machine; naur did not touch it. |
+| Claude Code, Codex, Ollama | Not installed here. Still tested only with stand-ins. |
+
+Fixed from the run (each with a test):
+1. **npm shims that start a native program** (OpenCode's npm package ships an `.exe`) were
+   refused. They now run that program directly, still with no shell. npm's shims also name
+   `"%dp0%\node.exe"`, the Node they prefer: that is never taken for the tool.
+2. **Gemini CLI turns plan mode off and refuses to run headless in an untrusted folder.** naur
+   adds `--skip-trust` (in `gemini --help` for 0.71.1), which trusts only the current folder for
+   that run: naur's empty temporary folder.
+3. **VS Code's `copilot` launcher on PATH was taken for Copilot CLI**, and `auto` picked it. It
+   is now skipped; when it is all there is, `doctor --ai` says to install Copilot CLI
+   (`npm install -g @github/copilot`).
+4. Tools' error messages showed terminal colour codes (`[91m`). They are removed.
+5. The consent question said "OpenCode (CLI)'s AI service"; it now says "OpenCode's AI service".
+
 ### Deferred
 
-- **A real run against each installed AI CLI and a paid API.** Everything is tested with fake
-  fetch and stand-in CLIs. A real run uses the owner's accounts, so it waits for the owner's OK.
+- **A real run with Claude Code, Codex, Ollama and the paid APIs**: not installed or no key on
+  this machine.
 - **Cursor CLI** as an engine (flags not verifiable yet).
 - The README does not describe the AI layer, `naur explain` or `naur mcp` yet.
 

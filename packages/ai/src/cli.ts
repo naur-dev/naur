@@ -134,9 +134,11 @@ export function invocation(
       };
     }
     case 'gemini-cli':
-      // -p: headless; plan mode is read-only.
+      // -p: headless; plan mode is read-only. Gemini CLI turns plan mode off in a folder it does
+      // not trust, and refuses to run headless there: --skip-trust trusts only the current
+      // folder, for this run, and that is naur's empty temporary folder.
       return {
-        args: ['-p', marked(request), '--approval-mode', 'plan', ...m('-m')],
+        args: ['-p', marked(request), '--approval-mode', 'plan', '--skip-trust', ...m('-m')],
         read: (stdout) => answerFrom(stdout, request.json),
       };
     case 'opencode':
@@ -166,8 +168,10 @@ export function invocation(
 
 /**
  * The program to start for a found binary. An npm-installed CLI on Windows is a .cmd shim, and
- * cmd.exe would read quotes and % in the prompt as commands: the shim's JavaScript entry point
- * runs with node instead, with no shell. Anything else runs as it is.
+ * cmd.exe would read quotes and % in the prompt as commands: the program the shim starts runs
+ * directly instead, with no shell. A JavaScript entry point runs with node; a native program
+ * the shim points to (OpenCode's npm package ships an .exe) runs as it is. Anything that is
+ * not a shim runs as it is.
  */
 export async function launchTarget(
   path: string,
@@ -175,16 +179,25 @@ export async function launchTarget(
 ): Promise<{ command: string; prefix: string[] }> {
   if (!/\.(cmd|bat)$/i.test(path)) return { command: path, prefix: [] };
   const shim = await readFile(path, 'utf8').catch(() => '');
-  // npm and pnpm shims: "%dp0%\node_modules\pkg\bin.js" or "%~dp0\..\pkg\bin.js".
-  const match = /"%(?:~)?dp0%?\\?([^"%]+?\.(?:c|m)?js)"/i.exec(shim);
-  if (!match) {
+  // npm and pnpm shims: "%dp0%\node_modules\pkg\bin.js", "%~dp0\..\pkg\bin.js" or
+  // "%dp0%\..\pkg\bin\tool.exe".
+  // npm shims also name "%dp0%\node.exe", the Node they prefer when it is there: that is the
+  // runner, not the tool. A JavaScript entry point wins; else a native program other than node.
+  const found = [...shim.matchAll(/"%(?:~)?dp0%?\\?([^"%]+?\.(?:c?js|mjs|exe))"/gi)].map(
+    (m) => m[1] as string,
+  );
+  const entry =
+    found.find((f) => /\.(?:c?js|mjs)$/i.test(f)) ??
+    found.find((f) => !/(?:^|[\\/])node\.exe$/i.test(f));
+  if (entry === undefined) {
     throw new AiError(
       `${path} is a command script naur cannot run safely. Set [ai].cli_paths to the tool's .exe or .js.`,
     );
   }
   // The shim writes Windows separators; on other systems they are not separators at all.
-  const entry = (match[1] as string).split(/[\\/]/);
-  return { command: nodePath, prefix: [resolve(dirname(path), ...entry)] };
+  const target = resolve(dirname(path), ...entry.split(/[\\/]/));
+  if (/\.exe$/i.test(target)) return { command: target, prefix: [] };
+  return { command: nodePath, prefix: [target] };
 }
 
 export interface RunResult {
@@ -271,6 +284,12 @@ export function runProgram(
   });
 }
 
+/** A tool's message without terminal colour codes, which would show as "[31m" in naur's. */
+export function plainText(text: string): string {
+  // biome-ignore lint/suspicious/noControlCharactersInRegex: ANSI escape sequences start with ESC.
+  return text.replace(/\u001B\[[0-9;?]*[A-Za-z]/g, '');
+}
+
 /** An installed AI CLI as an engine. */
 export function cliEngine(options: {
   id: CliEngineId;
@@ -288,7 +307,7 @@ export function cliEngine(options: {
     label,
     model,
     keepsPrompts: KEEPS_PROMPTS[options.id],
-    destination: `${label}'s AI service`,
+    destination: `${label.replace(/ \(CLI\)$/, '')}'s AI service`,
     async complete(request: AiRequest, signal?: AbortSignal): Promise<AiResponse> {
       if (request.system.length + request.prompt.length > MAX_PROMPT_CHARS) {
         throw new AiError(
@@ -307,7 +326,7 @@ export function cliEngine(options: {
           ...(signal ? { signal } : {}),
         });
         if (result.code !== 0) {
-          const why = (result.stderr || result.stdout)
+          const why = plainText(result.stderr || result.stdout)
             .trim()
             .split('\n')
             .slice(-3)
