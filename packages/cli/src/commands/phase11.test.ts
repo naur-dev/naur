@@ -8,6 +8,7 @@ import {
   mkdtempSync,
   readdirSync,
   readFileSync,
+  realpathSync,
   rmSync,
   symlinkSync,
   writeFileSync,
@@ -199,7 +200,8 @@ describe('naur report', () => {
     const opened: string[] = [];
     const run = await naur(['report', '--open'], { open: async (p) => void opened.push(p) });
     expect(run.exitCode).toBe(0);
-    expect(opened).toEqual([join(repo, '.naur', 'cache', 'report.html')]);
+    // naur uses git's canonical path (macOS: /private/var; Windows: the long name, not RUNNER~1).
+    expect(opened).toEqual([join(realpathSync.native(repo), '.naur', 'cache', 'report.html')]);
     expect(openerFor('win32', 'C:\\r.html')).toEqual({
       command: 'explorer.exe',
       args: ['C:\\r.html'],
