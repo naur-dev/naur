@@ -1,5 +1,7 @@
 import { Command } from 'commander';
 import packageJson from '../package.json' with { type: 'json' };
+import { registerBadgeCommand } from './commands/badge.ts';
+import { registerCardCommand } from './commands/card.ts';
 import { registerConfigCommands } from './commands/config-command.ts';
 import { registerDoctorCommand } from './commands/doctor.ts';
 import { registerDrillCommand } from './commands/drill.ts';
@@ -8,7 +10,9 @@ import { registerInitCommand } from './commands/init.ts';
 import { registerMarkCommands } from './commands/mark.ts';
 import { registerMcpCommand } from './commands/mcp.ts';
 import { registerPrepareCommand } from './commands/prepare.ts';
+import { registerReportCommand } from './commands/report.ts';
 import { registerStatusCommand } from './commands/status.ts';
+import { registerTeamCommands } from './commands/team.ts';
 import { ExitCode } from './exit-codes.ts';
 import { type CliIo, processIo } from './io.ts';
 
@@ -43,6 +47,10 @@ export function createProgram(io: CliIo = processIo()): Command {
   registerDrillCommand(program, io);
   registerExplainCommand(program, io);
   registerMcpCommand(program, io);
+  registerReportCommand(program, io);
+  registerBadgeCommand(program, io);
+  registerCardCommand(program, io);
+  registerTeamCommands(program, io);
   registerMarkCommands(program, io);
   registerDoctorCommand(program, io);
   registerConfigCommands(program, io);

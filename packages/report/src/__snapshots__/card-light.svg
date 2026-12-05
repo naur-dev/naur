@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 630" width="1200" height="630" role="img" aria-labelledby="naur-card-title">
+  <title id="naur-card-title">naur-dev/shop: 62% understanding coverage, measured by naur</title>
+  <defs>
+    <linearGradient id="naur-card-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#FFFFFF"/>
+      <stop offset="1" stop-color="#EEF2FF"/>
+    </linearGradient>
+    <linearGradient id="naur-card-ink" x1="38" y1="96" x2="90" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#22D3EE"/>
+      <stop offset="0.55" stop-color="#818CF8"/>
+      <stop offset="1" stop-color="#C084FC"/>
+    </linearGradient>
+    <linearGradient id="naur-card-bar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#22D3EE"/>
+      <stop offset="1" stop-color="#C084FC"/>
+    </linearGradient>
+    <pattern id="naur-card-dots" width="28" height="28" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.3" fill="#1E1B4B" fill-opacity="0.06"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="630" fill="url(#naur-card-bg)"/>
+  <rect width="1200" height="630" fill="url(#naur-card-dots)"/>
+  <g transform="translate(72 64) scale(0.625)">
+    <rect width="128" height="128" rx="30" fill="#0E1433"/>
+    <path d="M38 96 V60 A26 26 0 0 1 90 60" fill="none" stroke="url(#naur-card-ink)" stroke-width="15" stroke-linecap="round"/>
+    <circle cx="90" cy="80" r="6.5" fill="#C084FC" fill-opacity="0.55"/>
+    <circle cx="90" cy="96" r="5" fill="#C084FC" fill-opacity="0.25"/>
+  </g>
+  <text x="168" y="120" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="44" font-weight="800" letter-spacing="-1" fill="#0F172A">naur</text>
+  <text x="1128" y="120" text-anchor="end" font-family="ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="26" fill="#475569">naur-dev/shop</text>
+  <text x="72" y="214" font-family="ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="24" fill="#475569">understanding coverage</text>
+  <text x="66" y="366" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="168" font-weight="800" letter-spacing="-6" fill="#0F172A">62%</text>
+  <rect x="608" y="300" width="520" height="20" rx="10" fill="#1E1B4B" fill-opacity="0.1"/>
+  <rect x="608" y="300" width="322" height="20" rx="10" fill="url(#naur-card-bar)"/>
+  <circle cx="952" cy="310" r="6" fill="#C084FC" fill-opacity="0.5"/>
+  <circle cx="972" cy="310" r="4.5" fill="#C084FC" fill-opacity="0.25"/>
+  <text x="608" y="270" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="22" fill="#475569">of the agent-written code, still understood</text>
+  <rect x="72" y="430" width="300" height="112" rx="18" fill="#1E1B4B" fill-opacity="0.05"/>
+  <text x="96" y="472" font-family="ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="20" fill="#475569">this week</text>
+  <text x="96" y="518" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="36" font-weight="700" fill="#0F172A">+3.2 pts</text>
+  <rect x="450" y="430" width="300" height="112" rx="18" fill="#1E1B4B" fill-opacity="0.05"/>
+  <text x="474" y="472" font-family="ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="20" fill="#475569">streak</text>
+  <text x="474" y="518" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="36" font-weight="700" fill="#0F172A">5 days</text>
+  <rect x="828" y="430" width="300" height="112" rx="18" fill="#1E1B4B" fill-opacity="0.05"/>
+  <text x="852" y="472" font-family="ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="20" fill="#475569">agent-written</text>
+  <text x="852" y="518" font-family="ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif" font-size="36" font-weight="700" fill="#0F172A">71%</text>
+  
+  <text x="1128" y="590" text-anchor="end" font-family="ui-monospace, 'Cascadia Mono', Menlo, Consolas, monospace" font-size="20" fill="#94A3B8">npx naur-cli</text>
+</svg>

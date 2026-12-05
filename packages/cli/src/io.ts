@@ -15,6 +15,8 @@ export interface CliIo {
   terminal?: { stdin: NodeJS.ReadStream; stdout: NodeJS.WriteStream };
   /** Typed input for `naur drill --plain` (default: process.stdin). */
   input?: NodeJS.ReadableStream;
+  /** Opens a local file with the system's default program (naur report --open). */
+  open?(path: string): Promise<void>;
 }
 
 async function ask(question: string): Promise<string> {

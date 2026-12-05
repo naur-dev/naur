@@ -163,15 +163,27 @@ describe('no native dependencies (CLAUDE.md rule 7)', () => {
       name: string;
       from: string;
       optional: boolean;
+      /** Inside the allowed optional package: its per-platform binaries are allowed too. */
+      inAllowed: boolean;
     }
-    const edges = (m: Manifest, from: string): Item[] => [
-      ...Object.keys(m.dependencies ?? {}).map((name) => ({ name, from, optional: false })),
-      ...Object.keys(m.optionalDependencies ?? {}).map((name) => ({ name, from, optional: true })),
+    const edges = (m: Manifest, from: string, inAllowed: boolean): Item[] => [
+      ...Object.keys(m.dependencies ?? {}).map((name) => ({
+        name,
+        from,
+        optional: false,
+        inAllowed,
+      })),
+      ...Object.keys(m.optionalDependencies ?? {}).map((name) => ({
+        name,
+        from,
+        optional: true,
+        inAllowed,
+      })),
     ];
     const seen = new Set<string>();
     const native: string[] = [];
     const unresolved: string[] = [];
-    const queue = edges(manifest, start);
+    const queue = edges(manifest, start, false);
     let visited = 0;
     for (let item = queue.shift(); item; item = queue.shift()) {
       const found = packageDir(item.name, item.from);
@@ -182,9 +194,9 @@ describe('no native dependencies (CLAUDE.md rule 7)', () => {
       if (seen.has(found)) continue;
       seen.add(found);
       visited++;
-      const allowed = item.optional && ALLOWED_OPTIONAL_NATIVE.has(item.name);
+      const allowed = item.inAllowed || (item.optional && ALLOWED_OPTIONAL_NATIVE.has(item.name));
       if (!allowed && isNative(found)) native.push(item.name);
-      queue.push(...edges(readJson<Manifest>(join(found, 'package.json')), found));
+      queue.push(...edges(readJson<Manifest>(join(found, 'package.json')), found, allowed));
     }
     return { native, unresolved, visited };
   };
@@ -216,6 +228,29 @@ describe('no native dependencies (CLAUDE.md rule 7)', () => {
       });
       expect(result.native).toEqual(['fake-native']);
       expect(result.unresolved).toEqual(['missing-dep']);
+      // The allowed optional package may bring its own per-platform binary, nothing more.
+      const resvg = join(fake, 'node_modules', '@resvg', 'resvg-js');
+      const platform = join(fake, 'node_modules', '@resvg', 'resvg-js-test-platform');
+      mkdirSync(resvg, { recursive: true });
+      mkdirSync(platform, { recursive: true });
+      writeFileSync(
+        join(resvg, 'package.json'),
+        '{"name":"@resvg/resvg-js","version":"2.6.2","optionalDependencies":{"@resvg/resvg-js-test-platform":"2.6.2"}}',
+      );
+      writeFileSync(
+        join(platform, 'package.json'),
+        '{"name":"@resvg/resvg-js-test-platform","version":"2.6.2"}',
+      );
+      writeFileSync(join(platform, 'resvg.node'), '');
+      const optional = {
+        name: 'x',
+        version: '0',
+        optionalDependencies: { '@resvg/resvg-js': '2' },
+      };
+      expect(scan(fake, optional).native).toEqual([]);
+      // As a required dependency it is not allowed.
+      const required = { name: 'x', version: '0', dependencies: { '@resvg/resvg-js': '2' } };
+      expect(scan(fake, required).native).toEqual(['@resvg/resvg-js-test-platform']);
     } finally {
       rmSync(fake, { recursive: true, force: true });
     }
