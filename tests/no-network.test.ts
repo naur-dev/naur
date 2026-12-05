@@ -113,6 +113,8 @@ export function refund(qty: number): number {
 `,
   );
   git('init', '--quiet');
+  // naur team share needs the member's email (for the salted hash).
+  git('config', 'user.email', 'me@example.com');
   git('add', '-A');
   git('commit', '--quiet', '-m', 'Add cart\n\nCo-Authored-By: Claude <noreply@anthropic.com>');
 
@@ -244,6 +246,11 @@ const RUNS: Record<string, { args: string[]; input?: string; expectExit?: number
   drill: [{ args: ['drill', '--plain'], input: '\ns\n' }],
   explain: [{ args: ['explain', 'priceOf'], expectExit: 2 }],
   mcp: [{ args: ['mcp'], input: `${mcpSession}\n` }],
+  // --open is left out: it starts the system's file opener by design (tested with a fake one).
+  report: [{ args: ['report'] }],
+  badge: [{ args: ['badge'] }, { args: ['badge', '--metric', 'agent-share'] }],
+  card: [{ args: ['card'] }, { args: ['card', '--png', '--theme', 'light'] }],
+  team: [{ args: ['team', 'share', '--yes'] }, { args: ['team', 'view'] }],
 };
 
 describe('no network with the AI layer off (section 13, rule 1)', () => {

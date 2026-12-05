@@ -2,6 +2,147 @@
 
 One entry per build phase (spec section 22, Appendix B). Newest first.
 
+## Phase 11: Report, badge, card and team view (5 December 2026)
+
+### Built
+
+- **`@naur/report`**: pure, deterministic renderers. The CLI gathers the data and writes files.
+  - `badge.ts`: shields.io endpoint JSON (`schemaVersion`, `label`, `message`, `color`). Bands
+    under 40% red, 40–59% orange, 60–79% yellowgreen, 80% and up brightgreen. The colour
+    follows the rounded percentage the badge shows, so "40%" is never red. The `agent-share`
+    metric ("agent-written") is a fact, not a grade, so it is always blue.
+  - `card.ts`: the 1200×630 card in light and dark. It shows the repository, coverage, this
+    week's change, streak, agent share and the naur logo, drawn in the same style as the social
+    preview. System fonts only: no fonts, images or links to load. No file or function name
+    unless `--show-hotspot`. Every text is escaped.
+  - `treemap.ts`: a squarified treemap (Bruls, Huizing and van Wijk), pure and deterministic.
+  - `html.ts`: the report, one file with:
+    - the headline numbers;
+    - a treemap of folders sized by risk (Σ weight × agent share) and coloured by coverage;
+    - a hotspot table with search, a "written by" filter, a minimum debt and sortable columns;
+    - the coverage-over-time chart (same-curve snapshots, baseline as a dashed line);
+    - agent-written lines by tool;
+    - the team section;
+    - light and dark themes (the system's, plus a switch), and print styles.
+    The treemap and the chart are SVG drawn when the file is written, so they show without
+    the script. A Content-Security-Policy (`default-src 'none'`) forbids every request, so
+    even a bug could not make one.
+- **Team coverage** (`packages/core/src/team.ts`), sections 9.4 and 15.6:
+  - `TeamFileSchema` (zod, schemaVersion 1): a member ID and the R of each agent-written
+    region, rounded to 0.1. Nothing else.
+  - Team coverage (one member with R ≥ 0.7) and two-person coverage (two members), weighted
+    by risk.
+  - With fewer than 3 members, only the repository total is shown.
+- **Commands:**
+  - `naur report [--out] [--open]`. The default is `.naur/cache/report.html`: the report holds
+    your own numbers, and git ignores that folder. `--open` uses the system's opener (explorer,
+    open or xdg-open) without a shell.
+  - `naur badge [--metric]` writes `.naur/badge.json` and prints the README line for the GitHub
+    remote.
+  - `naur card [--theme] [--out] [--png] [--show-hotspot]`. PNG comes through
+    `@resvg/resvg-js`, an optional dependency loaded only by `--png`. Without it, the command
+    says how to add it.
+  - `naur team share [--yes]` asks first, and says that git shows who committed the file.
+  - `naur team view [--path]`.
+  - All of them share one measurement with `naur status`, so the numbers agree.
+- **One way to write files** (`writeNaurFile`):
+  - Defaults must really be under `.naur/`: a `.naur` folder or file that is a link to
+    elsewhere is refused.
+  - `--out` goes outside the repository, or under `.naur/cache/`, so it can never replace
+    `config.toml`, a team file or the badge.
+  - A link at the final path is never followed.
+
+### Decisions
+
+1. **naur's own repository shows an `agent-written` badge** (the owner's choice). It is the
+   shields.io check, and holds no personal data.
+2. **Member IDs are random, not a hash of the email** (changed after review finding 3). The
+   spec asks for a hash "salted per repo". But the salt (the repository ID) and every
+   candidate email are public (git log), so such a hash can be reversed. A random ID per
+   member and repository, kept in the personal data folder, cannot.
+3. **People are counted by who committed their team file** (review finding 3).
+   - A file not committed yet counts as the current user's.
+   - Several files by one person (two machines) merge into one, keeping the best R.
+   - Files added by hand do not unlock the per-folder view.
+   - Emails are used only in memory, to group files, and never shown or stored.
+4. `playwright-core` is a test-only dependency and downloads no browser: it drives the
+   installed Chrome or Edge (`channel`).
+
+### Acceptance criteria
+
+| Criterion | Proven by |
+|---|---|
+| The HTML report makes zero network requests (headless browser) | `packages/cli/e2e/report-browser.test.ts`. The built CLI measures a small repository on two days and writes the report. Headless Chrome (playwright-core with the installed browser) opens it from `file://`. Every request is recorded through `page.route('**/*')`, and anything other than the file would be aborted. The test checks that the only request is the file itself and that there are no console or page errors. It also checks that the treemap and the chart drew, that the search narrows the table ("2 of 3"), that sorting reorders it, that the theme switch changes the colours and back, and that the print view hides the filters, all with nothing else requested. In CI a missing browser fails the test; GitHub's runners have Chrome. Also: `tests/no-network.test.ts` now runs report, badge, card (SVG and PNG) and team share and view with every network API trapped. |
+| Badge JSON renders on shields.io (manual check) | See "Manual checks" below. |
+| Card snapshot tests for both themes | `packages/report/src/share.test.ts`: golden SVGs `__snapshots__/card-dark.svg`, `card-light.svg` and `card-hotspot.svg`. They were checked by eye as PNGs rendered with resvg. Other tests check that the card is 1200×630, that the SVG namespace is its only URL, that no file name appears without `--show-hotspot`, and that names are escaped. |
+
+### Manual checks
+
+- The report for naur's own repository (1,587 functions, 802 of them agent-written) took
+  4.8 s. It was looked at in headless Chrome in both themes.
+- Both card themes were rendered to PNG with resvg and looked at.
+- shields.io: to be recorded here once the branch is pushed (the badge file must be at a public
+  URL).
+
+### Facts verified (5 December 2026)
+
+- **playwright-core 1.65.2** (its `types.d.ts`): `chromium.launch({ channel })` takes `chrome`
+  or `msedge` to use an installed browser. `page.route`, the `request` event and
+  `emulateMedia` work as the test uses them. No browser is downloaded.
+- **@resvg/resvg-js 2.6.2** (its `index.d.ts`): `new Resvg(svg, { fitTo }).render().asPng()`.
+  Its native code is in per-platform optional packages (`@resvg/resvg-js-<platform>`). The
+  native-dependency guard in `tests/workspace.test.ts` now allows those, and only under the
+  allowed optional package; a test covers this.
+- **shields.io endpoint badge**: the JSON fields `schemaVersion`, `label`, `message` and
+  `color`.
+
+### Review (subagent) and fixes
+
+The review found 13 issues. 12 are fixed; the 13th, the badge default, is a question for the
+owner (see Risks).
+
+| # | Finding | Fix |
+|---|---|---|
+| 1 | badge, team share and the default report path followed a link committed in `.naur/` and could overwrite any file | `writeNaurFile`: defaults must resolve under `.naur/`; links are never followed; tests with a junction and a file link |
+| 2 | `team view --path` below 3 members showed one person's numbers | Refused below 3 people; test |
+| 3 | The email hash could be reversed from git log; hand-made files counted as members | Random member IDs; people counted by who committed their file; tests |
+| 4 | A token in the remote URL could reach the card and the report | Remote parsed with `URL`, user and password dropped; tests |
+| 5 | `--out ..cache/x` inside the repository passed as "outside" | `isInside` with exact `..` handling; test |
+| 6 | `--out .naur/config.toml` replaced naur's own files | In the repository, `--out` only under `.naur/cache/`; test |
+| 7 | `card --png --out x.svg` wrote PNG bytes to an .svg file | The extension must match; test |
+| 8 | `localeCompare` made the order depend on the locale | Code-unit order; test |
+| 9 | "500 of 500" hid that the table was cut | The total is shown; tests |
+| 10 | No golden file for the report | `__snapshots__/report.html` |
+| 11 | Some public functions were untested | Tests for `openWithSystem` (injected spawn), `reportData`, `renderTeamView`, `percentText` and `writeNaurFile`; `readTeamFiles` is tested through real git |
+| 12 | The shields.io check was not recorded | Recorded below once pushed |
+| 13 | The default badge metric (`team-or-self`) can commit your own number | Kept as the spec says; it prints a warning. Raised with the owner |
+
+Found while building, and fixed:
+- Folder names in the treemap are cut from the start ("…/cli/src/ui"), because the end is
+  what tells folders apart.
+- The six headline cards now fit on one row.
+
+### Deferred
+
+- The GitHub Action that updates the agent-share badge (Phase 13).
+
+### Risks and things to watch
+
+- **CLAUDE.md rule 5 and the spec disagree on one point.** Rule 5 keeps personal data out of
+  the repository. The spec's default badge metric (`team-or-self`) falls back to your own
+  coverage, which `naur badge` writes to `.naur/badge.json`, a file meant to be committed. naur
+  warns when it does this. The owner should decide whether the default should be
+  `agent-share`.
+- **Team files are committed.** git log shows who committed each one, so a teammate can match
+  a file to a person by hand. naur's views never do. This is said when sharing.
+- **The browser test needs Chrome or Edge.** GitHub's runners have Chrome; a runner image
+  without it fails the test loudly in CI.
+- **The mutation suite fails when run at the same time as the e2e tests on one machine.** Twice
+  the JS fixture's prepare test failed that way. Run alone, it passed 7 of 7 both times.
+  CI runs them in separate jobs.
+- **A report of a large repository is large.** The hotspot table keeps the 500 functions with
+  the most debt, and says how many there are.
+
 ## Phase 10: AI layer and explain drill (4 December 2026)
 
 ### Built

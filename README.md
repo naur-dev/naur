@@ -6,6 +6,7 @@
   <a href="https://github.com/naur-dev/naur/actions/workflows/ci.yml"><img alt="CI" src="https://github.com/naur-dev/naur/actions/workflows/ci.yml/badge.svg"></a>
   <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-818CF8"></a>
   <img alt="Node 22.18 or newer" src="https://img.shields.io/badge/node-%E2%89%A522.18-22D3EE">
+  <a href=".naur/badge.json"><img alt="agent-written: share of naur written by AI agents, measured by naur itself" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnaur-dev%2Fnaur%2Fmain%2F.naur%2Fbadge.json"></a>
   <img alt="7 languages" src="https://img.shields.io/badge/languages-7-C084FC">
   <img alt="Local-first: no account, no telemetry" src="https://img.shields.io/badge/local--first-no%20telemetry-4ADE80">
 </p>
@@ -93,6 +94,9 @@ node /path/to/naur/packages/cli/dist/bin/naur.mjs drill      # a 5-minute sessio
 npx naur-cli init
 naur status
 naur drill
+naur report --open     # treemap, hotspots and history in your browser
+naur card              # a card to share your progress
+naur badge             # a README badge (shields.io)
 ```
 
 ## How it works
@@ -145,6 +149,8 @@ That rating schedules the next review.
 | 🧪 **Bugs verified by your tests** | vitest, jest, pytest, go test, cargo, Maven, Gradle and dotnet, run offline in a temporary worktree. Your files are never touched. |
 | 🧠 **Spaced repetition** | FSRS scheduling; recall fades over time and when code changes. |
 | ⌨️ **A friendly terminal UI** | Syntax highlighting, keyboard-driven, fits 80 columns; `--plain` for screen readers and `--no-color`. |
+| 🤝 **Works with the AI you already have** | Optional: explain drills, hints and `naur explain` through Claude Code, Codex, Gemini CLI, Copilot CLI, OpenCode, Ollama or an API key. Off by default. AI agents can use naur too, with `naur mcp`. |
+| 📈 **Share it** | A self-contained HTML report, a README badge, a 1200×630 card for social media, and opt-in team coverage. |
 | 🔒 **Local-first** | No account, no server, no telemetry. |
 
 ## Private by design
@@ -231,8 +237,8 @@ argues that the real program lives in its developers' minds.
 - [x] Mutation engine and spot-the-bug drills verified by your tests (`naur prepare`)
 - [x] Call graph, call-path and predict-output drills
 - [x] FSRS scheduling and the `naur drill` terminal UI
-- [ ] Optional AI layer and the "explain it" drill
-- [ ] HTML report, README badge and shareable card
+- [x] Optional AI layer, the "explain it" drill and an MCP server for agents
+- [x] HTML report, README badge, shareable card and team view
 - [ ] Claude Code plugin and AGENTS.md snippet
 - [ ] GitHub Action for pull requests
 - [ ] VS Code extension

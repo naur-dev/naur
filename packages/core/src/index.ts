@@ -164,3 +164,15 @@ export {
   StoreVersionError,
   serialiseRecord,
 } from './store.ts';
+export {
+  roundTenth,
+  TEAM_FILE_SCHEMA_VERSION,
+  TEAM_MIN_MEMBERS,
+  TEAM_UNDERSTOOD,
+  type TeamFile,
+  TeamFileSchema,
+  type TeamNumbers,
+  type TeamView,
+  teamFileFor,
+  teamView,
+} from './team.ts';

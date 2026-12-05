@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>naur report: naur-dev/shop</title>
+<style>
+:root{color-scheme:light dark;--bg:#ffffff;--panel:#f5f6fb;--text:#0f172a;--muted:#475569;--line:#e2e8f0;--accent:#6366f1;--red:#ef4444;--orange:#f59e0b;--yellowgreen:#84cc16;--brightgreen:#22c55e;--none:#cbd5e1}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b0f24;--panel:#141a3d;--text:#f1f5f9;--muted:#94a3c8;--line:#273058;--accent:#a5b4fc;--none:#334155}}
+:root[data-theme=dark]{--bg:#0b0f24;--panel:#141a3d;--text:#f1f5f9;--muted:#94a3c8;--line:#273058;--accent:#a5b4fc;--none:#334155}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 ui-sans-serif,system-ui,-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif}
+main{max-width:1040px;margin:0 auto;padding:32px 24px 64px}header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+h1{font-size:28px;margin:0}h2{font-size:19px;margin:40px 0 12px}.sub{color:var(--muted);margin:4px 0 0}
+code{font-family:ui-monospace,'Cascadia Mono',Menlo,Consolas,monospace;font-size:13px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:24px}
+.stat{background:var(--panel);border-radius:14px;padding:14px 16px}.stat b{display:block;font-size:28px}.stat span{color:var(--muted);font-size:13px}
+svg{width:100%;height:auto;display:block}.cell{stroke:var(--bg);stroke-width:2}.cell-label{font-size:13px;fill:#0f172a;font-family:ui-monospace,Menlo,Consolas,monospace}.cell-value{font-size:13px;font-weight:700;fill:#0f172a}
+.grid{stroke:var(--line)}.axis{font-size:12px;fill:var(--muted)}.line{fill:none;stroke-width:2.5}.line.coverage{stroke:var(--accent)}.line.baseline{stroke:var(--muted);stroke-dasharray:6 5}
+.legend{color:var(--muted);font-size:13px}.key{display:inline-block;width:18px;height:3px;vertical-align:middle;margin:0 6px 0 12px}.key.coverage{background:var(--accent)}.key.baseline{background:var(--muted)}
+.scale{display:flex;gap:14px;color:var(--muted);font-size:13px;margin-top:8px}.scale i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.bars{list-style:none;padding:0;margin:0}.bars li{display:grid;grid-template-columns:140px 1fr 170px;gap:12px;align-items:center;margin:6px 0}.bar{background:var(--panel);border-radius:6px;height:12px;overflow:hidden}.bar span{display:block;height:100%;background:var(--accent)}.bar-value{color:var(--muted);font-size:13px}
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end;margin-bottom:10px}.filters label{display:flex;flex-direction:column;font-size:12px;color:var(--muted)}
+input,select,button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:5px 8px}#shown{color:var(--muted);font-size:13px;margin-left:auto}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;color:var(--muted);font-weight:600}th[data-sort]{cursor:pointer}.num{text-align:right;font-variant-numeric:tabular-nums}
+.empty{color:var(--muted)}footer{margin-top:48px;color:var(--muted);font-size:13px}
+@media print{:root,:root[data-theme=dark]{--bg:#fff;--panel:#f5f6fb;--text:#000;--muted:#444;--line:#ccc;--accent:#4f46e5}#theme,.filters{display:none}tr[hidden]{display:table-row}h2{break-after:avoid}svg,table{break-inside:avoid}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div><h1>naur-dev/shop</h1><p class="sub">Understanding coverage, measured by naur on 2026-12-05</p></div>
+<button id="theme" type="button">Theme</button>
+</header>
+<section class="stats">
+<div class="stat"><b>62%</b><span>understanding coverage</span></div>
+<div class="stat"><b>40%</b><span>human baseline</span></div>
+<div class="stat"><b>+3.2 pts</b><span>this week</span></div>
+<div class="stat"><b>5</b><span>days streak</span></div>
+<div class="stat"><b>71%</b><span>written by agents</span></div>
+<div class="stat"><b>81%</b><span>attribution confidence: high</span></div>
+</section>
+<h2>Where the risk is</h2>
+<p class="sub">Each folder is sized by its risk (weight × agent share) and coloured by how much of it you understand.</p>
+<svg id="treemap" viewBox="0 0 960 420" role="img" aria-label="Folders sized by risk, coloured by understanding"><g><title>src/billing: 30% understood, 4 regions</title><rect x="0.00" y="0.00" width="576.00" height="420.00" fill="var(--red)" class="cell"/><text x="8.00" y="20.00" class="cell-label">src/billing</text><text x="8.00" y="38.00" class="cell-value">30%</text></g><g><title>src/ui: 85% understood, 3 regions</title><rect x="576.00" y="0.00" width="384.00" height="315.00" fill="var(--brightgreen)" class="cell"/><text x="584.00" y="20.00" class="cell-label">src/ui</text><text x="584.00" y="38.00" class="cell-value">85%</text></g><g><title>src/util: — understood, 1 regions</title><rect x="576.00" y="315.00" width="384.00" height="105.00" fill="var(--none)" class="cell"/><text x="584.00" y="335.00" class="cell-label">src/util</text><text x="584.00" y="353.00" class="cell-value">—</text></g></svg>
+<div class="scale"><span><i style="background:var(--red)"></i>under 40%</span><span><i style="background:var(--orange)"></i>40–59%</span><span><i style="background:var(--yellowgreen)"></i>60–79%</span><span><i style="background:var(--brightgreen)"></i>80% or more</span><span><i style="background:var(--none)"></i>no data</span></div>
+<h2>Hotspots</h2>
+<p class="sub">Agent-written functions, highest understanding debt (risk × what you have forgotten) first.</p>
+<div class="filters" role="group" aria-label="Filter hotspots">
+<label>Search <input id="q" type="search" placeholder="file, function or agent"></label>
+<label>Written by <select id="state"><option value="">anyone</option><option value="agent">agent</option><option value="mixed">mixed</option></select></label>
+<label>Debt at least <input id="min" type="number" min="0" step="0.1" value="0"></label>
+<span id="shown" aria-live="polite">2 of 2</span>
+</div>
+<table id="hotspots"><thead><tr><th data-sort="rank" class="num">#</th><th>Function</th><th>Written by</th><th>Agents</th><th data-sort="w" class="num">Risk</th><th data-sort="r" class="num">Recall</th><th data-sort="debt" class="num">Debt</th></tr></thead><tbody><tr data-text="src/billing/invoice.ts computetotals claude-code" data-state="agent" data-debt="2.25" data-rank="1" data-r="0.1" data-w="2.5"><td class="num">1</td><td><code>src/billing/invoice.ts:6</code><br>computeTotals</td><td>agent</td><td>claude-code</td><td class="num">2.50</td><td class="num">10%</td><td class="num">2.25</td></tr><tr data-text="src/ui/cart.ts render codex" data-state="mixed" data-debt="0.1" data-rank="2" data-r="0.8" data-w="1"><td class="num">2</td><td><code>src/ui/cart.ts:3</code><br>render</td><td>mixed (50%)</td><td>codex</td><td class="num">1.00</td><td class="num">80%</td><td class="num">0.10</td></tr></tbody></table>
+<h2>Coverage over time</h2>
+<svg id="history" viewBox="0 0 960 260" role="img" aria-label="Understanding coverage over time"><line x1="44" x2="944" y1="232.0" y2="232.0" class="grid"/><text x="36" y="236.0" class="axis" text-anchor="end">0%</text><line x1="44" x2="944" y1="178.0" y2="178.0" class="grid"/><text x="36" y="182.0" class="axis" text-anchor="end">25%</text><line x1="44" x2="944" y1="124.0" y2="124.0" class="grid"/><text x="36" y="128.0" class="axis" text-anchor="end">50%</text><line x1="44" x2="944" y1="70.0" y2="70.0" class="grid"/><text x="36" y="74.0" class="axis" text-anchor="end">75%</text><line x1="44" x2="944" y1="16.0" y2="16.0" class="grid"/><text x="36" y="20.0" class="axis" text-anchor="end">100%</text><text x="44" y="254" class="axis">2026-11-28</text><text x="944" y="254" class="axis" text-anchor="end">2026-12-05</text><polyline points="44.0,124.0 429.7,134.8 944.0,145.6" class="line baseline"/><polyline points="44.0,145.6 429.7,113.2 944.0,98.1" class="line coverage"/></svg>
+<p class="legend"><span class="key coverage"></span>understanding coverage <span class="key baseline"></span>human baseline</p>
+<h2>Agent-written code by tool</h2>
+<ul class="bars"><li><span class="bar-label">claude-code</span><span class="bar"><span style="width:75.0%"></span></span><span class="bar-value">75% · 300 lines</span></li><li><span class="bar-label">codex</span><span class="bar"><span style="width:25.0%"></span></span><span class="bar-value">25% · 100 lines</span></li></ul>
+<h2>Team</h2>
+<p class="empty">No team files yet. Each member can opt in with <code>naur team share</code>.</p>
+<footer>6 agent, 2 mixed and 4 human regions. Made by naur. This file loads nothing from the network.</footer>
+</main>
+<script>
+(function () {
+  var root = document.documentElement;
+  var toggle = document.getElementById('theme');
+  function dark() { return root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches; }
+  function label() { toggle.textContent = dark() ? 'Light theme' : 'Dark theme'; }
+  toggle.addEventListener('click', function () { root.dataset.theme = dark() ? 'light' : 'dark'; label(); });
+  label();
+  var table = document.getElementById('hotspots');
+  if (!table) return;
+  var body = table.tBodies[0];
+  var rows = Array.prototype.slice.call(body.rows);
+  var q = document.getElementById('q'), state = document.getElementById('state'), min = document.getElementById('min'), shown = document.getElementById('shown');
+  function apply() {
+    var text = q.value.trim().toLowerCase(), s = state.value, m = parseFloat(min.value) || 0, n = 0;
+    rows.forEach(function (r) {
+      var ok = (!text || r.dataset.text.indexOf(text) !== -1) && (!s || r.dataset.state === s) && parseFloat(r.dataset.debt) >= m;
+      r.hidden = !ok; if (ok) n++;
+    });
+    shown.textContent = n + ' of ' + rows.length;
+  }
+  [q, state, min].forEach(function (el) { el.addEventListener('input', apply); });
+  var order = {};
+  Array.prototype.forEach.call(table.tHead.rows[0].cells, function (th) {
+    var key = th.dataset.sort; if (!key) return;
+    th.addEventListener('click', function () {
+      order[key] = !order[key];
+      var dir = order[key] ? 1 : -1;
+      rows.sort(function (a, b) { return dir * (parseFloat(a.dataset[key]) - parseFloat(b.dataset[key])); });
+      rows.forEach(function (r) { body.appendChild(r); });
+    });
+  });
+})();
+</script>
+</body>
+</html>
