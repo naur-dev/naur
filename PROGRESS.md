@@ -73,7 +73,7 @@ One entry per build phase (spec section 22, Appendix B). Newest first.
 | Criterion | Proven by |
 |---|---|
 | The HTML report makes zero network requests (headless browser) | `packages/cli/e2e/report-browser.test.ts`. The built CLI measures a small repository on two days and writes the report. Headless Chrome (playwright-core with the installed browser) opens it from `file://`. Every request is recorded through `page.route('**/*')`, and anything other than the file would be aborted. The test checks that the only request is the file itself and that there are no console or page errors. It also checks that the treemap and the chart drew, that the search narrows the table ("2 of 3"), that sorting reorders it, that the theme switch changes the colours and back, and that the print view hides the filters, all with nothing else requested. In CI a missing browser fails the test; GitHub's runners have Chrome. Also: `tests/no-network.test.ts` now runs report, badge, card (SVG and PNG) and team share and view with every network API trapped. |
-| Badge JSON renders on shields.io (manual check) | See "Manual checks" below. |
+| Badge JSON renders on shields.io (manual check) | Checked on 5 December 2026: shields.io rendered naur's own badge "agent-written: 67%" from the pushed branch (details under "Manual checks"). |
 | Card snapshot tests for both themes | `packages/report/src/share.test.ts`: golden SVGs `__snapshots__/card-dark.svg`, `card-light.svg` and `card-hotspot.svg`. They were checked by eye as PNGs rendered with resvg. Other tests check that the card is 1200×630, that the SVG namespace is its only URL, that no file name appears without `--show-hotspot`, and that names are escaped. |
 
 ### Manual checks
@@ -81,8 +81,12 @@ One entry per build phase (spec section 22, Appendix B). Newest first.
 - The report for naur's own repository (1,587 functions, 802 of them agent-written) took
   4.8 s. It was looked at in headless Chrome in both themes.
 - Both card themes were rendered to PNG with resvg and looked at.
-- shields.io: to be recorded here once the branch is pushed (the badge file must be at a public
-  URL).
+- **shields.io (acceptance criterion), 5 December 2026:** naur's own `.naur/badge.json`
+  (`naur badge --metric agent-share`) was pushed on `phase/11-report`. Then
+  `https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fnaur-dev%2Fnaur%2Fphase%2F11-report%2F.naur%2Fbadge.json`
+  was opened. shields.io rendered the badge "agent-written | 67%": label on grey `#555`,
+  message on its standard blue `#007ec6`, page title "agent-written: 67%". The README points
+  the same badge at `main`.
 
 ### Facts verified (5 December 2026)
 
@@ -114,7 +118,7 @@ owner (see Risks).
 | 9 | "500 of 500" hid that the table was cut | The total is shown; tests |
 | 10 | No golden file for the report | `__snapshots__/report.html` |
 | 11 | Some public functions were untested | Tests for `openWithSystem` (injected spawn), `reportData`, `renderTeamView`, `percentText` and `writeNaurFile`; `readTeamFiles` is tested through real git |
-| 12 | The shields.io check was not recorded | Recorded below once pushed |
+| 12 | The shields.io check was not recorded | Checked and recorded under "Manual checks" |
 | 13 | The default badge metric (`team-or-self`) can commit your own number | Kept as the spec says; it prints a warning. Raised with the owner |
 
 Found while building, and fixed:
