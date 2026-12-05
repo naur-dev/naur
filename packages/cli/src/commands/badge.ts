@@ -1,7 +1,8 @@
 // naur badge (spec sections 14 and 15.4): writes .naur/badge.json, a shields.io endpoint badge
 // to commit. Metrics: self (your understanding), team (the team's, 3 members or more),
 // agent-share (how much an agent wrote: no personal data), team-or-self (team when there is
-// one, else self). The default comes from [badge].metric.
+// one, else self). The default comes from [badge].metric: agent-share, so nothing personal
+// is committed unless you choose a metric that shows your own understanding.
 import { teamView } from '@naur/core';
 import { type BadgeMetric, badgeFor, badgeMarkdown } from '@naur/report';
 import type { Command } from 'commander';

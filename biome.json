@@ -12,7 +12,8 @@
       "!fixtures/logs/*/repo",
       "!fixtures/logs/**/*.jsonl",
       "!fixtures/callgraph",
-      "!fixtures/mutation"
+      "!fixtures/mutation",
+      "!**/__snapshots__"
     ]
   },
   "formatter": {

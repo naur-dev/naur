@@ -102,8 +102,7 @@ One entry per build phase (spec section 22, Appendix B). Newest first.
 
 ### Review (subagent) and fixes
 
-The review found 13 issues. 12 are fixed; the 13th, the badge default, is a question for the
-owner (see Risks).
+The review found 13 issues; all are fixed (the 13th by the owner's decision).
 
 | # | Finding | Fix |
 |---|---|---|
@@ -119,7 +118,7 @@ owner (see Risks).
 | 10 | No golden file for the report | `__snapshots__/report.html` |
 | 11 | Some public functions were untested | Tests for `openWithSystem` (injected spawn), `reportData`, `renderTeamView`, `percentText` and `writeNaurFile`; `readTeamFiles` is tested through real git |
 | 12 | The shields.io check was not recorded | Checked and recorded under "Manual checks" |
-| 13 | The default badge metric (`team-or-self`) can commit your own number | Kept as the spec says; it prints a warning. Raised with the owner |
+| 13 | The default badge metric (`team-or-self`) can commit your own number | The owner chose `agent-share` as the default; spec sections 12.2 and 15.4 updated; test |
 
 Found while building, and fixed:
 - Folder names in the treemap are cut from the start ("…/cli/src/ui"), because the end is
@@ -132,11 +131,11 @@ Found while building, and fixed:
 
 ### Risks and things to watch
 
-- **CLAUDE.md rule 5 and the spec disagree on one point.** Rule 5 keeps personal data out of
-  the repository. The spec's default badge metric (`team-or-self`) falls back to your own
-  coverage, which `naur badge` writes to `.naur/badge.json`, a file meant to be committed. naur
-  warns when it does this. The owner should decide whether the default should be
-  `agent-share`.
+- **The badge default changed from the spec (decided by the owner).** The spec's default metric
+  (`team-or-self`) fell back to your own coverage in `.naur/badge.json`, a file meant to be
+  committed. That conflicts with CLAUDE.md rule 5 (no personal data in the repository). The
+  default is now `agent-share`, and spec sections 12.2 and 15.4 say so. A `self` badge is still
+  one flag away, with a warning.
 - **Team files are committed.** git log shows who committed each one, so a teammate can match
   a file to a person by hand. naur's views never do. This is said when sharing.
 - **The browser test needs Chrome or Edge.** GitHub's runners have Chrome; a runner image
