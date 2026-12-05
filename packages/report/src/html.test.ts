@@ -96,8 +96,8 @@ describe('the HTML report (section 15.3)', () => {
         directories: [{ path: evil, risk: 1, coverage: 0.5, regions: 1 }],
       }),
     );
-    // One script element: the report's own.
-    expect(html.match(/<script>/g)).toHaveLength(1);
+    // One script element, in any letter case: the report's own.
+    expect(html.match(/<script\b/gi)).toHaveLength(1);
     expect(html).toContain('&lt;/script&gt;&lt;script&gt;alert(1)');
   });
 
