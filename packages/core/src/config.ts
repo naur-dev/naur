@@ -103,7 +103,9 @@ const AiSchema = z.strictObject({
 });
 
 const BadgeSchema = z.strictObject({
-  metric: z.enum(['self', 'team', 'agent-share', 'team-or-self']).default('team-or-self'),
+  // agent-share by default: the badge is meant to be committed, and your own understanding is
+  // personal data (CLAUDE.md rule 5). self, team and team-or-self are there to choose.
+  metric: z.enum(['self', 'team', 'agent-share', 'team-or-self']).default('agent-share'),
 });
 
 export const ConfigSchema = z.strictObject({

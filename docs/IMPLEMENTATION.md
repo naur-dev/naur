@@ -663,7 +663,7 @@ send_code = false         # must be true before any code leaves the machine
 base_url = ""
 
 [badge]
-metric = "team-or-self"   # self | team | agent-share | team-or-self
+metric = "agent-share"    # agent-share | self | team | team-or-self (agent-share holds no personal data)
 ```
 
 # 13. Privacy and security rules
@@ -771,7 +771,7 @@ README:
 ![understanding](https://img.shields.io/endpoint?url=https://raw.githubusercontent.com/<owner>/<repo>/main/.naur/badge.json)
 ```
 
-Colours: \< 40% red, 40–59% orange, 60–79% yellowgreen, ≥ 80% brightgreen. A second badge metric, agent-share, contains no personal data and can be updated by the GitHub Action.
+Colours: \< 40% red, 40–59% orange, 60–79% yellowgreen, ≥ 80% brightgreen. A second badge metric, agent-share, contains no personal data and can be updated by the GitHub Action. agent-share is the default ([badge].metric), because the badge file is committed and personal data never goes into the repository (section 13, rule 8); self, team and team-or-self show understanding coverage when chosen.
 
 ## 15.5 Shareable card
 

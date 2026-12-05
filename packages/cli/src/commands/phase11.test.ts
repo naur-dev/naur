@@ -224,8 +224,14 @@ describe('naur badge', () => {
     );
   });
 
-  it('uses [badge].metric: team-or-self is self until 3 members share', async () => {
-    const run = await naur(['badge', '--json']);
+  it('defaults to agent-share, so nothing personal is committed unless asked', async () => {
+    const byDefault = JSON.parse((await naur(['badge', '--json'])).stdout);
+    expect(byDefault.metric).toBe('agent-share');
+    expect(byDefault.badge.label).toBe('agent-written');
+  });
+
+  it('team-or-self is self until 3 members share; team needs 3', async () => {
+    const run = await naur(['badge', '--metric', 'team-or-self', '--json']);
     const out = JSON.parse(run.stdout);
     expect(out.metric).toBe('self');
     expect(out.badge).toMatchObject({ label: 'understanding', message: '0%', color: 'red' });
