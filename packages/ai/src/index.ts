@@ -19,6 +19,7 @@ export {
   KEEPS_PROMPTS,
   launchTarget,
   MAX_PROMPT_CHARS,
+  plainText,
   runProgram,
 } from './cli.ts';
 export {
@@ -28,6 +29,7 @@ export {
   detectEngines,
   extraDirs,
   findBinary,
+  isVsCodeCopilotShim,
   keyVariable,
   type PlatformEnv,
 } from './detect.ts';
