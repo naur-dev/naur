@@ -23,7 +23,7 @@
     "test:mutation": "vitest run --config vitest.mutation.config.ts"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "@changesets/cli": "3.1.0",
     "@naur/attribution": "workspace:*",
     "@naur/core": "workspace:*",
@@ -41,7 +41,7 @@
     "naur-cli": "workspace:*",
     "node-pty": "1.1.0",
     "playwright-core": "1.65.2",
-    "tsdown": "0.23.7",
+    "tsdown": "0.23.8",
     "typescript": "7.0.2",
     "vitest": "5.1.2"
   }
