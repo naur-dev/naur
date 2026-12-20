@@ -23,8 +23,8 @@
     "test:mutation": "vitest run --config vitest.mutation.config.ts"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
-    "@changesets/cli": "3.1.0",
+    "@biomejs/biome": "2.6.11",
+    "@changesets/cli": "3.2.0",
     "@naur/attribution": "workspace:*",
     "@naur/core": "workspace:*",
     "@naur/drills": "workspace:*",
@@ -35,14 +35,14 @@
     "@naur/lang-python": "workspace:*",
     "@naur/lang-rust": "workspace:*",
     "@naur/lang-ts": "workspace:*",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@vitest/coverage-v8": "5.1.2",
     "@xterm/headless": "6.0.0",
     "naur-cli": "workspace:*",
     "node-pty": "1.1.0",
-    "playwright-core": "1.65.2",
-    "tsdown": "0.23.7",
-    "typescript": "7.0.2",
+    "playwright-core": "1.66.0",
+    "tsdown": "0.23.10",
+    "typescript": "7.1.2",
     "vitest": "5.1.2"
   }
 }
